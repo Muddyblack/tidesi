@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Tidesi 4.1.0\n"
+"Project-Id-Version: Tidesi 4.1.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Muddyblack/tidesi/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -2723,7 +2723,7 @@ msgid "Secondary plan window"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
-msgid "%1 · 5-hour"
+msgid "Codex 30-day"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
@@ -2731,7 +2731,15 @@ msgid "Limit reached"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
+msgid "%1 · 5-hour"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
 msgid "%1 · weekly"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 30-day"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
@@ -2744,6 +2752,10 @@ msgstr ""
 
 #: backend/tidesi/normalize/openai.py
 msgid "Codex weekly: %1% left"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day: %1% left"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
