@@ -2719,19 +2719,19 @@ msgid "Codex weekly"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
-msgid "Codex 30-day"
-msgstr ""
-
-#: backend/tidesi/normalize/openai.py
 msgid "Secondary plan window"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
-msgid "%1 · 5-hour"
+msgid "Codex 30-day"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
 msgid "Limit reached"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 5-hour"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py

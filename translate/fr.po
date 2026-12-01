@@ -2890,20 +2890,20 @@ msgid "Codex weekly"
 msgstr "Codex hebdomadaire"
 
 #: backend/tidesi/normalize/openai.py
-msgid "Codex 30-day"
-msgstr "Codex 30 jours"
-
-#: backend/tidesi/normalize/openai.py
 msgid "Secondary plan window"
 msgstr "Fenêtre secondaire de l'offre"
 
 #: backend/tidesi/normalize/openai.py
-msgid "%1 · 5-hour"
-msgstr "%1 · 5 heures"
+msgid "Codex 30-day"
+msgstr "Codex 30 jours"
 
 #: backend/tidesi/normalize/openai.py
 msgid "Limit reached"
 msgstr "Limite atteinte"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 5-hour"
+msgstr "%1 · 5 heures"
 
 #: backend/tidesi/normalize/openai.py
 msgid "%1 · weekly"
