@@ -91,3 +91,54 @@ class CodexWindowsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CodexMonthlyWindowTest(unittest.TestCase):
+    """Issue #110: a plan whose only window is 30 days (seen on ChatGPT Go)."""
+
+    def test_monthly_only_plan_is_shown_instead_of_api_fallback(self):
+        raw = envelope(("primary", 100, 43200))
+        raw["inputs"]["codex"]["rateLimits"].update({"limitId": "codex", "planType": "go", "rateLimitReachedType": "rate_limit_reached"})
+        p = normalize(raw)
+        self.assertEqual(p["summary"]["text"], "100%")
+        self.assertTrue(p["summary"]["hasChart"])
+        rows = [w for w in p["quotaWindows"] if w["key"].startswith("codex")]
+        self.assertEqual([w["key"] for w in rows], ["codex_monthly"])
+        self.assertEqual(rows[0]["pct"], 100)
+        self.assertEqual(rows[0]["periodMs"], 2592000000)
+        self.assertEqual(rows[0]["historyKey"], "cm")
+        self.assertEqual([s["pct"] for s in p["slots"]], [100])
+        self.assertEqual(p["historyValues"], {"cm": 100})
+        self.assertTrue(p["chartWindows"])
+        self.assertTrue(all(w["key"] == "cm" for w in p["chartWindows"]))
+        codex = p["details"]["codex"]
+        self.assertTrue(codex["available"])
+        self.assertTrue(codex["limitReached"])
+        self.assertTrue(codex["monthly"]["available"])
+
+    def test_monthly_from_http_fallback_seconds(self):
+        now = int(time.time())
+        raw = envelope()
+        raw["inputs"]["codex"] = {
+            "rate_limit": {"primary_window": {"used_percent": 30, "limit_window_seconds": 2592000, "reset_at": now + 3600}},
+            "plan_type": "go",
+        }
+        p = normalize(raw)
+        self.assertEqual([w["key"] for w in p["quotaWindows"]], ["codex_monthly"])
+        self.assertEqual(p["summary"]["text"], "30%")
+
+    def test_monthly_beside_weekly_and_additional(self):
+        raw = envelope(("primary", 20, 10080), ("secondary", 60, 43200))
+        raw["inputs"]["codex"]["rateLimitsByLimitId"] = {
+            "spark": {"limitName": "Spark", "primary": {"usedPercent": 5, "windowDurationMins": 43200, "resetsAt": raw["now"] + 3600}},
+        }
+        p = normalize(raw)
+        self.assertEqual([w["key"] for w in p["quotaWindows"] if w["key"].startswith("codex")], ["codex_weekly", "codex_monthly"])
+        self.assertEqual([s["pct"] for s in p["slots"]], [20, 60])
+        self.assertEqual(p["summary"]["text"], "20%")
+        self.assertEqual(p["historyValues"], {"cw": 20, "cm": 60, "cx_spark_m": 5})
+        self.assertIn("Spark · 30-day", [w["label"] for w in p["quotaWindows"]])
+
+    def test_same_length_window_does_not_overwrite_the_first(self):
+        p = normalize(envelope(("primary", 70, 10080), ("secondary", 0, 10080)))
+        self.assertEqual(p["details"]["codex"]["weekly"]["pct"], 70)

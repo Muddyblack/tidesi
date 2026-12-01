@@ -2719,6 +2719,10 @@ msgid "Codex weekly"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
 msgid "Secondary plan window"
 msgstr ""
 
@@ -2735,6 +2739,10 @@ msgid "%1 · weekly"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
+msgid "%1 · 30-day"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
 msgid "Organization usage unavailable"
 msgstr ""
 
@@ -2744,6 +2752,10 @@ msgstr ""
 
 #: backend/tidesi/normalize/openai.py
 msgid "Codex weekly: %1% left"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day: %1% left"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
