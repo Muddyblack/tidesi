@@ -2894,16 +2894,24 @@ msgid "Secondary plan window"
 msgstr "Fenêtre secondaire de l'offre"
 
 #: backend/tidesi/normalize/openai.py
-msgid "%1 · 5-hour"
-msgstr "%1 · 5 heures"
+msgid "Codex 30-day"
+msgstr "Codex 30 jours"
 
 #: backend/tidesi/normalize/openai.py
 msgid "Limit reached"
 msgstr "Limite atteinte"
 
 #: backend/tidesi/normalize/openai.py
+msgid "%1 · 5-hour"
+msgstr "%1 · 5 heures"
+
+#: backend/tidesi/normalize/openai.py
 msgid "%1 · weekly"
 msgstr "%1 · hebdomadaire"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 30-day"
+msgstr "%1 · 30 jours"
 
 #: backend/tidesi/normalize/openai.py
 msgid "Organization usage unavailable"
@@ -2916,6 +2924,10 @@ msgstr "Codex 5h : %1% restant"
 #: backend/tidesi/normalize/openai.py
 msgid "Codex weekly: %1% left"
 msgstr "Codex hebdomadaire : %1% restant"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day: %1% left"
+msgstr "Codex 30 jours : %1% restant"
 
 #: backend/tidesi/normalize/openai.py
 msgid "Codex login expired. Run codex login to sign in again."
