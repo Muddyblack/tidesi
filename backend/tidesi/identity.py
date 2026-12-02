@@ -40,6 +40,7 @@ digest of an id and the label the provider showed are stored)::
 """
 
 import contextlib
+import functools
 import hashlib
 import json
 import os
@@ -81,11 +82,15 @@ def path():
     return config.env("ACCOUNTS_FILE", os.path.join(paths.history_dir(), FILE_NAME))
 
 
+@functools.lru_cache(maxsize=256)
 def digest(base, raw_id):
-    """A short, stable key for one login of one provider. The id itself is never stored."""
-    # A fingerprint to tell logins apart, not a secret to protect: blake2b, not
-    # a password hash.
-    return hashlib.blake2b(f"{base}\0{raw_id}".encode(), digest_size=4).hexdigest()
+    """A short, stable key for one login of one provider. The id itself is never stored.
+
+    The id may be as private as a token, so it goes through a deliberately slow
+    hash; the cache keeps that to once per login per process.
+    """
+    key = hashlib.scrypt(str(raw_id).encode(), salt=f"tidesi:{base}".encode(), n=2**10, r=8, p=1, dklen=4)
+    return key.hex()
 
 
 def mark(provider, raw_id, label=""):
