@@ -83,7 +83,9 @@ def path():
 
 def digest(base, raw_id):
     """A short, stable key for one login of one provider. The id itself is never stored."""
-    return hashlib.sha256(f"{base}\0{raw_id}".encode()).hexdigest()[:8]
+    # A fingerprint to tell logins apart, not a secret to protect: blake2b, not
+    # a password hash.
+    return hashlib.blake2b(f"{base}\0{raw_id}".encode(), digest_size=4).hexdigest()
 
 
 def mark(provider, raw_id, label=""):
