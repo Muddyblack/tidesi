@@ -17,6 +17,7 @@ from .pricing import get_pricing
 from .providers import claude_transcripts
 from .providers.antigravity import get_antigravity_usage
 from .providers.claude_credentials import claude_config_dir, get_claude_account, get_claude_credentials
+from .providers.claude_desktop import plan_usage as claude_desktop_usage
 from .providers.claude_remote import remote_sessions
 from .providers.cline import get_cline_sessions
 from .providers.coderabbit import get_coderabbit_usage
@@ -139,6 +140,14 @@ def collect_claude(now):
         if result.status == 200:
             org = as_json(result.body)
 
+    # No Claude Code login: Claude Desktop may still be signed in, and keeps
+    # the usage it last fetched on disk (issue #115). Only for the main login —
+    # an extra account's folder is not the one the desktop app signs in to.
+    account = get_claude_account()
+    desktop = None
+    if not token and not accounts.extra_account():
+        desktop = claude_desktop_usage(account.get("organizationUuid") or "", now * 1000)
+
     settings = read_json_file(os.path.join(claude_config_dir(), "settings.json"))
     # Claude Code no longer refreshes stats-cache.json: the widget keeps its own copy and adds the days from the transcripts.
     stats = claude_transcripts.load(read_json_file(os.path.join(claude_config_dir(), "stats-cache.json")), now)
@@ -151,8 +160,9 @@ def collect_claude(now):
             "credentials": creds or {},
             # Who the login belongs to: the account line names it, and its
             # history is kept apart from another login's in the same folder.
-            "oauthAccount": get_claude_account() if token else {},
+            "oauthAccount": account if token or desktop else {},
             "usage": usage,
+            "desktopUsage": desktop,
             "usageError": usage_error,
             "orgUsage": org,
             "pricing": get_pricing("anthropic") if isinstance(org, dict) and org.get("data") else {},

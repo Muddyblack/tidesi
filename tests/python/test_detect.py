@@ -52,6 +52,22 @@ class ProviderDetectionTest(IsolatedHomeTest):
         ):
             self.assertEqual(detect.detect_providers(), ["claude", "openai", "cursor", "cline", "opencode"])
 
+    @unittest.skipIf(os.name == "nt", "POSIX executable bits")
+    def test_claude_desktop_counts_as_claude(self):
+        # Issue #115: the AUR package installs `claude-desktop`, not `claude`.
+        self.install("path-bin/claude-desktop")
+        self.assertEqual(detect.detect_providers(), ["claude"])
+
+    def test_claude_desktop_entry_counts_as_claude(self):
+        self.install(".local/share/applications/com.anthropic.Claude.desktop")
+        self.assertEqual(detect.detect_providers(), ["claude"])
+
+    def test_claude_desktop_windows_install_counts_as_claude(self):
+        self.install("AppData/Local/AnthropicClaude/claude.exe")
+        self.assertEqual(detect.detect_providers(), [])
+        with mock.patch.object(detect.paths, "IS_WINDOWS", True):
+            self.assertEqual(detect.detect_providers(), ["claude"])
+
     def test_leftover_logs_and_credentials_are_not_evidence(self):
         # What an uninstalled tool leaves behind (issue #60).
         self.write(".claude/.credentials.json", "not-json-secret")

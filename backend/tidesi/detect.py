@@ -38,7 +38,10 @@ AUTO_DETECT_PROVIDERS = (
 # Command names each provider's tools install. A desktop application (see
 # _APPS) counts as well for the providers that ship one.
 _EXECUTABLES = {
-    "claude": ("claude",),
+    # Claude Desktop's Linux package (Anthropic's .deb, and the AUR
+    # claude-desktop built from it) installs `claude-desktop`, not `claude`
+    # (issue #115).
+    "claude": ("claude", "claude-desktop"),
     "antigravity": ("agy", "antigravity"),
     "openai": ("codex",),
     "kiro": ("kiro-cli", "kiro"),
@@ -61,6 +64,9 @@ _EXECUTABLES = {
 # Desktop application names: the .desktop id on Linux, the bundle name on
 # macOS, the per-user install folder on Windows.
 _APPS = {
+    # com.anthropic.Claude is the official Linux package's .desktop id;
+    # claude-desktop the community repackagings'; Claude.app on macOS.
+    "claude": ("com.anthropic.Claude", "claude-desktop", "Claude"),
     "antigravity": ("antigravity", "Antigravity"),
     "kiro": ("kiro", "Kiro"),
     "cursor": ("cursor", "Cursor"),
@@ -111,6 +117,13 @@ _SYSTEM_DATA_DIRS = (
     "/var/lib/snapd/desktop",
 )
 _SYSTEM_APP_DIRS = ("/Applications",)
+
+# Windows installers that put their program straight under %LOCALAPPDATA%
+# rather than in its Programs folder, which _has_application looks in.
+_WINDOWS_LOCAL_EXES = {
+    # Claude Desktop's installer (issue #115).
+    "claude": (os.path.join("AnthropicClaude", "claude.exe"),),
+}
 
 
 def _search_path():
@@ -165,6 +178,13 @@ def _has_application(names, app_dirs):
     return False
 
 
+def _has_windows_local_exe(names):
+    if not paths.IS_WINDOWS:
+        return False
+    local = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+    return any(os.path.isfile(os.path.join(local, name)) for name in names)
+
+
 def detect_providers():
     """Return the providers whose tools are installed, in canonical order."""
     search_path = _search_path()
@@ -173,6 +193,10 @@ def detect_providers():
     for provider in config.ALL_PROVIDERS:
         if provider not in AUTO_DETECT_PROVIDERS:
             continue
-        if _has_executable(_EXECUTABLES.get(provider, ()), search_path) or _has_application(_APPS.get(provider, ()), app_dirs):
+        if (
+            _has_executable(_EXECUTABLES.get(provider, ()), search_path)
+            or _has_application(_APPS.get(provider, ()), app_dirs)
+            or _has_windows_local_exe(_WINDOWS_LOCAL_EXES.get(provider, ()))
+        ):
             found.append(provider)
     return found
