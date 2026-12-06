@@ -54,7 +54,8 @@ class PlanUsageTest(IsolatedHomeTest):
     def test_windows_msix_install_is_read_from_its_package_folder(self):
         msix = "AppData/Local/Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/plan-usage-history.json"
         self.write(msix, {"version": 2, "samples": [sample(1, fh=33)]})
-        self.assertIsNone(claude_desktop.plan_usage(ORG, NOW_MS))
+        with mock.patch.object(claude_desktop.paths, "IS_WINDOWS", False):
+            self.assertIsNone(claude_desktop.plan_usage(ORG, NOW_MS))
         with mock.patch.object(claude_desktop.paths, "IS_WINDOWS", True):
             self.assertEqual(claude_desktop.plan_usage(ORG, NOW_MS)["usage"]["five_hour"]["utilization"], 33)
 
