@@ -29,11 +29,14 @@ def _state(database: str, parser: str, import_tables) -> str:
 
 def _signatures(connection: sqlite3.Connection, state: str, import_tables) -> dict[str, str]:
     journal = {"aggregate_id", "seq"} <= opencode._table_columns(connection, "event_sequence")
-    if not import_tables and journal and set(_SUMMARY_FIELDS) <= opencode._table_columns(connection, "session"):
+    table = opencode._session_table(connection)
+    if not table:
+        return {}
+    if not import_tables and journal and set(_SUMMARY_FIELDS) <= opencode._table_columns(connection, table):
         sequences = dict(connection.execute("SELECT aggregate_id, seq FROM event_sequence"))
         fields = ", ".join((*_SUMMARY_FIELDS, "time_created", "time_updated"))
-        return {row[0]: _hash(json.dumps((row[1:], sequences.get(row[0])))) for row in connection.execute("SELECT id, " + fields + " FROM session")}
-    return {row[0]: state for row in connection.execute("SELECT id FROM session")}
+        return {row[0]: _hash(json.dumps((row[1:], sequences.get(row[0])))) for row in connection.execute("SELECT id, " + fields + f" FROM {table}")}
+    return {row[0]: state for row in connection.execute(f"SELECT id FROM {table}")}
 
 
 def read_usage(connection: sqlite3.Connection, database: str, session_ids: list[str], import_tables=()):

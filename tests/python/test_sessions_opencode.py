@@ -236,6 +236,92 @@ class OpenCodeSessionRowsTest(IsolatedHomeTest):
         self.assertEqual(targets[key]["id"], "ses-secret")
         self.assertEqual(targets[key]["keyId"], key_id)
 
+    def test_reads_v2_session_table_and_prefers_it_over_v1(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "opencode.db")
+            connection = sqlite3.connect(path)
+            try:
+                with connection:
+                    connection.executescript(
+                        """
+                        CREATE TABLE session (
+                            id TEXT PRIMARY KEY,
+                            title TEXT NOT NULL,
+                            directory TEXT NOT NULL,
+                            time_created INTEGER NOT NULL,
+                            time_updated INTEGER NOT NULL
+                        );
+                        CREATE TABLE session_v2 (
+                            id TEXT PRIMARY KEY,
+                            title TEXT NOT NULL,
+                            directory TEXT NOT NULL,
+                            time_created INTEGER NOT NULL,
+                            time_updated INTEGER NOT NULL,
+                            cost REAL DEFAULT 0,
+                            tokens_input INTEGER DEFAULT 0,
+                            tokens_output INTEGER DEFAULT 0,
+                            tokens_cache_read INTEGER DEFAULT 0,
+                            tokens_cache_write INTEGER DEFAULT 0,
+                            tokens_reasoning INTEGER DEFAULT 0
+                        );
+                        CREATE TABLE session_message (
+                            id TEXT PRIMARY KEY,
+                            session_id TEXT NOT NULL,
+                            type TEXT NOT NULL,
+                            seq INTEGER NOT NULL,
+                            data TEXT NOT NULL
+                        );
+                        CREATE TABLE event_sequence (
+                            aggregate_id TEXT PRIMARY KEY,
+                            seq INTEGER NOT NULL
+                        );
+                        CREATE TABLE imported_sessions (
+                            session_id TEXT PRIMARY KEY
+                        );
+                        """
+                    )
+                    connection.execute(
+                        "INSERT INTO session VALUES (?, ?, ?, ?, ?)",
+                        ("ses-v1", "Legacy V1", "/legacy", 1_700_000_000, 1_700_000_100),
+                    )
+                    connection.execute(
+                        "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, 0.5, 100, 50, 0, 0, 0)",
+                        ("ses-v2", "Current V2", "/v2-project", 1_700_000_000, 1_700_000_200),
+                    )
+                    connection.execute(
+                        "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, 0.0, 0, 0, 0, 0, 0)",
+                        ("ses-imported", "Imported V2", "/v2-imported", 1_700_000_000, 1_700_000_300),
+                    )
+                    connection.execute("INSERT INTO imported_sessions VALUES (?)", ("ses-imported",))
+                    connection.execute(
+                        "INSERT INTO session_message VALUES (?, ?, ?, ?, ?)",
+                        (
+                            "msg-1",
+                            "ses-v2",
+                            "assistant",
+                            1,
+                            json.dumps(
+                                {
+                                    "model": {"providerID": "openai", "id": "gpt-5"},
+                                    "cost": 0.5,
+                                    "tokens": {"input": 100, "output": 50},
+                                }
+                            ),
+                        ),
+                    )
+                    connection.execute("INSERT INTO event_sequence VALUES (?, ?)", ("ses-v2", 1))
+            finally:
+                connection.close()
+
+            records = opencode._read_database(path, include_all=True)
+            filtered = opencode._read_database(path, import_tables=("imported_sessions",))
+
+        self.assertEqual([r.session_id for r in records], ["ses-imported", "ses-v2"])
+        self.assertEqual(records[1].title, "Current V2")
+        self.assertEqual(len(records[1].usage), 1)
+        self.assertEqual(records[1].usage[0].provider, "openai")
+        self.assertEqual([r.session_id for r in filtered], ["ses-v2"])
+
 
 if __name__ == "__main__":
     unittest.main()

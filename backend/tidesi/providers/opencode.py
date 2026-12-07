@@ -105,9 +105,20 @@ def discover_database_paths() -> list[str]:
     return [cli_path] if cli_path else []
 
 
+# OpenCode V2 renamed ``session`` to ``session_v2``. Accept either, newest first.
+_SESSION_TABLES = ("session_v2", "session")
+
+
+def _session_table(connection: sqlite3.Connection) -> str:
+    """Return the readable session table name, or ``""`` when none exists."""
+    for table in _SESSION_TABLES:
+        if _REQUIRED_COLUMNS <= _table_columns(connection, table):
+            return table
+    return ""
+
+
 def _schema_is_supported(connection: sqlite3.Connection) -> bool:
-    columns = {row[1] for row in connection.execute("PRAGMA table_info(session)").fetchall() if len(row) > 1}
-    return _REQUIRED_COLUMNS <= columns
+    return bool(_session_table(connection))
 
 
 def _usage_schema(connection: sqlite3.Connection) -> tuple[bool, bool, bool]:
@@ -337,9 +348,11 @@ def _read_usage(
 def _read_database(database_path: str, *, include_all: bool = False, import_tables=()) -> list[OpenCodeSession]:
     try:
         with _connect_readonly(database_path) as connection:
-            if not _schema_is_supported(connection):
+            session_table = _session_table(connection)
+            if not session_table:
                 return []
-            query = "SELECT id, title, directory, time_created, time_updated FROM session"
+            # Aliased so the import filter below keeps reading ``session.id``.
+            query = f"SELECT id, title, directory, time_created, time_updated FROM {session_table} AS session"
             if import_tables:
                 known_tables = [table for table in import_tables if _table_columns(connection, table)]
                 if known_tables:
