@@ -2196,6 +2196,10 @@ msgid "%1 / %2 tokens"
 msgstr ""
 
 #: backend/tidesi/normalize/claude.py
+msgid "via Claude Desktop"
+msgstr ""
+
+#: backend/tidesi/normalize/claude.py
 msgid "5-hour session"
 msgstr ""
 

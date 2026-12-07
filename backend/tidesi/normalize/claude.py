@@ -152,6 +152,12 @@ def _normalize_claude(raw):
     token = oauth.get("accessToken") or ""
     has_admin = (creds.get("claudeAdminApiKey") or "") != ""
     usage = inp.get("usage")
+    # Claude Desktop's own record of the usage it fetched, when there is no
+    # Claude Code login to ask with (issue #115).
+    desktop = inp.get("desktopUsage")
+    desktop = desktop if token == "" and isinstance(desktop, dict) and isinstance(desktop.get("usage"), dict) else None
+    if desktop is not None:
+        usage = desktop["usage"]
     stats = claude_stats(inp.get("stats"), now)
     if inp.get("orgUsage") is not None:
         org = price_models((inp["orgUsage"].get("data") or []), inp.get("pricing") or {})
@@ -170,9 +176,13 @@ def _normalize_claude(raw):
         "organizationUsage": org,
         "stats": stats,
         "scopedWeekly": [],
+        # Where the percentages came from: "api" asked Anthropic just now,
+        # "claude-desktop" is the app's last reading, taken at usageSampledAt.
+        "usageSource": "claude-desktop" if desktop is not None else "api",
+        "usageSampledAt": num(desktop.get("sampledAt")) / 1000 if desktop is not None else 0,
     }
 
-    if token == "":
+    if token == "" and desktop is None:
         r = provider_error(
             "claude",
             "Claude",
@@ -222,7 +232,7 @@ def _normalize_claude(raw):
     r["summary"] = {
         "pct": w["session"]["pct"],
         "text": f"{jround(w['session']['pct'])}%",
-        "detail": oauth.get("subscriptionType") or "",
+        "detail": oauth.get("subscriptionType") or (tr("via Claude Desktop") if desktop is not None else ""),
         "hasChart": True,
     }
     r["quotaWindows"] = [
