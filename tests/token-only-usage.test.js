@@ -213,6 +213,25 @@ test("zero-cost local OpenCode rollups stay priced without a duplicate token-onl
     assert.deepEqual(Array.from(filtered[0].dailyTokens, (point) => point.total), [1000]);
 });
 
+test("a priced OpenCode card hides the token-only Zen/Go rollup it already covers", () => {
+    const localSpend = { usageOnly: { providers: {
+        "opencode-go::opencode": { provider: "opencode-go", source: "opencode", tokens: 5000,
+            dailyTokens: [{ date: dateDaysAgo(0), total: 5000 }] },
+        "anthropic::opencode": { provider: "anthropic", source: "opencode", tokens: 700,
+            dailyTokens: [{ date: dateDaysAgo(0), total: 700 }] },
+    } } };
+    const providers = [provider("opencode", { totalCostUSD: 37.5 })];
+    const providerRows = FeatureTabs.spendProviderRows(providers, localSpend);
+    assert.equal(providerRows.length, 1);
+    const localRows = FeatureTabs.localSpendRows(localSpend, providerRows, providers);
+    // Only the routed Anthropic usage remains; Go is already in the card.
+    assert.equal(localRows.length, 1);
+    assert.equal(localRows[0].tokens, 700);
+
+    const unpriced = FeatureTabs.localSpendRows(localSpend, [], []);
+    assert.equal(unpriced.length, 2);
+});
+
 test("zero-cost partial subscription rollups remain priced plan rows", () => {
     const localSpend = { subscription: { costStatus: "partial", providers: {
         "opencode::opencode": { source: "opencode", costStatus: "partial", costUSD: 0,
