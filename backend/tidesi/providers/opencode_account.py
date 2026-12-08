@@ -173,4 +173,3 @@ def resolve_account():
         if error == http_error_text(0):
             break  # offline: the next token would only wait out another timeout
     return "zen", None, ""
-

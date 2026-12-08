@@ -287,7 +287,6 @@ class OpenCodeAccountModeTest(IsolatedHomeTest):
         self.assertEqual(account["goUsage"]["usage"]["weekly"]["percent"], 61)
 
 
-
 _CREDENTIAL_SCHEMA = """
 CREATE TABLE credential (
     id TEXT PRIMARY KEY,
@@ -333,10 +332,13 @@ class OpenCodeV2CredentialTest(IsolatedHomeTest):
             self.write(".local/share/opencode/auth.json", auth)
         with tempfile.TemporaryDirectory() as root:
             path = _v2_database(root, rows)
-            with mock.patch.dict(os.environ, {"OPENCODE_DB": path}), mock.patch(
-                "tidesi.providers.opencode_account.fetch_json",
-                side_effect=list(responses),
-            ) as fetch:
+            with (
+                mock.patch.dict(os.environ, {"OPENCODE_DB": path}),
+                mock.patch(
+                    "tidesi.providers.opencode_account.fetch_json",
+                    side_effect=list(responses),
+                ) as fetch,
+            ):
                 raw = collect_opencode(1_000)
         return raw, fetch
 
@@ -391,7 +393,8 @@ class OpenCodeV2CredentialTest(IsolatedHomeTest):
 
     def test_auth_json_go_key_wins_over_the_database(self):
         raw, fetch = self._collect_with(
-            [("opencode", _V2_KEY, 0)], [HttpResult(200, _GO_BODY)],
+            [("opencode", _V2_KEY, 0)],
+            [HttpResult(200, _GO_BODY)],
             auth={"opencode-go": {"type": "api", "key": "go-key"}},
         )
         self.assertEqual(raw["inputs"]["account"]["mode"], "go")
