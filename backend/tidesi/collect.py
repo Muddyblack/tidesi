@@ -43,7 +43,7 @@ from .providers.muse_quota import get_muse_quota
 from .providers.ollama import get_ollama_usage
 from .providers.openai_credentials import codex_home, get_openai_credentials
 from .providers.opencode import usage_snapshot as get_opencode_usage
-from .providers.opencode_account import account_mode, get_go_usage
+from .providers.opencode_account import resolve_account
 from .providers.openrouter import get_openrouter_usage
 from .providers.pi import usage_snapshot as get_pi_usage
 from .providers.windsurf import get_windsurf_usage
@@ -295,11 +295,7 @@ def collect_kimi(now):
 
 
 def collect_opencode(now):
-    mode = account_mode()
-    go_usage = None
-    go_error = ""
-    if mode == "go":
-        go_usage, go_error = get_go_usage()
+    mode, go_usage, go_error = resolve_account()
     return {
         "id": "opencode",
         "now": now,

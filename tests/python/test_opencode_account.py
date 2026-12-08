@@ -2,7 +2,7 @@
 
 Baseline characterization first: the existing local SQLite session collection
 output must be unchanged. Then the account contract: Zen/Go mode selection from
-``auth.json``, the single bounded Go endpoint call, stable error strings, and
+``auth.json`` and V2's ``credential`` table, the single bounded Go endpoint call, stable error strings, and
 the guarantee that the bearer key never reaches output or error text.
 """
 
@@ -285,6 +285,133 @@ class OpenCodeAccountModeTest(IsolatedHomeTest):
         self.assertEqual(account["mode"], "go")
         self.assertEqual(account["goError"], "")
         self.assertEqual(account["goUsage"]["usage"]["weekly"]["percent"], 61)
+
+
+_CREDENTIAL_SCHEMA = """
+CREATE TABLE credential (
+    id TEXT PRIMARY KEY,
+    integration_id TEXT,
+    label TEXT NOT NULL,
+    value TEXT NOT NULL,
+    connector_id TEXT,
+    method_id TEXT,
+    active INTEGER,
+    time_created INTEGER NOT NULL,
+    time_updated INTEGER NOT NULL
+);
+"""
+
+
+def _v2_database(root: str, rows) -> str:
+    """A V2-shaped database: ``session_v2`` plus the ``credential`` table."""
+    path = os.path.join(root, "opencode.db")
+    connection = sqlite3.connect(path)
+    try:
+        with connection:
+            connection.executescript(_CREDENTIAL_SCHEMA)
+            for index, (integration, value, active) in enumerate(rows):
+                connection.execute(
+                    "INSERT INTO credential VALUES (?, ?, ?, ?, NULL, NULL, ?, 1, 1)",
+                    (f"cred_{index}", integration, "OpenCode", json.dumps(value), active),
+                )
+    finally:
+        connection.close()
+    return path
+
+
+_V2_KEY = {"type": "key", "key": "oc_sk_v2-secret"}
+_V2_OAUTH = {"type": "oauth", "methodID": "device", "refresh": "rt_secret", "access": "st_v2-access", "expires": 99_999_999_999_999}
+
+
+class OpenCodeV2CredentialTest(IsolatedHomeTest):
+    """OpenCode V2 stores credentials in the database, all under ``opencode``,
+    so they are probed: Go only when the endpoint returns usage windows."""
+
+    def _collect_with(self, rows, responses, auth=None):
+        if auth is not None:
+            self.write(".local/share/opencode/auth.json", auth)
+        with tempfile.TemporaryDirectory() as root:
+            path = _v2_database(root, rows)
+            with (
+                mock.patch.dict(os.environ, {"OPENCODE_DB": path}),
+                mock.patch(
+                    "tidesi.providers.opencode_account.fetch_json",
+                    side_effect=list(responses),
+                ) as fetch,
+            ):
+                raw = collect_opencode(1_000)
+        return raw, fetch
+
+    def _bearers(self, fetch):
+        return [call.kwargs["headers"]["Authorization"] for call in fetch.call_args_list]
+
+    def test_v2_api_key_with_go_usage_switches_to_go(self):
+        # active = 0 is how V2 stores the API-key row; it must still count.
+        raw, fetch = self._collect_with([("opencode", _V2_KEY, 0), ("opencode", _V2_OAUTH, 1)], [HttpResult(200, _GO_BODY)])
+        account = raw["inputs"]["account"]
+        self.assertEqual(account["mode"], "go")
+        self.assertEqual(account["goError"], "")
+        self.assertEqual(account["goUsage"]["usage"]["rolling"]["percent"], 42)
+        self.assertEqual(self._bearers(fetch), ["Bearer oc_sk_v2-secret"])
+        self.assertEqual(fetch.call_args.kwargs["headers"]["User-Agent"], "kde-ai-usage/opencode")
+
+    def test_v2_zen_only_account_stays_zen_without_error(self):
+        for status in (401, 403, 404, 0):
+            with self.subTest(status=status):
+                raw, fetch = self._collect_with([("opencode", _V2_KEY, 0)], [HttpResult(status, "")])
+                self.assertEqual(raw["inputs"]["account"], {"mode": "zen", "goUsage": None, "goError": ""})
+                self.assertEqual(fetch.call_count, 1)
+
+    def test_v2_200_without_usage_windows_stays_zen(self):
+        raw, _fetch = self._collect_with([("opencode", _V2_KEY, 0)], [HttpResult(200, json.dumps({"error": "no subscription"}))])
+        self.assertEqual(raw["inputs"]["account"]["mode"], "zen")
+
+    def test_v2_oauth_token_is_tried_after_a_failing_key(self):
+        raw, fetch = self._collect_with(
+            [("opencode", _V2_OAUTH, 1), ("opencode", _V2_KEY, 0)],
+            [HttpResult(401, ""), HttpResult(200, _GO_BODY)],
+        )
+        self.assertEqual(raw["inputs"]["account"]["mode"], "go")
+        self.assertEqual(self._bearers(fetch), ["Bearer oc_sk_v2-secret", "Bearer st_v2-access"])
+
+    def test_v2_probe_stops_after_an_offline_answer(self):
+        raw, fetch = self._collect_with([("opencode", _V2_KEY, 0), ("opencode", _V2_OAUTH, 1)], [HttpResult(0, "")])
+        self.assertEqual(raw["inputs"]["account"]["mode"], "zen")
+        self.assertEqual(fetch.call_count, 1)
+
+    def test_v2_expired_oauth_token_is_never_sent(self):
+        expired = dict(_V2_OAUTH, expires=1)
+        raw, fetch = self._collect_with([("opencode", expired, 1)], [])
+        self.assertEqual(raw["inputs"]["account"]["mode"], "zen")
+        fetch.assert_not_called()
+
+    def test_v2_explicit_go_credential_keeps_strict_errors(self):
+        raw, _fetch = self._collect_with([("opencode-go", _V2_KEY, 1)], [HttpResult(403, "")])
+        account = raw["inputs"]["account"]
+        self.assertEqual(account["mode"], "go")
+        self.assertEqual(account["goError"], "access denied")
+
+    def test_auth_json_go_key_wins_over_the_database(self):
+        raw, fetch = self._collect_with(
+            [("opencode", _V2_KEY, 0)],
+            [HttpResult(200, _GO_BODY)],
+            auth={"opencode-go": {"type": "api", "key": "go-key"}},
+        )
+        self.assertEqual(raw["inputs"]["account"]["mode"], "go")
+        self.assertEqual(self._bearers(fetch), ["Bearer go-key"])
+
+    def test_other_integrations_are_ignored(self):
+        raw, fetch = self._collect_with([("anthropic", _V2_KEY, 1)], [])
+        self.assertEqual(raw["inputs"]["account"]["mode"], "zen")
+        fetch.assert_not_called()
+
+    def test_v2_secrets_never_appear_in_output(self):
+        for response in (HttpResult(200, _GO_BODY), HttpResult(403, "")):
+            with self.subTest(status=response.status):
+                raw, _fetch = self._collect_with([("opencode", _V2_KEY, 0), ("opencode", _V2_OAUTH, 1)], [response, response])
+                serialized = json.dumps(raw)
+                for secret in ("oc_sk_v2-secret", "st_v2-access", "rt_secret", "Bearer"):
+                    self.assertNotIn(secret, serialized)
 
 
 if __name__ == "__main__":

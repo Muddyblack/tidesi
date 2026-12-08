@@ -487,6 +487,10 @@ function localSpendRows(localSpend, providerRows, rawProviders) {
                 continue;
             var usageProvider = localSourceKey(usage.provider) || localProviderKey(normalizedIdentity);
             var usageSource = localSourceKey(usage.source) || (normalizedIdentity.lastIndexOf("::") > 0 ? normalizedIdentity.slice(normalizedIdentity.lastIndexOf("::") + 2) : normalizedIdentity);
+            // The OpenCode card already reports Zen and Go as one total; same
+            // suppression the actual/estimated rows above apply.
+            if (hasOpenCodeProvider && usageSource === "opencode" && (usageProvider === "opencode" || usageProvider === "opencode-go"))
+                continue;
             var isRouted = usageSource === "opencode" || usageSource === "mimo" || usageSource === "zed";
             var alreadyVisible = rows.some(function (row) {
                 return (isRouted ? localProviderKey(row.id.replace(/^(local|plan)-[^-]+-/, "")) === usageProvider && localSourceKey(row.source) === usageSource
