@@ -342,30 +342,30 @@ def _run_agy_usage(agy_path):
     return command.get("data") if command.get("name") == "usage" else None
 
 
+_AGY_WINDOW_ORDER = {"5h": 0, "weekly": 1}
+
+
 def _format_agy_usage(data):
     models = []
     for group in data.get("groups") or []:
         group_name = group.get("name") or "Unknown"
-        # Only the weekly bucket drives the group's pct: it's the binding
-        # constraint over time. The 5-hour bucket is a burst limiter that
-        # sits near 100% outside of active bursts, and normalize_antigravity
-        # averages every model in a family together, so mixing it in here
-        # would wash out the weekly figure instead of adding information.
-        bucket = next((b for b in group.get("buckets") or [] if b.get("window") == "weekly"), None)
-        if bucket is None:
-            continue
-        remaining = bucket.get("remaining_fraction")
-        remaining = remaining if isinstance(remaining, (int, float)) and not isinstance(remaining, bool) else None
-        models.append(
-            {
-                "label": group_name,
-                "modelId": bucket.get("id") or f"{group_name}-weekly",
-                "remainingPercentage": remaining,
-                "isExhausted": remaining == 0,
-                "resetTime": bucket.get("reset_time"),
-                "isAutocompleteOnly": False,
-            }
-        )
+        buckets = [b for b in (group.get("buckets") or []) if isinstance(b, dict)]
+        buckets.sort(key=lambda b: _AGY_WINDOW_ORDER.get(b.get("window"), 99))
+        for bucket in buckets:
+            window = bucket.get("window") or ""
+            remaining = bucket.get("remaining_fraction")
+            remaining = remaining if isinstance(remaining, (int, float)) and not isinstance(remaining, bool) else None
+            models.append(
+                {
+                    "label": group_name,
+                    "modelId": bucket.get("id") or (f"{group_name}-{window}" if window else group_name),
+                    "window": window,
+                    "remainingPercentage": remaining,
+                    "isExhausted": remaining == 0,
+                    "resetTime": bucket.get("reset_time"),
+                    "isAutocompleteOnly": False,
+                }
+            )
     return {
         "timestamp": datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S.000Z"),
         "method": "cli",
@@ -394,8 +394,8 @@ def _from_aiu():
 
 def _from_server():
     """The IDE's (or the VS Code extension's) language server, which answers with
-    real per-model quota - richer than agy's /usage, which only reports two
-    family-level weekly buckets. Returns (usage or None, whether any Antigravity
+    real per-model quota - richer than agy's /usage, which reports family-level
+    5-hour and weekly buckets. Returns (usage or None, whether any Antigravity
     process was found at all)."""
     found_any_process = False
     for pid, csrf_token, ext_port in _scan_processes():
