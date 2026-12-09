@@ -104,13 +104,14 @@ jobs:
           NOTES="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '.[0].body // ""' \
             | tr -d '\r' \
             | sed -n '/<!-- release-notes:start -->/,/<!-- release-notes:end -->/p' \
-            | sed '1d;$d' || true)"
+            | sed '1d;$d' \
+            | grep -Ev '^- (scoop|homebrew): ' || true)"
           if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
             PREV_TAG="$(git tag --sort=-creatordate | grep -E '^v' | sed -n '1p')"
             if [ -n "$PREV_TAG" ]; then
-              NOTES="$(git log "${PREV_TAG}..HEAD" --pretty=format:'- %s' --no-merges)"
+              NOTES="$(git log "${PREV_TAG}..HEAD" --pretty=format:'- %s' --no-merges | grep -Ev '^- (scoop|homebrew): ')"
             else
-              NOTES="$(git log --pretty=format:'- %s' --no-merges)"
+              NOTES="$(git log --pretty=format:'- %s' --no-merges | grep -Ev '^- (scoop|homebrew): ')"
             fi
           fi
           {

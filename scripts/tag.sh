@@ -117,9 +117,9 @@ git push -u origin "$RELEASE_BRANCH"
 # Edit them there before merging: release.yml publishes exactly that text.
 PREV_TAG="$(git tag --list 'v*' --sort=-creatordate | head -1)"
 if [[ -n "$PREV_TAG" ]]; then
-    NOTES="$(git log "${PREV_TAG}..origin/${DEFAULT_BRANCH}" --pretty=format:'- %s' --no-merges)"
+    NOTES="$(git log "${PREV_TAG}..origin/${DEFAULT_BRANCH}" --pretty=format:'- %s' --no-merges | grep -Ev '^- (scoop|homebrew): ')"
 else
-    NOTES="$(git log "origin/${DEFAULT_BRANCH}" --pretty=format:'- %s' --no-merges)"
+    NOTES="$(git log "origin/${DEFAULT_BRANCH}" --pretty=format:'- %s' --no-merges | grep -Ev '^- (scoop|homebrew): ')"
 fi
 PR_BODY="Bumps the version to ${NEW_VERSION}. Merging this PR tags ${TAG_NAME} and publishes the release (see .github/workflows/release.yml).
 
