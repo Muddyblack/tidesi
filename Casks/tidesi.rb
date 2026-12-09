@@ -1,9 +1,9 @@
 cask "tidesi" do
   arch arm: "apple-silicon", intel: "intel"
 
-  version "4.1.3"
-  sha256 arm:   "458e8bfe8a2330ebc22a9d20a7f64b98771622dec66c8438d86bcff0d9de64d1",
-         intel: "614b93bbf31a40aede448ccd6e897ad14ebc1b1f9f77cb76fadb16b09c6f4490"
+  version "4.1.4"
+  sha256 arm:   "798cf823042475bcce531601ab00afef2b22756decba74d6a261fd8c9031d8fe",
+         intel: "3fb4e95ada5d5d4e433d3a6c85c24228b14ff619841a2cf25718725d02e89913"
 
   url "https://github.com/Muddyblack/tidesi/releases/download/v#{version}/tidesi-macos-#{version}-#{arch}.dmg"
   name "tideSI"
