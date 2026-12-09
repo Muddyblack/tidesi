@@ -2137,6 +2137,22 @@ msgid "⚠ Quota exhausted"
 msgstr "⚠ Quota épuisé"
 
 #: backend/tidesi/normalize/antigravity.py
+msgid "Gemini · 5-hour"
+msgstr "Gemini · 5 heures"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini · Weekly"
+msgstr "Gemini · Hebdomadaire"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT · 5-hour"
+msgstr "Claude & GPT · 5 heures"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT · Weekly"
+msgstr "Claude & GPT · Hebdomadaire"
+
+#: backend/tidesi/normalize/antigravity.py
 msgid "Online"
 msgstr "En ligne"
 
@@ -2235,6 +2251,14 @@ msgid "Overall Quota"
 msgstr "Quota global"
 
 #: backend/tidesi/normalize/antigravity.py
+msgid "Gemini"
+msgstr "Gemini"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT"
+msgstr "Claude & GPT"
+
+#: backend/tidesi/normalize/antigravity.py
 msgid "Model Quotas"
 msgstr "Quotas par modèle"
 
@@ -2245,6 +2269,10 @@ msgstr "Utilisation moyenne du quota sur les modèles Gemini"
 #: backend/tidesi/normalize/antigravity.py
 msgid "Gemini (Google) quota: %1%"
 msgstr "Quota Gemini (Google) : %1%"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "5-hour: %1%"
+msgstr "5 heures : %1%"
 
 #: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/cursor.py
 #: backend/tidesi/normalize/kiro.py backend/tidesi/normalize/windsurf.py

@@ -260,5 +260,135 @@ class AntigravityCacheTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.cache_dir.name, "antigravity.json")))
 
 
+class AgyWindowFormattingTests(unittest.TestCase):
+    def test_format_agy_usage_emits_5h_before_weekly_for_each_group(self):
+        payload = {
+            "groups": [
+                {
+                    "name": "Gemini Models",
+                    "buckets": [
+                        {
+                            "id": "gemini-weekly",
+                            "window": "weekly",
+                            "remaining_fraction": 0.75,
+                            "reset_time": "2026-12-15T22:07:30Z",
+                        },
+                        {
+                            "id": "gemini-5h",
+                            "window": "5h",
+                            "remaining_fraction": 0.15,
+                            "reset_time": "2026-12-09T03:07:30Z",
+                        },
+                    ],
+                },
+                {
+                    "name": "Claude and GPT models",
+                    "buckets": [
+                        {
+                            "id": "3p-weekly",
+                            "window": "weekly",
+                            "remaining_fraction": 0.80,
+                            "reset_time": "2026-12-16T00:36:08Z",
+                        },
+                        {
+                            "id": "3p-5h",
+                            "window": "5h",
+                            "remaining_fraction": 0.60,
+                            "reset_time": "2026-12-09T05:36:08Z",
+                        },
+                    ],
+                },
+            ]
+        }
+        with mock.patch.object(antigravity, "_account_email", return_value="dev@example.com"):
+            formatted = antigravity._format_agy_usage(payload)
+
+        self.assertEqual(
+            [(m["modelId"], m["window"]) for m in formatted["models"]],
+            [
+                ("gemini-5h", "5h"),
+                ("gemini-weekly", "weekly"),
+                ("3p-5h", "5h"),
+                ("3p-weekly", "weekly"),
+            ],
+        )
+
+    def test_normalize_antigravity_renders_5h_and_weekly_rows_without_washing_out_weekly(self):
+        from tidesi.normalize.antigravity import normalize_antigravity
+
+        formatted = {
+            "timestamp": "2026-12-09T01:00:00.000Z",
+            "method": "cli",
+            "email": "dev@example.com",
+            "planType": None,
+            "promptCredits": None,
+            "models": [
+                {
+                    "label": "Gemini Models",
+                    "modelId": "gemini-5h",
+                    "window": "5h",
+                    "remainingPercentage": 0.15,
+                    "isExhausted": False,
+                    "resetTime": "2026-12-09T03:07:30Z",
+                    "isAutocompleteOnly": False,
+                },
+                {
+                    "label": "Gemini Models",
+                    "modelId": "gemini-weekly",
+                    "window": "weekly",
+                    "remainingPercentage": 0.75,
+                    "isExhausted": False,
+                    "resetTime": "2026-12-15T22:07:30Z",
+                    "isAutocompleteOnly": False,
+                },
+                {
+                    "label": "Claude and GPT models",
+                    "modelId": "3p-5h",
+                    "window": "5h",
+                    "remainingPercentage": 0.60,
+                    "isExhausted": False,
+                    "resetTime": "2026-12-09T05:36:08Z",
+                    "isAutocompleteOnly": False,
+                },
+                {
+                    "label": "Claude and GPT models",
+                    "modelId": "3p-weekly",
+                    "window": "weekly",
+                    "remainingPercentage": 0.80,
+                    "isExhausted": False,
+                    "resetTime": "2026-12-16T00:36:08Z",
+                    "isAutocompleteOnly": False,
+                },
+            ],
+        }
+
+        norm = normalize_antigravity({"now": 1796778000, "inputs": {"usage": formatted, "stats": None}})
+
+        self.assertEqual(norm["sections"], [])
+        self.assertEqual(
+            [w["key"] for w in norm["quotaWindows"]],
+            ["gemini_5h", "gemini", "external_5h", "external"],
+        )
+        self.assertEqual(
+            [round(w["pct"]) for w in norm["quotaWindows"]],
+            [85, 25, 40, 20],
+        )
+        self.assertEqual(
+            [w["periodMs"] for w in norm["quotaWindows"]],
+            [18000000, 604800000, 18000000, 604800000],
+        )
+        self.assertEqual([w["color"] for w in norm["quotaWindows"]], ["#4285f4", "#4285f4", "#34a853", "#34a853"])
+        # Weekly buckets drive slots and agg/age/ag history; 5h has its own history keys.
+        self.assertAlmostEqual(norm["slots"][0]["pct"], 25)
+        self.assertAlmostEqual(norm["slots"][1]["pct"], 20)
+        self.assertIn("5-hour: 85%", norm["slots"][0]["tooltip"])
+        self.assertIn("5-hour: 40%", norm["slots"][1]["tooltip"])
+        self.assertAlmostEqual(norm["historyValues"]["ag"], 22.5)
+        self.assertAlmostEqual(norm["historyValues"]["agg"], 25)
+        self.assertAlmostEqual(norm["historyValues"]["age"], 20)
+        self.assertAlmostEqual(norm["historyValues"]["agg_5h"], 85)
+        self.assertAlmostEqual(norm["historyValues"]["age_5h"], 40)
+
+
 if __name__ == "__main__":
     unittest.main()

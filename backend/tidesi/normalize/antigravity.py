@@ -50,6 +50,22 @@ def _avg(values):
     return (sum(values) / len(values)) if values else 0
 
 
+def _family_pct(items):
+    # When agy reports both 5h and weekly buckets for a family, the weekly
+    # bucket drives the family's overall pct/trend so short bursts do not
+    # wash out the weekly figure.
+    weekly = [m["usedPct"] for m in items if m["window"] == "weekly"]
+    return _avg(weekly) if weekly else _avg([m["usedPct"] for m in items])
+
+
+_WINDOW_ROWS = {
+    ("gemini", "5h"): ("gemini_5h", tr("Gemini · 5-hour"), "agg_5h", 18000000),
+    ("gemini", "weekly"): ("gemini", tr("Gemini · Weekly"), "agg", 604800000),
+    ("external", "5h"): ("external_5h", tr("Claude & GPT · 5-hour"), "age_5h", 18000000),
+    ("external", "weekly"): ("external", tr("Claude & GPT · Weekly"), "age", 604800000),
+}
+
+
 def _remote(remote):
     if not remote:
         return None
@@ -114,6 +130,7 @@ def normalize_antigravity(raw):
             {
                 "modelId": m.get("modelId") or "unknown",
                 "displayName": m.get("label") or m.get("modelId") or "unknown",
+                "window": m.get("window") or "",
                 "hasQuota": rem is not None,
                 "usedPct": pct_clamp((1 - rem) * 100) if rem is not None else 0,
                 "resetTime": m.get("resetTime") or "",
@@ -123,12 +140,13 @@ def normalize_antigravity(raw):
             }
         )
 
+    has_windows = any(m["window"] for m in models)
     quoted = [m for m in models if m["hasQuota"]]
-    pct = _avg([m["usedPct"] for m in quoted])
+    pct = _family_pct(quoted)
     g = [m for m in quoted if m["family"] == "gemini"]
     e = [m for m in quoted if m["family"] == "external"]
-    gpct = _avg([m["usedPct"] for m in g])
-    epct = _avg([m["usedPct"] for m in e])
+    gpct = _family_pct(g)
+    epct = _family_pct(e)
     reset_ats = [m["resetAt"] for m in models if m["resetAt"] > 0]
     earliest = min(reset_ats) if reset_ats else 0
 
@@ -143,7 +161,7 @@ def normalize_antigravity(raw):
             {
                 "key": key,
                 "label": tr("Gemini Models") if key == "gemini" else tr("Claude & GPT Models"),
-                "usedPct": _avg([m["usedPct"] for m in group_quoted]),
+                "usedPct": _family_pct(group_quoted),
                 "resetAt": min(group_resets) if group_resets else 0,
                 "isExhausted": any(m["isExhausted"] for m in group),
                 "models": sorted(m["modelId"] for m in group),
@@ -161,10 +179,10 @@ def normalize_antigravity(raw):
         [plan_chip(plan)],
     )
     # A family holding several models gets a header over per-model bars (the
-    # IDE's "Gemini Models" / "Claude & GPT Models" grouping); a family of one
-    # (all the agy CLI reports) is simply a row, as a header over a sub-row
-    # with the same name and number would print everything twice.
-    per_model = any(len(g["models"]) > 1 for g in groups)
+    # IDE's "Gemini Models" / "Claude & GPT Models" grouping); a family of
+    # time-windowed buckets (agy CLI) or a single entry is shown directly as
+    # quota rows so each window keeps its own reset countdown and burn-rate ETA.
+    per_model = not has_windows and any(len(g["models"]) > 1 for g in groups)
     monthly = num(credits.get("monthly"))
     available = num(credits.get("available"))
     quota_windows = []
@@ -187,9 +205,25 @@ def normalize_antigravity(raw):
         quota_windows.append(qw)
     if not per_model:
         for grp in groups:
-            qw = flat_window(grp["key"], grp["label"], grp["usedPct"], grp["resetAt"], "", True, history="agg" if grp["key"] == "gemini" else "age")
-            qw["color"] = "#4285f4" if grp["key"] == "gemini" else "#34a853"
-            quota_windows.append(qw)
+            color = "#4285f4" if grp["key"] == "gemini" else "#34a853"
+            family_models = [m for m in models if m["family"] == grp["key"] and m["window"]]
+            if has_windows and family_models:
+                family_short = tr("Gemini") if grp["key"] == "gemini" else tr("Claude & GPT")
+                for m in family_models:
+                    spec = _WINDOW_ROWS.get((grp["key"], m["window"]))
+                    if spec:
+                        wkey, wlabel, whistory, wperiod = spec
+                    else:
+                        wkey, wlabel, whistory, wperiod = f"{grp['key']}_{m['window']}", f"{family_short} · {m['window']}", "", 0
+                    qw = flat_window(wkey, wlabel, m["usedPct"], m["resetAt"], "", True, history=whistory, period=wperiod)
+                    qw["color"] = color
+                    quota_windows.append(qw)
+            else:
+                qw = flat_window(
+                    grp["key"], grp["label"], grp["usedPct"], grp["resetAt"], "", True, history="agg" if grp["key"] == "gemini" else "age"
+                )
+                qw["color"] = color
+                quota_windows.append(qw)
     r["quotaWindows"] = quota_windows
     by_id = {m["modelId"]: m for m in models}
     r["sections"] = sections(
@@ -214,18 +248,28 @@ def normalize_antigravity(raw):
         else None,
         note_section(tr("Average quota usage across Gemini models")) if False else None,
     )
+    g_5h = next((m["usedPct"] for m in g if m["window"] == "5h"), None)
+    e_5h = next((m["usedPct"] for m in e if m["window"] == "5h"), None)
     r["slots"] = [
         {
             "pct": gpct,
             "color": "#4285f4",
             "text": None,
-            "tooltip": lines(tr("Gemini (Google) quota: %1%", jround(gpct)), tr("Plan: %1", plan) if plan != "" else ""),
+            "tooltip": lines(
+                tr("Gemini (Google) quota: %1%", jround(gpct)),
+                tr("5-hour: %1%", jround(g_5h)) if g_5h is not None else "",
+                tr("Plan: %1", plan) if plan != "" else "",
+            ),
         },
         {
             "pct": epct,
             "color": "#34a853",
             "text": None,
-            "tooltip": lines(tr("External models quota: %1%", jround(epct)), tr("Plan: %1", plan) if plan != "" else ""),
+            "tooltip": lines(
+                tr("External models quota: %1%", jround(epct)),
+                tr("5-hour: %1%", jround(e_5h)) if e_5h is not None else "",
+                tr("Plan: %1", plan) if plan != "" else "",
+            ),
         },
     ]
     r["chartWindows"] = monthly_window("antigravity", "ag", False)
@@ -234,6 +278,9 @@ def normalize_antigravity(raw):
         history_values["agg"] = gpct
     if e:
         history_values["age"] = epct
+    for qw in quota_windows:
+        if qw.get("historyKey"):
+            history_values[qw["historyKey"]] = qw["pct"]
     r["historyValues"] = history_values
     r["details"] = {
         # Present only where Antigravity 2 keeps a Remote Control log; the tab
