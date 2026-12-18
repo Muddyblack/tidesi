@@ -17,7 +17,6 @@ root="$(dirname "$dir")"
 pkg="$root/hosts/kde"
 
 id="$(grep -oE '"Id"[[:space:]]*:[[:space:]]*"[^"]+"' "$pkg/metadata.json" | head -1 | sed -E 's/.*"([^"]+)"$/\1/')"
-version="$(grep -oE '"Version"[[:space:]]*:[[:space:]]*"[^"]+"' "$pkg/metadata.json" | head -1 | sed -E 's/.*"([^"]+)"$/\1/')"
 bug_url="$(grep -oE '"Website"[[:space:]]*:[[:space:]]*"[^"]+"' "$pkg/metadata.json" | head -1 | sed -E 's/.*"([^"]+)"$/\1/')"
 
 if [ -z "$id" ]; then
@@ -59,7 +58,6 @@ xgettext \
     --keyword=ki18n --keyword=ki18nc:1c,2 --keyword=ki18np:1,2 --keyword=ki18ncp:1c,2,3 \
     --keyword=xi18n --keyword=xi18nc:1c,2 --keyword=xi18np:1,2 --keyword=xi18ncp:1c,2,3 \
     --package-name="Tidesi" \
-    --package-version="$version" \
     --msgid-bugs-address="$bug_url/issues" \
     --output="$pot" \
     "${sources[@]}"
@@ -76,7 +74,6 @@ xgettext \
     --add-location=file \
     --keyword=tr \
     --package-name="Tidesi" \
-    --package-version="$version" \
     --msgid-bugs-address="$bug_url/issues" \
     --output="$py_pot" \
     "${py_sources[@]}"
@@ -92,10 +89,11 @@ sed -i '/^#, python-format$/d; s/^\(#,.*\), python-format/\1/; s/^#, python-form
 # stable and the merge in a fresh checkout is a no-op.
 sed -i 's/^"Content-Type: text\/plain; charset=CHARSET\\n"$/"Content-Type: text\/plain; charset=UTF-8\\n"/' "$pot"
 
-# The creation date changes on every run. Drop it from the .pot and the .po so
-# a regenerated catalog is byte-identical to the committed one — the CI sync
-# check compares them with `git diff --exit-code`.
-sed -i '/^"POT-Creation-Date:/d' "$pot"
+# Keep timestamps and release metadata out of the translation catalogs.
+normalize_header() {
+    sed -i '/^"POT-Creation-Date:/d; /^"Project-Id-Version:/d' "$1"
+}
+normalize_header "$pot"
 
 shopt -s nullglob
 for po in "$dir"/*.po; do
@@ -103,7 +101,7 @@ for po in "$dir"/*.po; do
     # File-only locations: line numbers would churn the catalog on every QML
     # edit and trip the CI sync check without a single string changing.
     msgmerge --quiet --update --backup=none --no-fuzzy-matching --add-location=file "$po" "$pot"
-    sed -i '/^"POT-Creation-Date:/d' "$po"
+    normalize_header "$po"
     # Drop entries that are no longer in the sources (e.g. brand names unwrapped
     # from i18n()), so the catalog only ever holds live strings.
     msgattrib --no-obsolete --add-location=file "$po" -o "$po"

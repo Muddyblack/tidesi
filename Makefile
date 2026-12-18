@@ -72,7 +72,7 @@ new-language: ## start a catalog for a language (make new-language CODE=de); LAN
 	@test ! -e translate/$(CODE).po || { echo "translate/$(CODE).po already exists" >&2; exit 1; }
 	@./translate/Messages.sh >/dev/null
 	@msginit --no-translator --input=translate/template.pot --locale=$(CODE) --output-file=translate/$(CODE).po
-	@sed -i '/^"POT-Creation-Date:/d' translate/$(CODE).po
+	@sed -i '/^"POT-Creation-Date:/d; /^"Project-Id-Version:/d' translate/$(CODE).po
 	@echo "wrote translate/$(CODE).po: translate it (or on Weblate), then: make translations && make check-translations"
 
 check-translations: ## check every catalog compiles; listed ones (translate/complete-languages) must be complete
