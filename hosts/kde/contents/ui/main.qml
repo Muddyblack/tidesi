@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import "shared"
+import "Panels.js" as Panels
 import "KdeMigration.js" as KdeMigration
 
 // The KDE Plasma host: the panel item, the popup Plasma opens from it, and the
@@ -22,10 +23,12 @@ PlasmoidItem {
 
     PlasmaRunner {
         id: runner
+        streamVisible: app.usagePeers.some(panel => panel && panel.popupVisible)
     }
 
     CommandBackend {
         id: commandBackend
+        refreshTarget: app.usageOwner ? app.usageOwner.backend : null
         runner: runner
         toolsDir: root.contentsDir + "/backend/sh"
         translateDir: root.contentsDir + "/translate"
@@ -45,6 +48,8 @@ PlasmoidItem {
     AppState {
         id: app
         backend: commandBackend
+        joinPanels: Panels.join
+        leavePanels: Panels.leave
         popupVisible: root.expanded
         interpreterControls: true
         themeAccentAvailable: true

@@ -68,6 +68,7 @@ QtObject {
     property bool busy: false
     property bool pricingBusy: false
     property bool refreshPending: false
+    property var refreshTarget: null
     property bool zedRefreshBusy: false
     property bool zedRefreshPending: false
     property bool settingsSaveBlocked: false
@@ -201,6 +202,10 @@ QtObject {
             return;
         }
         root.refreshPending = false;
+        if (root.refreshTarget) {
+            root.refreshTarget.refresh();
+            return;
+        }
         root.busy = true;
         var finalText = "";
         function consume(line, progressive) {

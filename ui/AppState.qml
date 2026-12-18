@@ -37,6 +37,42 @@ Item {
 
     required property var backend
     property bool popupVisible: false
+    property var joinPanels: null
+    property var leavePanels: null
+    property var usageOwner: null
+    property var usagePeers: []
+    readonly property bool ownsUsage: !root.usageOwner
+    readonly property var usageBackend: root.usageOwner ? root.usageOwner.backend : root.backend
+
+    function syncPanel() {
+        root.settings = root.usageOwner.settings;
+        root.settingsLoaded = true;
+        root.catalog = root.usageOwner.catalog;
+        root.availableLanguages = root.usageOwner.availableLanguages;
+        root.providerDefaultsReady = true;
+        if (root.pendingLastSnapshot) {
+            root.applyLastSnapshot(root.pendingLastSnapshot);
+            root.pendingLastSnapshot = "";
+        }
+    }
+
+    Connections {
+        target: root.usageOwner
+        function onProviderDefaultsReadyChanged() {
+            if (root.usageOwner.providerDefaultsReady)
+                root.syncPanel();
+        }
+        function onCatalogChanged() {
+            root.catalog = root.usageOwner.catalog;
+        }
+        function onAvailableLanguagesChanged() {
+            root.availableLanguages = root.usageOwner.availableLanguages;
+        }
+        function onNowTickChanged() {
+            if (!root.popupVisible)
+                root.nowTick = root.usageOwner.nowTick;
+        }
+    }
 
     // ── Host capabilities ────────────────────────────────────────────────────
     // A floating pill to place and a monitor to pin it to (Quickshell).
@@ -76,7 +112,7 @@ Item {
     property var catalog: I18n.empty()
     property var availableLanguages: []
     readonly property string language: root.settings.language || ""
-    onLanguageChanged: if (root.settingsLoaded)
+    onLanguageChanged: if (root.settingsLoaded && root.ownsUsage)
         backend.requestCatalog(root.language)
     onCatalogChanged: root.publishTrayLabels()
 
@@ -168,6 +204,11 @@ Item {
         }
         function onSettingsSaved() {
             root.settingsSaveError = "";
+            const owner = root.usageOwner || root;
+            for (const peer of owner.usagePeers || []) {
+                if (peer !== root)
+                    peer.settings = root.settings;
+            }
         }
     }
     property bool showSettings: false
@@ -357,7 +398,8 @@ Item {
             return;
         if (root.settings.providerDefaultsApplied === true) {
             root.providerDefaultsReady = true;
-            root.refresh();
+            if (root.ownsUsage)
+                root.refresh();
             return;
         }
         root.providerDefaultsInitializing = true;
@@ -375,7 +417,8 @@ Item {
         } catch (e) {}
         root.providerDefaultsInitializing = false;
         root.providerDefaultsReady = true;
-        root.refresh();
+        if (root.ownsUsage)
+            root.refresh();
     }
 
     // ── Provider state ───────────────────────────────────────────────────────
@@ -387,7 +430,7 @@ Item {
     // active, since those have no percentage of their own to display.
     property string lastProviderId: ""
     property string errorText: ""
-    readonly property bool loading: !!backend.busy
+    readonly property bool loading: !!root.usageBackend.busy
     property int updatedAt: 0
     property double nowTick: new Date().getTime()
     readonly property color dangerColor: "#ff4d4d"
@@ -706,7 +749,7 @@ Item {
         if (root.activeId !== "" && !FeatureTabs.isFeatureTab(root.activeId))
             root.lastProviderId = root.activeId;
         // Reopen on this tab next time.
-        if (root.providerDefaultsReady && root.activeId !== "" && (root.settings || {}).lastTab !== root.activeId)
+        if ((root.ownsUsage || root.popupVisible) && root.providerDefaultsReady && root.activeId !== "" && (root.settings || {}).lastTab !== root.activeId)
             root.setSetting2("lastTab", root.activeId);
         root.publishTray();
         if (root.popupVisible && root.activeId === "zed")
@@ -829,6 +872,7 @@ Item {
     property bool liveSnapshotSeen: false
     property bool incrementalSnapshot: false
     property string pendingLastSnapshot: ""
+    property string latestUsage: ""
 
     function applyLastSnapshot(text) {
         if (root.liveSnapshotSeen && !root.incrementalSnapshot)
@@ -942,6 +986,8 @@ Item {
     property bool zedUsageLoading: false
 
     function refreshZedUsage() {
+        if (root.usageOwner)
+            return root.usageOwner.refreshZedUsage();
         if (!root.providerDefaultsReady || root.providerDefaultsInitializing || root.zedUsageLoading)
             return;
         var now = Date.now();
@@ -1323,12 +1369,13 @@ Item {
     // whatever is on disk and hands the merged series back. Persistence is
     // coalesced into one run per window while the chart stays current from the
     // in-memory store; a controlled exit flushes instead of waiting.
-    property var usageHistory: []
+    readonly property var usageHistory: root.ownsUsage ? root.localHistory : root.usageOwner.usageHistory
+    property var localHistory: []
     readonly property int historyLimit: 10000
     property var historyStore: UsageHistory.newStore(root.historyLimit)
     property bool historySaving: false
     property int historyChangesPending: 0
-    property string historyMsg: ""
+    property string historyMsg: root.usageOwner ? root.usageOwner.historyMsg : ""
     // The prune in flight is the automatic one at startup: no message for it.
     property bool historyAutoPrune: false
     // A restart kills the process without Component.onDestruction, so this is
@@ -1339,12 +1386,14 @@ Item {
     // unchanged reference means there is nothing to repaint.
     function syncUsageHistory() {
         if (root.usageHistory !== root.historyStore.history)
-            root.usageHistory = root.historyStore.history;
+            root.localHistory = root.historyStore.history;
     }
 
     // Recorded on every poll even when no provider reported, which is what
     // releases a save that failed.
     function recordHistory() {
+        if (root.usageOwner)
+            return;
         UsageHistory.record(root.historyStore, UsageHistory.collect(root.providers), new Date().getTime());
         root.syncUsageHistory();
         root.saveHistory();
@@ -1397,11 +1446,15 @@ Item {
     }
 
     function exportHistory() {
+        if (root.usageOwner)
+            return root.usageOwner.exportHistory();
         backend.history("export", "");
     }
 
     // Delete the whole recorded history.
     function clearHistory() {
+        if (root.usageOwner)
+            return root.usageOwner.clearHistory();
         root.historyChangesPending += 1;
         historyDebounceTimer.stop();
         backend.history("clear", "");
@@ -1409,6 +1462,8 @@ Item {
 
     // Keep the last `days` days of history and delete the rest.
     function pruneHistory(days) {
+        if (root.usageOwner)
+            return root.usageOwner.pruneHistory(days);
         root.historyChangesPending += 1;
         historyDebounceTimer.stop();
         backend.history("prune", String(days));
@@ -1449,9 +1504,8 @@ Item {
     // ── Timers ───────────────────────────────────────────────────────────────
     Timer {
         interval: Math.max(30, root.settings.pollSec || 300) * 1000
-        running: root.providerDefaultsReady
+        running: root.providerDefaultsReady && root.ownsUsage
         repeat: true
-        triggeredOnStart: true
         onTriggered: root.refresh()
     }
 
@@ -1468,7 +1522,7 @@ Item {
     // Drives the countdown chips, and catches a resume from suspend.
     Timer {
         interval: 30000
-        running: true
+        running: root.ownsUsage || root.popupVisible
         repeat: true
         onTriggered: {
             var now = Date.now();
@@ -1476,6 +1530,31 @@ Item {
                 root.reconcileSessions(root.sessionsQuery, root.sessionsSourceIds);
             root.previousSessionClockMs = now;
             root.nowTick = now;
+        }
+    }
+
+    Connections {
+        target: root.usageBackend
+
+        function onLastSnapshotLoaded(text) {
+            if (!root.liveSnapshotSeen)
+                root.latestUsage = text;
+            root.applyLastSnapshot(text);
+        }
+
+        function onSnapshotReady(text) {
+            root.latestUsage = text;
+            root.applySnapshot(text);
+        }
+
+        function onProviderReady(text) {
+            if (root.ownsUsage || root.popupVisible || !root.usageBackend.busy)
+                root.applySnapshot(text);
+        }
+
+        function onRefreshFailed(message) {
+            root.zedUsageLoading = false;
+            root.errorText = message;
         }
     }
 
@@ -1507,29 +1586,12 @@ Item {
             root.applyProviderDetection(text);
         }
 
-        function onLastSnapshotLoaded(text) {
-            root.applyLastSnapshot(text);
-        }
-
         function onSnapshotExported(text) {
             root.finishExportSnapshot(text);
         }
 
         function onCliOpened(text) {
             root.finishOpenCli(text);
-        }
-
-        function onSnapshotReady(text) {
-            root.applySnapshot(text);
-        }
-
-        function onProviderReady(text) {
-            root.applySnapshot(text);
-        }
-
-        function onRefreshFailed(message) {
-            root.zedUsageLoading = false;
-            root.errorText = message;
         }
 
         function onRatesReady(text) {
@@ -1628,12 +1690,25 @@ Item {
     }
 
     Component.onCompleted: {
+        if (root.joinPanels)
+            root.joinPanels(root);
         root.publishTrayLabels();
+        if (root.ownsUsage) {
+            root.loadPanelSettings();
+            backend.history("autoload", "");
+        }
+    }
+
+    function loadPanelSettings() {
         backend.requestLanguages();
         backend.requestSettings();
         backend.requestLastSnapshot();
-        backend.history("autoload", "");
     }
 
-    Component.onDestruction: root.flushHistory()
+    Component.onDestruction: {
+        if (root.ownsUsage)
+            root.flushHistory();
+        if (root.leavePanels)
+            root.leavePanels(root);
+    }
 }

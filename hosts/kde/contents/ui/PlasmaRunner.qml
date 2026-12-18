@@ -11,12 +11,13 @@ import org.kde.plasma.plasma5support as Plasma5Support
 //
 // The executable engine only answers when a command has exited, so a caller that
 // wants output as it arrives (`onLine`) gets it from a file: the command writes
-// its stdout there, a timer re-reads the file while it runs and hands over each
+// its stdout there, a timer reads new bytes while visible and hands over each
 // finished line. The command still returns its whole stdout on exit, so a caller
 // that ignores `onLine` sees no difference.
 Item {
     id: root
 
+    property bool streamVisible: true
     property int jobCount: 0
     property int pollCount: 0
     // Per-user and not world-writable, so the stream file cannot be a planted
@@ -24,10 +25,12 @@ Item {
     readonly property string streamDir: StandardPaths.writableLocation(StandardPaths.RuntimeLocation).toString().replace("file://", "").replace(/\/$/, "")
 
     // A widget closed mid-refresh kills the shell before it removes its stream
-    // file, so leftovers older than an hour are cleared once at start.
-    Component.onCompleted: {
-        if (root.streamDir !== "")
+    // file, so leftovers older than an hour are cleared on the first streamed job.
+    property bool cleaned: false
+    function cleanStreams() {
+        if (!root.cleaned && root.streamDir !== "")
             root.run(["find", root.streamDir, "-maxdepth", "1", "-name", "tidesi-stream-*", "-mmin", "+60", "-delete"], function () {});
+        root.cleaned = true;
     }
 
     // One argument, safe for /bin/sh: single-quoted, with any single quote
@@ -37,10 +40,11 @@ Item {
     }
 
     function run(argv, callback, onLine) {
-        root.jobCount += 1;
+        const jobId = ++root.jobCount;
         var stream = null;
-        if (typeof onLine === "function" && root.streamDir !== "") {
-            var path = root.streamDir + "/tidesi-stream-" + Date.now() + "-" + root.jobCount;
+        if (root.streamVisible && typeof onLine === "function" && root.streamDir !== "") {
+            root.cleanStreams();
+            var path = root.streamDir + "/tidesi-stream-" + Date.now() + "-" + jobId + "-" + Math.random().toString(36).slice(2);
             stream = streamComponent.createObject(root, {
                 path: path,
                 lineCallback: onLine
@@ -48,7 +52,7 @@ Item {
             // The file goes with the command, replayed to stdout once it ends.
             argv = ["sh", "-c", "umask 077; f=\"$1\"; shift; trap 'rm -f \"$f\"' EXIT; \"$@\" > \"$f\"; c=$?; cat \"$f\"; exit $c", "tidesi", path].concat(argv);
         }
-        var command = argv.map(root.quote).join(" ") + " # job " + root.jobCount;
+        var command = argv.map(root.quote).join(" ") + " # job " + jobId;
         const job = jobComponent.createObject(root, {
             callback: function (out, err, code) {
                 // Stop polling first: the answer below holds every line anyway.
@@ -81,7 +85,7 @@ Item {
         }
     }
 
-    // Re-reads a growing stdout file and hands over the lines that have ended.
+    // Commit complete lines only. tail counts bytes, while JS indexes UTF-16.
     Component {
         id: streamComponent
 
@@ -101,12 +105,14 @@ Item {
             }
 
             function deliver(text) {
-                var end = text.indexOf("\n", stream.offset);
-                while (end !== -1 && !stream.stopped) {
-                    var line = text.slice(stream.offset, end);
-                    stream.offset = end + 1;
-                    stream.lineCallback(line);
-                    end = text.indexOf("\n", stream.offset);
+                const end = text.lastIndexOf("\n");
+                if (end < 0 || !root.streamVisible)
+                    return;
+                const complete = text.slice(0, end + 1);
+                stream.offset += encodeURIComponent(complete).replace(/%../g, "x").length;
+                for (const line of complete.split("\n")) {
+                    if (line && !stream.stopped)
+                        stream.lineCallback(line);
                 }
             }
 
@@ -115,13 +121,13 @@ Item {
 
                 interval: 400
                 repeat: true
-                running: true
+                running: root.streamVisible && !stream.stopped
                 onTriggered: {
                     if (stream.reading || stream.stopped)
                         return;
                     stream.reading = true;
                     root.pollCount += 1;
-                    reader.connectSource("cat " + root.quote(stream.path) + " 2>/dev/null # poll " + root.pollCount);
+                    reader.connectSource("tail -c +" + (stream.offset + 1) + " " + root.quote(stream.path) + " 2>/dev/null # poll " + root.pollCount);
                 }
             }
 
