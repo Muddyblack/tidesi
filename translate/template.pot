@@ -2754,6 +2754,28 @@ msgid "%1 USD remaining"
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py
+msgid ""
+"%1 usage-limit reset available. Redeem it in Codex with /usage or at "
+"chatgpt.com/codex/settings/usage."
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Reset"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid " · expires %1"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "↻ %1 reset"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "↻ %1 resets"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
 msgid "Codex / ChatGPT User"
 msgstr ""
 
