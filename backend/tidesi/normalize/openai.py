@@ -11,6 +11,7 @@ from ..contract import (
     provider_base,
     provider_error,
     quota_window,
+    reset_text,
     resetting,
     rolling_windows,
     short_model_name,
@@ -66,6 +67,31 @@ def _assign_codex_window(base, w):
         base[c["kind"]] = c["value"]
 
 
+def _reset_credits(p):
+    """Banked rate-limit resets the app-server reports: how many are available
+    and, when it lists them, when each expires. Absent on plans without them."""
+    rc = p.get("rateLimitResetCredits")
+    if not isinstance(rc, dict):
+        return {"count": 0, "credits": []}
+    credits = []
+    for c in rc.get("credits") or []:
+        if isinstance(c, dict) and c.get("status") in (None, "available"):
+            credits.append({"title": str(c.get("title") or ""), "expiresAt": c.get("expiresAt") or 0})
+    count = rc.get("availableCount")
+    count = count if isinstance(count, int) and not isinstance(count, bool) and count > 0 else 0
+    return {"count": max(count, len(credits)), "credits": sorted(credits, key=lambda c: c["expiresAt"] or float("inf"))}
+
+
+def _reset_credit_chip(rc):
+    if rc["count"] <= 0:
+        return None
+    lines = [tr("%1 usage-limit reset available. Redeem it in Codex with /usage or at chatgpt.com/codex/settings/usage.", rc["count"])]
+    for c in rc["credits"]:
+        lines.append((c["title"] or tr("Reset")) + (tr(" · expires %1", reset_text(c["expiresAt"])) if c["expiresAt"] else ""))
+    text = tr("↻ %1 reset", rc["count"]) if rc["count"] == 1 else tr("↻ %1 resets", rc["count"])
+    return chip(text, "good", "\n".join(lines))
+
+
 def codex_normalize(p):
     main = p.get("rateLimits") or p.get("rate_limit")
     base = _empty_windows()
@@ -105,10 +131,11 @@ def codex_normalize(p):
         "limitReached": (m.get("limit_reached") is True) or (m.get("rateLimitReachedType") is not None),
         "planType": m.get("planType") or p.get("plan_type") or "",
         "additional": additional,
+        "resetCredits": _reset_credits(p),
     }
 
 
-def openai_account(creds, plan, stats):
+def openai_account(creds, plan, stats, reset_credits=None):
     """Codex / ChatGPT identity: the account, the live model and reasoning
     effort of the newest rollout, the plan."""
     model = (stats or {}).get("model") or ""
@@ -118,6 +145,7 @@ def openai_account(creds, plan, stats):
             chip(short_model_name(model), "accent") if model else None,
             effort_chip((stats or {}).get("effortLevel")),
             plan_chip(plan),
+            _reset_credit_chip(reset_credits or {"count": 0}),
         ],
     )
 
@@ -155,6 +183,7 @@ def normalize_openai(raw):
             "weekly": codex["weekly"],
             "monthly": codex["monthly"],
             "additional": codex["additional"],
+            "resetCredits": codex["resetCredits"],
         },
         "organizationUsage": org,
         "organizationUsageAvailable": org_available,
@@ -172,7 +201,7 @@ def normalize_openai(raw):
         session_on, weekly_on, monthly_on = (codex[k]["available"] for k in ("session", "weekly", "monthly"))
         headline = codex["session"] if session_on else codex["weekly"] if weekly_on else codex["monthly"]
         r = provider_base("openai", "OpenAI", "#10a37f", now)
-        r["account"] = openai_account(creds, plan, stats)
+        r["account"] = openai_account(creds, plan, stats, codex["resetCredits"])
         r["summary"] = {
             "pct": headline["pct"],
             "text": f"{jround(headline['pct'])}%",
@@ -292,7 +321,7 @@ def normalize_openai(raw):
     # and org billing still render, so this is not an error state.
     r = provider_base("openai", "OpenAI", "#10a37f", now)
     if logged_in:
-        r["account"] = openai_account(creds, plan, stats)
+        r["account"] = openai_account(creds, plan, stats, codex["resetCredits"])
     r["stale"] = bool(inp.get("codexError") or org_error)
     if inp.get("codexError"):
         r["error"] = (
