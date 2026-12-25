@@ -1,0 +1,3485 @@
+# Simplified Chinese translation for tideSI.
+# Copyright (C) 2026 tideSI contributors
+# This file is distributed under the same license as the tideSI package.
+#
+msgid ""
+msgstr ""
+"Report-Msgid-Bugs-To: https://github.com/Muddyblack/tidesi/issues\n"
+"PO-Revision-Date: 2026-12-25 08:55+0800\n"
+"Last-Translator: asikeida\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: hosts/kde/contents/ui/main.qml
+msgid "tideSI"
+msgstr "tideSI"
+
+#: hosts/kde/contents/ui/main.qml ui/AppState.qml ui/SettingsPage.qml
+msgid "Refresh"
+msgstr "刷新"
+
+#: hosts/kde/contents/ui/main.qml ui/AppState.qml ui/PopupHeader.qml
+msgid "Settings"
+msgstr "设置"
+
+#: ui/AccountRow.qml ui/ProviderAccounts.qml
+msgid "Signed in as %1"
+msgstr "当前账号：%1"
+
+#: ui/ActivityHeatmap.qml
+msgid "Activity"
+msgstr "活动"
+
+#: ui/ActivityHeatmap.qml
+msgid "%1 active day in the last %2 weeks"
+msgid_plural "%1 active days in the last %2 weeks"
+msgstr[0] "过去 %2 周内活跃 %1 天"
+
+#: ui/ActivityHeatmap.qml
+msgid "no activity"
+msgstr "无活动"
+
+#: ui/ActivityHeatmap.qml
+msgid "Hour of day"
+msgstr "时段"
+
+#: ui/ActivityHeatmap.qml
+msgid "%1 start"
+msgid_plural "%1 starts"
+msgstr[0] "%1 次启动"
+
+#: ui/AppState.qml
+msgid "Check file permissions and free disk space."
+msgstr "请检查文件权限和可用磁盘空间。"
+
+#: ui/AppState.qml
+msgid "Using %1"
+msgstr "正在使用 %1"
+
+#: ui/AppState.qml
+msgid "%1 is not working"
+msgstr "%1 无法正常工作"
+
+#: ui/AppState.qml
+msgid "Not set up"
+msgstr "未配置"
+
+#: ui/AppState.qml ui/ProviderAccounts.qml ui/SourceChoice.qml
+msgid "Working"
+msgstr "正常运行"
+
+#: ui/AppState.qml ui/ProviderAccounts.qml
+msgid "Waiting for data"
+msgstr "等待数据"
+
+#: ui/AppState.qml
+msgid "No data"
+msgstr "无数据"
+
+#: ui/AppState.qml
+msgid "Loading"
+msgstr "正在加载"
+
+#: ui/AppState.qml
+msgid "~%1m to 100%"
+msgstr "约 %1 分钟后达 100%"
+
+#: ui/AppState.qml
+msgid "~%1h to 100%"
+msgstr "约 %1 小时后达 100%"
+
+#: ui/AppState.qml
+msgid "~%1d to 100%"
+msgstr "约 %1 天后达 100%"
+
+#: ui/AppState.qml
+msgid "yesterday"
+msgstr "昨天"
+
+#: ui/AppState.qml
+msgid "last week"
+msgstr "上周"
+
+#: ui/AppState.qml
+msgid "last month"
+msgstr "上个月"
+
+#: ui/AppState.qml
+msgid "last period"
+msgstr "上一周期"
+
+#: ui/AppState.qml
+msgid "≈ same as %1"
+msgstr "与 %1 基本持平"
+
+#: ui/AppState.qml
+msgid "%1 vs %2"
+msgstr "%1 对比 %2"
+
+#: ui/AppState.qml
+msgid "Open tideSI"
+msgstr "打开 tideSI"
+
+#: ui/AppState.qml
+msgid "Tray style"
+msgstr "托盘样式"
+
+#: ui/AppState.qml ui/SettingsPage.qml
+msgid "Logo and percent"
+msgstr "徽标与百分比"
+
+#. TRANSLATORS: tray icon style: only the percentages, as digits
+#: ui/AppState.qml ui/SettingsPage.qml
+msgid "Numbers"
+msgstr "数字"
+
+#. TRANSLATORS: tray icon style: one circular progress ring
+#: ui/AppState.qml ui/SettingsPage.qml
+msgid "Ring"
+msgstr "环形"
+
+#: ui/AppState.qml ui/SettingsPage.qml
+msgid "Floating pill"
+msgstr "悬浮胶囊"
+
+#: ui/AppState.qml
+msgid "Start with Windows"
+msgstr "随 Windows 启动"
+
+#: ui/AppState.qml ui/PopupHeader.qml ui/SettingsPage.qml
+msgid "Start at login"
+msgstr "登录时启动"
+
+#: ui/AppState.qml
+msgid "Quit"
+msgstr "退出"
+
+#: ui/AppState.qml
+msgid "usage backend returned no data"
+msgstr "用量后端未返回数据"
+
+#: ui/AppState.qml
+msgid "Could not open the terminal frontend: %1"
+msgstr "无法打开终端界面：%1"
+
+#: ui/AppState.qml
+msgid "Could not open the terminal frontend."
+msgstr "无法打开终端界面。"
+
+#: ui/AppState.qml
+msgid "Export failed: could not capture the image"
+msgstr "导出失败：无法截取图像"
+
+#: ui/AppState.qml
+msgid "Saved to %1"
+msgstr "已保存至 %1"
+
+#: ui/AppState.qml
+msgid "Export failed: %1"
+msgstr "导出失败：%1"
+
+#: ui/AppState.qml
+msgid "Export failed"
+msgstr "导出失败"
+
+#: ui/AppState.qml
+msgid "Detection failed."
+msgstr "检测失败。"
+
+#: ui/AppState.qml
+msgid "No changes: enabled providers match what is installed."
+msgstr "无需更改：已启用的服务商与本机安装的客户端相符。"
+
+#: ui/AppState.qml
+msgid "Enabled: %1"
+msgstr "已启用：%1"
+
+#: ui/AppState.qml
+msgid "Disabled (not installed): %1"
+msgstr "已禁用（未安装）：%1"
+
+#: ui/AppState.qml
+msgid "Could not load cached sessions."
+msgstr "无法加载已缓存的会话。"
+
+#: ui/AppState.qml
+msgid "Could not load sessions."
+msgstr "无法加载会话。"
+
+#: ui/AppState.qml
+msgid "Could not resume session."
+msgstr "无法恢复会话。"
+
+#: ui/AppState.qml
+msgid "Could not refresh pricing."
+msgstr "无法刷新定价。"
+
+#: ui/AppState.qml
+msgid "Deleted %1 point."
+msgid_plural "Deleted %1 points."
+msgstr[0] "已删除 %1 个数据点。"
+
+#: ui/AppState.qml
+msgid "Removed %1 older point."
+msgid_plural "Removed %1 older points."
+msgstr[0] "已移除 %1 个较早的数据点。"
+
+#: ui/AppState.qml
+msgid "Nothing older to remove."
+msgstr "没有更早的数据可移除。"
+
+#: ui/AppState.qml
+msgid "Could not change the history."
+msgstr "无法更改历史记录。"
+
+#: ui/MistralUsage.qml
+#, no-javascript-format
+msgid "%1d ago"
+msgstr "%1 天前"
+
+#: ui/MistralUsage.qml
+msgid "%1h ago"
+msgstr "%1 小时前"
+
+#: ui/MistralUsage.qml
+msgid "TOTAL SPEND · VIBE CLI"
+msgstr "总支出 · VIBE CLI"
+
+#: ui/MistralUsage.qml ui/StatsSection.qml
+msgid "%1 session"
+msgid_plural "%1 sessions"
+msgstr[0] "%1 个会话"
+
+#: ui/MistralUsage.qml ui/SpendPage.qml ui/StatsSection.qml ui/UsageChart.qml
+msgid "%1 tokens"
+msgstr "%1 Token"
+
+#: ui/MistralUsage.qml
+msgid "Input"
+msgstr "输入"
+
+#: ui/MistralUsage.qml
+msgid "Output"
+msgstr "输出"
+
+#: ui/MistralUsage.qml
+msgid "Steps"
+msgstr "步骤"
+
+#: ui/MistralUsage.qml
+msgid "Tool calls"
+msgstr "工具调用"
+
+#: ui/MistralUsage.qml
+msgid "· %1 failed"
+msgstr "· %1 个失败"
+
+#: ui/MistralUsage.qml
+msgid "RECENT SESSIONS"
+msgstr "最近会话"
+
+#: ui/MistralUsage.qml ui/SpendPage.qml
+msgid "%1 of %2"
+msgstr "%1 / %2"
+
+#: ui/MistralUsage.qml
+msgid "Mistral has no billing API — figures come from local vibe CLI logs."
+msgstr "Mistral 未提供计费 API，数据来自本地 vibe CLI 日志。"
+
+#: ui/OpenCodeUsageChart.qml
+msgid "Daily token usage"
+msgstr "每日 Token 用量"
+
+#: ui/OverviewPage.qml
+msgid "Enable a provider in Settings to see it here."
+msgstr "在设置中启用服务商后，即可在此处查看。"
+
+#: ui/PopupContent.qml
+msgid "Usage"
+msgstr "用量"
+
+#. TRANSLATORS: sub-tab with activity statistics (tokens, sessions, models)
+#: ui/PopupContent.qml
+msgid "Stats"
+msgstr "统计"
+
+#: ui/PopupContent.qml
+msgid "Remote"
+msgstr "远程"
+
+#: ui/PopupContent.qml
+msgid ""
+"OpenCode Go account limits. Local statistics cover Zen/Go only; other routed "
+"providers appear in Usage & Spend. Local costs are recorded or catalog "
+"estimates, not invoices."
+msgstr ""
+"OpenCode Go 账号用量上限。本地统计仅涵盖 Zen/Go；经 OpenCode 调用的其他服务商"
+"显示在“用量与支出”中。本地费用来自使用记录或按模型定价估算，不代表实际账单。"
+
+#: ui/PopupContent.qml
+msgid ""
+"OpenCode Zen/Go local usage only. Other routed providers appear in Usage & "
+"Spend. Local costs are recorded or catalog estimates, not invoices."
+msgstr ""
+"仅统计 OpenCode Zen/Go 的本地用量。经 OpenCode 调用的其他服务商显示在“用量与"
+"支出”中。本地费用来自使用记录或按模型定价估算，不代表实际账单。"
+
+#: ui/PopupContent.qml
+#, no-javascript-format
+msgid "Used: %1%"
+msgstr "已用：%1%"
+
+#: ui/PopupContent.qml
+#, no-javascript-format
+msgid "%1% left"
+msgstr "剩余 %1%"
+
+#: ui/PopupContent.qml
+msgid "Resets: %1"
+msgstr "重置：%1"
+
+#: ui/PopupContent.qml
+msgid ""
+"Plan quota is off: Meta reports it only on a billed model call. Everything "
+"above is read from Muse's own local files."
+msgstr ""
+"已关闭套餐额度查询。Meta 仅在付费调用模型时返回额度信息。以上数据均来自 Muse "
+"的本地文件。"
+
+#: ui/PopupContent.qml
+msgid "Plan quota: Meta refused the credential."
+msgstr "套餐额度：Meta 拒绝了该凭据。"
+
+#: ui/PopupContent.qml
+msgid ""
+"Plan quota: could not reach Meta — the local numbers above are unaffected."
+msgstr "套餐额度：无法连接到 Meta，上方的本地统计数据不受影响。"
+
+#: ui/PopupContent.qml
+msgid "Plan quota needs a Meta API key, or a `muse login` that stored one."
+msgstr "查询套餐额度需要 Meta API 密钥，也可使用 `muse login` 保存的密钥。"
+
+#: ui/PopupContent.qml
+msgid "Plan quota needs a model: run Muse once so it caches its catalog."
+msgstr "查询套餐额度需要模型信息。请先运行一次 Muse，缓存模型列表。"
+
+#: ui/PopupContent.qml
+msgid "No plan windows on this account — pay-as-you-go has none."
+msgstr "此账号按量付费，没有套餐额度周期。"
+
+#: ui/PopupContent.qml
+msgid "last known %1 · refreshing…"
+msgstr "上次记录：%1 · 正在刷新…"
+
+#: ui/PopupContent.qml
+msgid "updated %1"
+msgstr "更新于 %1"
+
+#: ui/PopupHeader.qml
+msgid "Settings not saved"
+msgstr "设置未保存"
+
+#: ui/PopupHeader.qml
+msgid "%1 Usage"
+msgstr "%1 用量"
+
+#: ui/PopupHeader.qml
+msgid "Views, pill, position and chart"
+msgstr "视图、胶囊、位置与图表"
+
+#: ui/PopupHeader.qml
+msgid "Views, language and usage chart"
+msgstr "视图、语言与用量图表"
+
+#: ui/PopupHeader.qml
+msgid "Popup glass, tint and colours"
+msgstr "弹窗玻璃效果、着色与配色"
+
+#: ui/PopupHeader.qml
+msgid "About tideSI and project links"
+msgstr "关于 tideSI 与项目链接"
+
+#: ui/PopupHeader.qml
+msgid "Local endpoints: Ollama, vLLM and llama.cpp"
+msgstr "本地端点：Ollama、vLLM 和 llama.cpp"
+
+#: ui/PopupHeader.qml
+msgid "Refresh interval and usage history"
+msgstr "刷新间隔与用量历史"
+
+#: ui/PopupHeader.qml
+msgid "Python interpreter and terminal tool"
+msgstr "Python 解释器与终端工具"
+
+#: ui/PopupHeader.qml
+msgid "Turn providers on and set their keys"
+msgstr "启用服务商并配置密钥"
+
+#: ui/PopupHeader.qml
+msgid "%1 provider"
+msgid_plural "%1 providers"
+msgstr[0] "%1 个服务商"
+
+#: ui/PopupHeader.qml ui/SettingsPage.qml
+msgid "Refreshing…"
+msgstr "正在刷新…"
+
+#: ui/PopupHeader.qml
+msgid "%1 local session"
+msgid_plural "%1 local sessions"
+msgstr[0] "%1 个本地会话"
+
+#: ui/PopupHeader.qml
+msgid "Save this view as a picture"
+msgstr "将此视图保存为图片"
+
+#: ui/PopupHeader.qml
+msgid "Save as PNG"
+msgstr "另存为 PNG"
+
+#: ui/PopupHeader.qml
+msgid "Save as SVG"
+msgstr "另存为 SVG"
+
+#: ui/PopupHeader.qml
+msgid "Pinned on panel"
+msgstr "已固定到面板"
+
+#: ui/ProviderAccounts.qml
+msgid "Another login already reads that folder. Pick a folder of its own."
+msgstr "该文件夹已被其他账号使用。请为此账号另选文件夹。"
+
+#: ui/ProviderAccounts.qml
+msgid "same account as %1"
+msgstr "与 %1 为同一账号"
+
+#: ui/ProviderAccounts.qml
+msgid "That is the most accounts one provider can have."
+msgstr "已达到单个服务商的账号数量上限。"
+
+#: ui/ProviderAccounts.qml
+msgid "Give the account a name."
+msgstr "请为该账号命名。"
+
+#: ui/ProviderAccounts.qml
+msgid "Accounts"
+msgstr "账号"
+
+#: ui/ProviderAccounts.qml
+msgid ""
+"Sign in to more than one account. Each one gets its own tab next to this "
+"provider's."
+msgstr "支持登录多个账号。每个账号都有独立的标签页，排列在该服务商的标签页旁。"
+
+#: ui/ProviderAccounts.qml
+msgid "Main login"
+msgstr "主账号"
+
+#: ui/ProviderAccounts.qml
+msgid "The account this provider already uses. Nothing to set up."
+msgstr "该服务商当前已使用的账号，无需额外设置。"
+
+#: ui/ProviderAccounts.qml
+msgid "Not signed in yet"
+msgstr "尚未登录"
+
+#: ui/ProviderAccounts.qml
+msgid "Name"
+msgstr "名称"
+
+#: ui/ProviderAccounts.qml
+msgid "Folder"
+msgstr "文件夹"
+
+#: ui/ProviderAccounts.qml
+msgid "Remove account"
+msgstr "移除账号"
+
+#: ui/ProviderAccounts.qml
+msgid "Add an account"
+msgstr "添加账号"
+
+#: ui/ProviderAccounts.qml
+msgid "Name it, for example Work. The folder is optional."
+msgstr "为其命名，例如“工作”。文件夹为可选项。"
+
+#: ui/ProviderAccounts.qml
+msgid "Add account"
+msgstr "添加账号"
+
+#: ui/ProviderDetail.qml
+msgid "Remove provider"
+msgstr "移除服务商"
+
+#: ui/ProviderList.qml
+msgid "Detecting…"
+msgstr "正在检测…"
+
+#: ui/ProviderList.qml
+msgid "Detect installed providers"
+msgstr "检测已安装的客户端"
+
+#: ui/ProviderList.qml ui/ProviderPicker.qml
+msgid "Add provider"
+msgstr "添加服务商"
+
+#: ui/ProviderList.qml ui/SettingsPage.qml ui/SpendPage.qml
+msgid "Providers"
+msgstr "服务商"
+
+#: ui/ProviderList.qml
+msgid ""
+"Keys are stored in %1; leave one blank to use env vars or an existing CLI "
+"login."
+msgstr "密钥保存在 %1 中。留空时将使用环境变量或已有的 CLI 登录凭据。"
+
+#: ui/ProviderList.qml
+msgid ""
+"No providers yet. Use Add provider, or Detect installed providers to switch "
+"on what is installed."
+msgstr ""
+"暂无服务商。请点击“添加服务商”，或点击“检测已安装的客户端”自动启用对应服务"
+"商。"
+
+#: ui/ProviderOptions.qml ui/SourceChoice.qml
+msgid "API key"
+msgstr "API 密钥"
+
+#: ui/ProviderOptions.qml
+msgid "A key is set."
+msgstr "已设置密钥。"
+
+#: ui/ProviderOptions.qml
+msgid "Optional where a login or an environment variable already covers it."
+msgstr "若已通过登录凭据或环境变量提供密钥，则可留空。"
+
+#: ui/ProviderOptions.qml
+msgid "Plan quota"
+msgstr "套餐额度"
+
+#: ui/ProviderOptions.qml
+msgid "Plan windows"
+msgstr "套餐额度周期"
+
+#: ui/ProviderOptions.qml
+msgid ""
+"Live: plan windows come from a billed model call (~130 tokens per refresh, "
+"cached 30 min)."
+msgstr ""
+"实时：通过付费调用模型获取套餐额度周期（每次刷新约消耗 130 Token，缓存 30 分"
+"钟）。"
+
+#: ui/ProviderOptions.qml
+msgid ""
+"Local: read from Muse's own files, free. Meta reports plan windows only on a "
+"billed call — that is what Live buys."
+msgstr ""
+"本地：免费读取 Muse 的本地文件。Meta 仅在付费调用模型时返回套餐额度周期，因此"
+"需要开启“实时”模式才能获取。"
+
+#: ui/ProviderOptions.qml
+msgid "Local"
+msgstr "本地"
+
+#: ui/ProviderOptions.qml
+msgid "Live"
+msgstr "实时"
+
+#: ui/ProviderOptions.qml
+msgid "Quota"
+msgstr "额度"
+
+#: ui/ProviderOptions.qml
+msgid "fallback if the plan reports none"
+msgstr "套餐未提供该信息时使用的默认值"
+
+#: ui/ProviderPicker.qml
+msgid "Search providers"
+msgstr "搜索服务商"
+
+#: ui/ProviderPicker.qml
+msgid "Every provider is already on."
+msgstr "所有服务商均已启用。"
+
+#: ui/ProviderPicker.qml
+msgid "No provider matches “%1”."
+msgstr "没有匹配“%1”的服务商。"
+
+#: ui/ProviderSections.qml
+msgid "· resetting…"
+msgstr "· 正在重置…"
+
+#: ui/ProviderSections.qml
+msgid "resets in %1"
+msgstr "距重置还有 %1"
+
+#: ui/RemotePage.qml
+msgid "working"
+msgstr "运行中"
+
+#: ui/SessionsPage.qml
+msgid "All sources"
+msgstr "所有来源"
+
+#: ui/SessionsPage.qml
+msgid "%1 source selected"
+msgid_plural "%1 sources selected"
+msgstr[0] "已选择 %1 个来源"
+
+#: ui/SessionsPage.qml
+msgid "Search sessions…"
+msgstr "搜索会话…"
+
+#: ui/SessionsPage.qml
+msgid "Search sessions"
+msgstr "搜索会话"
+
+#: ui/SessionsPage.qml
+msgid "Filter sessions by source"
+msgstr "按来源筛选会话"
+
+#: ui/SessionsPage.qml
+msgid "Refresh failed; no cached sessions are available."
+msgstr "刷新失败；没有可用的已缓存会话。"
+
+#: ui/SessionsPage.qml
+msgid "Refresh incomplete; showing cached sessions."
+msgstr "刷新未完成；正在显示已缓存的会话。"
+
+#: ui/SessionsPage.qml
+msgid "No cached session data yet."
+msgstr "暂无已缓存的会话数据。"
+
+#: ui/SessionsPage.qml
+msgid "%1 session source was removed."
+msgid_plural "%1 session sources were removed."
+msgstr[0] "已移除 %1 个会话来源。"
+
+#: ui/SessionsPage.qml
+msgid "Cached session data · %1 min old"
+msgid_plural "Cached session data · %1 min old"
+msgstr[0] "缓存的会话数据 · %1 分钟前"
+
+#: ui/SessionsPage.qml
+msgid "Session cache status unavailable."
+msgstr "会话缓存状态不可用。"
+
+#: ui/SessionsPage.qml
+msgid ""
+"No local agent sessions found. They appear after Claude Code, Codex, Muse, "
+"Cline or Grok CLI records activity."
+msgstr ""
+"未找到本地智能体会话。当 Claude Code、Codex、Muse、Cline 或 Grok CLI 记录活动"
+"后，会话将显示在此处。"
+
+#: ui/SessionsPage.qml
+msgid "No sessions match your search."
+msgstr "没有匹配你搜索条件的会话。"
+
+#: ui/SessionsPage.qml
+msgid "Session"
+msgstr "会话"
+
+#: ui/SessionsPage.qml
+msgid "Active"
+msgstr "活跃"
+
+#: ui/SessionsPage.qml
+msgid "Idle"
+msgstr "空闲"
+
+#: ui/SessionsPage.qml
+msgid "just now"
+msgstr "刚刚"
+
+#: ui/SessionsPage.qml
+msgid "%1 min ago"
+msgid_plural "%1 min ago"
+msgstr[0] "%1 分钟前"
+
+#: ui/SessionsPage.qml
+msgid "%1 h ago"
+msgid_plural "%1 h ago"
+msgstr[0] "%1 小时前"
+
+#: ui/SessionsPage.qml
+msgid "%1 d ago"
+msgid_plural "%1 d ago"
+msgstr[0] "%1 天前"
+
+#: ui/SessionsPage.qml ui/SpendPage.qml
+msgid "Cost unavailable"
+msgstr "费用不可用"
+
+#: ui/SessionsPage.qml
+msgid "Free model"
+msgstr "免费模型"
+
+#: ui/SessionsPage.qml
+msgid "Covered by plan · $%1 on API"
+msgstr "套餐已包含 · 按 API 计价为 $%1"
+
+#: ui/SessionsPage.qml
+msgid "Covered by plan · ~$%1 on API"
+msgstr "套餐已包含 · 按 API 计价约为 $%1"
+
+#: ui/SessionsPage.qml
+msgid "Actual provider cost: $%1 (exact)"
+msgstr "服务商实际费用：$%1（精确）"
+
+#: ui/SessionsPage.qml
+msgid "Actual provider cost: $%1 (partial)"
+msgstr "服务商实际费用：$%1（部分）"
+
+#: ui/SessionsPage.qml
+msgid "Calculated estimate: $%1 (exact)"
+msgstr "估算费用：$%1（精确）"
+
+#: ui/SessionsPage.qml
+msgid "Calculated estimate: $%1 (partial)"
+msgstr "估算费用：$%1（部分数据）"
+
+#: ui/SessionsPage.qml
+msgid "Mixed cost: $%1 (exact)"
+msgstr "综合费用：$%1（精确）"
+
+#: ui/SessionsPage.qml
+msgid "Mixed cost: $%1 (partial)"
+msgstr "综合费用：$%1（部分数据）"
+
+#: ui/SessionsPage.qml
+msgid "Cost: $%1 (exact)"
+msgstr "费用：$%1（精确）"
+
+#: ui/SessionsPage.qml
+msgid "Cost: $%1 (partial)"
+msgstr "费用：$%1（部分）"
+
+#: ui/SettingsPage.qml
+msgid "Local Models"
+msgstr "本地模型"
+
+#: ui/SettingsPage.qml
+msgid "Panel"
+msgstr "面板"
+
+#: ui/SettingsPage.qml
+msgid "Display"
+msgstr "显示"
+
+#: ui/SettingsPage.qml
+msgid "Appearance"
+msgstr "外观"
+
+#: ui/SettingsPage.qml
+msgctxt "settings tab"
+msgid "Data"
+msgstr "数据"
+
+#: ui/SettingsPage.qml
+msgid "Advanced"
+msgstr "高级"
+
+#: ui/SettingsPage.qml
+msgid "Info"
+msgstr "信息"
+
+#: ui/SettingsPage.qml
+msgid "Refreshing pricing…"
+msgstr "正在刷新定价…"
+
+#: ui/SettingsPage.qml
+msgid "Pricing updated."
+msgstr "定价已更新。"
+
+#: ui/SettingsPage.qml
+msgid "Pricing refresh failed; using saved rates."
+msgstr "定价刷新失败；继续使用已保存的费率。"
+
+#: ui/SettingsPage.qml
+msgid "No pricing rates available; try again."
+msgstr "暂无可用费率，请重试。"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Token counters reflect usage since server start. GPU VRAM tracking is "
+"enabled automatically where supported."
+msgstr ""
+"Token 计数反映自服务器启动以来的用量。在支持的设备上将自动启用 GPU 显存监控。"
+
+#: ui/SettingsPage.qml
+msgid "Monitor Ollama, vLLM, or llama.cpp servers"
+msgstr "监控 Ollama、vLLM 或 llama.cpp 服务器"
+
+#: ui/SettingsPage.qml
+msgid "Server URLs"
+msgstr "服务器 URL"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Separate multiple endpoints with commas. Leave empty to auto-discover Ollama "
+"(:11434), vLLM (:8000), and llama.cpp (:8080)."
+msgstr ""
+"多个端点请用英文逗号分隔。留空时将自动检测 Ollama（:11434）、vLLM（:8000）和 "
+"llama.cpp（:8080）。"
+
+#: ui/SettingsPage.qml
+msgid "e.g. http://127.0.0.1:11434, http://127.0.0.1:8000"
+msgstr "例如：http://127.0.0.1:11434, http://127.0.0.1:8000"
+
+#: ui/SettingsPage.qml
+msgid "Engine"
+msgstr "引擎"
+
+#: ui/SettingsPage.qml
+msgid "Bearer Token (optional)"
+msgstr "Bearer 令牌（可选）"
+
+#: ui/SettingsPage.qml
+msgid "Optional auth token"
+msgstr "身份验证令牌（可选）"
+
+#: ui/SettingsPage.qml
+msgid "Views"
+msgstr "视图"
+
+#: ui/SettingsPage.qml
+msgid "Optional tabs that sit ahead of your providers in the popup."
+msgstr "可选标签页，显示在弹窗的服务商标签页之前。"
+
+#: ui/SettingsPage.qml
+msgid "Overview"
+msgstr "概览"
+
+#: ui/SettingsPage.qml
+msgid "All enabled providers at a glance"
+msgstr "所有已启用服务商一览"
+
+#: ui/SettingsPage.qml
+msgid "Usage & Spend"
+msgstr "用量与支出"
+
+#: ui/SettingsPage.qml
+msgid "Combined cost figures across providers"
+msgstr "各服务商费用汇总"
+
+#: ui/SettingsPage.qml
+msgid "Sessions"
+msgstr "会话"
+
+#: ui/SettingsPage.qml
+msgid "Recent local agent sessions (no transcripts)"
+msgstr "近期本地智能体会话（无对话记录）"
+
+#: ui/SettingsPage.qml
+msgid "General"
+msgstr "常规"
+
+#: ui/SettingsPage.qml
+msgid "Language"
+msgstr "语言"
+
+#: ui/SettingsPage.qml
+msgid "System default"
+msgstr "系统默认"
+
+#: ui/SettingsPage.qml
+msgid "Usage chart"
+msgstr "用量图表"
+
+#. TRANSLATORS: the small rounded usage readout floating on the desktop edge
+#: ui/SettingsPage.qml
+msgid "Pill"
+msgstr "胶囊"
+
+#: ui/SettingsPage.qml
+msgid "Always"
+msgstr "始终"
+
+#: ui/SettingsPage.qml
+msgid "Edge hover"
+msgstr "边缘悬停"
+
+#: ui/SettingsPage.qml
+msgid "Tray only"
+msgstr "仅托盘"
+
+#: ui/SettingsPage.qml
+msgid "Position"
+msgstr "位置"
+
+#: ui/SettingsPage.qml
+msgid "Top left"
+msgstr "左上角"
+
+#: ui/SettingsPage.qml
+msgid "Top center"
+msgstr "顶部居中"
+
+#: ui/SettingsPage.qml
+msgid "Top right"
+msgstr "右上角"
+
+#: ui/SettingsPage.qml
+msgid "Bottom left"
+msgstr "左下角"
+
+#: ui/SettingsPage.qml
+msgid "Bottom center"
+msgstr "底部居中"
+
+#: ui/SettingsPage.qml
+msgid "Bottom right"
+msgstr "右下角"
+
+#: ui/SettingsPage.qml
+msgid "Free move"
+msgstr "自由移动"
+
+#: ui/SettingsPage.qml
+msgid "Monitor"
+msgstr "显示器"
+
+#: ui/SettingsPage.qml
+msgid "Follow focus"
+msgstr "跟随焦点"
+
+#: ui/SettingsPage.qml
+msgid "All monitors"
+msgstr "所有显示器"
+
+#: ui/SettingsPage.qml
+msgid "Panel rotation"
+msgstr "面板轮播"
+
+#: ui/SettingsPage.qml
+msgid ""
+"%1 provider pinned. With several pinned, the panel shows them side by side, "
+"or one at a time when rotation is on."
+msgid_plural ""
+"%1 providers pinned. With several pinned, the panel shows them side by side, "
+"or one at a time when rotation is on."
+msgstr[0] ""
+"已固定 %1 个服务商。固定多个时，面板会并排显示；开启轮播后则每次显示一个。"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Pin a provider with the pin on its tab to keep it on the panel whatever the "
+"popup shows."
+msgstr ""
+"点击服务商标签页上的图钉，即可将其固定到面板，不受弹窗当前标签页的影响。"
+
+#: ui/SettingsPage.qml
+msgid "Off"
+msgstr "关闭"
+
+#: ui/SettingsPage.qml
+msgid "30 seconds"
+msgstr "30 秒"
+
+#: ui/SettingsPage.qml
+msgid "1 minute"
+msgstr "1 分钟"
+
+#: ui/SettingsPage.qml
+msgid "2 minutes"
+msgstr "2 分钟"
+
+#: ui/SettingsPage.qml
+msgid "5 minutes"
+msgstr "5 分钟"
+
+#: ui/SettingsPage.qml
+msgid "10 minutes"
+msgstr "10 分钟"
+
+#: ui/SettingsPage.qml
+msgid "Tray"
+msgstr "托盘"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Logo and percent reads like the panel pill; the tray gives every icon the "
+"same square, so each value is two icons. The floating pill is the panel's "
+"own pill in a small window: drag it anywhere, click it for this popup."
+msgstr ""
+"“徽标与百分比”与面板胶囊样式相同。由于托盘图标大小固定，每组数据占用两个图标"
+"位。悬浮胶囊在独立窗口中显示，可任意拖动，点击即可打开弹窗。"
+
+#: ui/SettingsPage.qml
+msgid "Popup glass"
+msgstr "弹窗玻璃效果"
+
+#. TRANSLATORS: light or dark look of the popup
+#: ui/SettingsPage.qml
+msgid "Theme"
+msgstr "主题"
+
+#: ui/SettingsPage.qml
+msgid "Auto follows the system's light or dark appearance."
+msgstr "“自动”将跟随系统的浅色或深色外观。"
+
+#: ui/SettingsPage.qml ui/SourceChoice.qml
+msgid "Auto"
+msgstr "自动"
+
+#: ui/SettingsPage.qml
+msgid "Light"
+msgstr "浅色"
+
+#: ui/SettingsPage.qml
+msgid "Dark"
+msgstr "深色"
+
+#: ui/SettingsPage.qml
+msgid "Popup tint"
+msgstr "弹窗着色"
+
+#: ui/SettingsPage.qml
+msgid "Glass opacity"
+msgstr "玻璃不透明度"
+
+#: ui/SettingsPage.qml
+msgid ""
+"How solid the popup's glass is: lower lets the desktop (and the blur, if on) "
+"show through."
+msgstr ""
+"调整弹窗玻璃效果的不透明度。数值越低，桌面背景越清晰可见；若已开启模糊效果，"
+"也会一并显示。"
+
+#: ui/SettingsPage.qml
+msgid "Tint strength"
+msgstr "着色强度"
+
+#: ui/SettingsPage.qml
+msgid "How much of the tint colour is laid over the glass."
+msgstr "调整玻璃效果的着色强度。"
+
+#: ui/SettingsPage.qml
+msgid "Frost"
+msgstr "磨砂"
+
+#: ui/SettingsPage.qml
+msgid ""
+"A milky, grainy frosted look over the glass; keeps text readable over a busy "
+"desktop. Pairs well with Blur."
+msgstr ""
+"在玻璃质感上叠加柔和的颗粒磨砂效果，让文字在复杂桌面背景上依然清晰易读。与模"
+"糊效果搭配更佳。"
+
+#. TRANSLATORS: the compositor (KWin or Hyprland) blurs what is behind the popup
+#: ui/SettingsPage.qml
+msgid "Blur"
+msgstr "模糊"
+
+#: ui/SettingsPage.qml
+msgid "macOS blurs the desktop behind the popup, in the popup's light or dark."
+msgstr "macOS 会根据弹窗的浅色或深色模式，模糊弹窗后方的桌面背景。"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Hyprland blurs the desktop behind the popup; the widget adds the layer rule "
+"itself."
+msgstr "Hyprland 会模糊弹窗后的桌面背景；小组件会自动添加图层规则。"
+
+#: ui/SettingsPage.qml
+msgid "KWin blurs the desktop behind the widget."
+msgstr "KWin 会模糊小组件后的桌面背景。"
+
+#: ui/SettingsPage.qml
+msgid ""
+"In a panel, Plasma draws this popup with your Plasma theme: KWin blurs it "
+"when the Blur desktop effect is on and the theme's dialog background is "
+"translucent."
+msgstr ""
+"小组件位于面板中时，弹窗使用当前 Plasma 主题。若已开启“模糊”桌面特效且主题的"
+"对话框背景为半透明，KWin 会模糊弹窗背景。"
+
+#: ui/SettingsPage.qml
+msgid "This app has no blur of its own; it is drawn by Hyprland or Plasma."
+msgstr "本应用自身不渲染模糊效果，由 Hyprland 或 Plasma 负责绘制。"
+
+#. TRANSLATORS: what is drawn faintly behind the popup's content
+#: ui/SettingsPage.qml
+msgid "Decoration"
+msgstr "装饰"
+
+#: ui/SettingsPage.qml
+msgid "Accent glow"
+msgstr "强调色光晕"
+
+#: ui/SettingsPage.qml
+msgid "Provider logo"
+msgstr "服务商徽标"
+
+#: ui/SettingsPage.qml
+msgid "None"
+msgstr "无"
+
+#: ui/SettingsPage.qml
+msgid "Colours"
+msgstr "颜色"
+
+#: ui/SettingsPage.qml
+msgid "Theme accent"
+msgstr "主题强调色"
+
+#: ui/SettingsPage.qml
+msgid "Use the system accent colour"
+msgstr "使用系统强调色"
+
+#: ui/SettingsPage.qml
+msgid "Card background"
+msgstr "卡片背景"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Colour of the cards inside the popup, and how opaque they are: lower is more "
+"see-through."
+msgstr "弹窗内卡片的颜色及其不透明度：数值越低越透明。"
+
+#: ui/SettingsPage.qml
+msgid "1 min"
+msgstr "1 分钟"
+
+#: ui/SettingsPage.qml
+msgid "2 min"
+msgstr "2 分钟"
+
+#: ui/SettingsPage.qml
+msgid "5 min"
+msgstr "5 分钟"
+
+#: ui/SettingsPage.qml
+msgid "10 min"
+msgstr "10 分钟"
+
+#: ui/SettingsPage.qml
+msgid "15 min"
+msgstr "15 分钟"
+
+#: ui/SettingsPage.qml
+msgid "30 min"
+msgstr "30 分钟"
+
+#: ui/SettingsPage.qml
+msgid "Pricing"
+msgstr "定价"
+
+#: ui/SettingsPage.qml
+msgid "Refresh pricing"
+msgstr "刷新定价"
+
+#: ui/SettingsPage.qml
+msgid "History"
+msgstr "历史记录"
+
+#: ui/SettingsPage.qml
+msgid ""
+"The chart's recorded history, as JSON — for a backup, or to carry it to "
+"another machine."
+msgstr "将图表历史数据导出为 JSON 文件，用于备份或迁移到其他设备。"
+
+#: ui/SettingsPage.qml
+msgid "%1 point"
+msgid_plural "%1 points"
+msgstr[0] "%1 个数据点"
+
+#: ui/SettingsPage.qml
+msgid "Export"
+msgstr "导出"
+
+#: ui/SettingsPage.qml
+msgid "Delete older history"
+msgstr "删除较早的历史记录"
+
+#: ui/SettingsPage.qml
+msgid "Keep the last N days and delete everything before that."
+msgstr "保留最近 N 天的数据，删除此前的全部记录。"
+
+#: ui/SettingsPage.qml
+msgid "days"
+msgstr "天"
+
+#: ui/SettingsPage.qml
+msgid "Delete older"
+msgstr "删除较早记录"
+
+#: ui/SettingsPage.qml
+msgid "Auto-delete"
+msgstr "自动删除"
+
+#: ui/SettingsPage.qml
+msgid ""
+"On every start, delete history older than this many days. 0 keeps everything."
+msgstr "每次启动时，删除早于指定天数的历史记录。设为 0 表示全部保留。"
+
+#: ui/SettingsPage.qml
+msgid "Delete all history"
+msgstr "删除全部历史记录"
+
+#: ui/SettingsPage.qml
+msgid "Removes the whole chart history. Exported copies stay."
+msgstr "删除全部图表历史记录。已导出的副本不受影响。"
+
+#: ui/SettingsPage.qml
+msgid "Click again to delete"
+msgstr "再次点击以删除"
+
+#: ui/SettingsPage.qml
+msgid "Delete all…"
+msgstr "全部删除…"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Starts tideSI in the tray when you sign in. The same switch is in the tray "
+"icon's menu."
+msgstr "登录系统时在托盘中启动 tideSI。托盘图标菜单中也有相同开关。"
+
+#: ui/SettingsPage.qml
+msgid "Backend"
+msgstr "后端"
+
+#: ui/SettingsPage.qml
+msgid "Python"
+msgstr "Python"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Interpreter for the backend — e.g. a venv's bin/python. Empty auto-detects "
+"from PATH (python3 → python3.x → python). The tray helper picks this up on "
+"its next refresh."
+msgstr ""
+"后端使用的 Python 解释器，例如虚拟环境中的 bin/python。留空时将从 PATH 自动查"
+"找（python3 → python3.x → python）。此设置将在托盘辅助程序下次刷新时生效。"
+
+#: ui/SettingsPage.qml
+msgid "auto-detect"
+msgstr "自动检测"
+
+#: ui/SettingsPage.qml
+msgid "Terminal"
+msgstr "终端"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Same data as this popup, as a table in a shell. Link it into ~/.local/bin to "
+"run it as tidesi-cli, or pass --compact for one status-bar line."
+msgstr ""
+"与当前弹窗相同的数据，以表格形式在终端中显示。可将其链接至 ~/.local/bin 以通"
+"过 tidesi-cli 运行，或传入 --compact 输出单行状态栏格式。"
+
+#: ui/SettingsPage.qml ui/SignInStep.qml
+msgid "Copy"
+msgstr "复制"
+
+#: ui/SettingsPage.qml
+msgid "Open in terminal"
+msgstr "在终端中打开"
+
+#: ui/SettingsPage.qml
+msgid "Network"
+msgstr "网络"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Applies on the next refresh, without restarting anything. Requests to this "
+"machine never go through it. An environment proxy (HTTPS_PROXY) takes "
+"precedence."
+msgstr ""
+"将在下次刷新时生效，无需重启任何组件。发往本机的请求不会经过代理。环境变量代"
+"理（HTTPS_PROXY）优先级更高。"
+
+#: ui/SettingsPage.qml
+msgid "Proxy"
+msgstr "代理"
+
+#: ui/SettingsPage.qml
+msgid "System uses the environment as it is; Off ignores any proxy."
+msgstr "“系统”使用环境变量中的代理设置；“关闭”则不使用任何代理。"
+
+#: ui/SettingsPage.qml
+msgid "System"
+msgstr "系统"
+
+#: ui/SettingsPage.qml
+msgid "Host"
+msgstr "主机"
+
+#: ui/SettingsPage.qml
+msgid "Port"
+msgstr "端口"
+
+#: ui/SettingsPage.qml
+msgid "Files"
+msgstr "文件"
+
+#: ui/SettingsPage.qml
+msgid ""
+"API keys are stored in this file as plain text. Keep it private, and leave a "
+"key blank to use an env var or an existing CLI login instead."
+msgstr ""
+"API 密钥以明文形式存储在此文件中。请妥善保管，如需改用环境变量或现有 CLI 登"
+"录，请将对应密钥留空。"
+
+#: ui/SettingsPage.qml
+msgid "Configuration file"
+msgstr "配置文件"
+
+#: ui/SignInStep.qml
+msgid "Sign in once: run this in a terminal, finish the login, then refresh."
+msgstr "只需登录一次：在终端中运行此命令，完成登录后刷新即可。"
+
+#: ui/SourceChoice.qml
+msgid "CLI"
+msgstr "CLI"
+
+#: ui/SourceChoice.qml
+msgid "IDE"
+msgstr "IDE"
+
+#: ui/SourceChoice.qml
+msgid "Server"
+msgstr "服务器"
+
+#: ui/SourceChoice.qml
+msgid "Browser"
+msgstr "浏览器"
+
+#: ui/SourceChoice.qml
+msgid "Local files"
+msgstr "本地文件"
+
+#: ui/SourceChoice.qml
+msgid "Not working"
+msgstr "运行异常"
+
+#: ui/SourceChoice.qml
+msgid "Ready"
+msgstr "就绪"
+
+#: ui/SourceChoice.qml
+msgid "Not found"
+msgstr "未找到"
+
+#: ui/SourceChoice.qml
+msgid "Authentication"
+msgstr "身份验证"
+
+#: ui/SourceChoice.qml
+msgid ""
+"Choose where this provider is read from. Auto uses the first source that "
+"works."
+msgstr "选择此服务商的数据源。“自动”将使用首个可用的数据源。"
+
+#: ui/SourceChoice.qml
+msgid "Everything this provider is read from. All of it is used."
+msgstr "以下所有数据源均用于读取该服务商的数据。"
+
+#: ui/SourceChoice.qml
+msgid "The first source below that works"
+msgstr "下方首个可用的数据源"
+
+#: ui/SpendPage.qml
+msgid ""
+"Local costs are recorded values or catalog estimates, not invoices. Billing "
+"categories use current authentication. Day filters group whole-session "
+"values by last activity."
+msgstr ""
+"本地费用来自使用记录或按模型定价估算，不代表实际账单。计费类别取决于当前身份"
+"验证方式。按日期筛选时，整个会话的数据均计入最后活跃的那一天。"
+
+#: ui/SpendPage.qml
+msgid "Refreshing local usage and cost…"
+msgstr "正在刷新本地用量与费用…"
+
+#: ui/SpendPage.qml
+msgid ""
+"Local usage scan is incomplete. Totals may omit providers or show older data."
+msgstr "本地用量扫描未完成。总计可能遗漏部分服务商或显示较旧数据。"
+
+#: ui/SpendPage.qml
+msgid "Could not read model pricing."
+msgstr "无法读取模型定价。"
+
+#: ui/SpendPage.qml
+msgid "No cached model rates yet — refresh pricing in settings."
+msgstr "尚未缓存模型费率，请在设置中刷新定价。"
+
+#: ui/SpendPage.qml
+msgid "Model rates"
+msgstr "模型费率"
+
+#: ui/SpendPage.qml
+msgctxt "spend timeframe: all history"
+msgid "ALL"
+msgstr "全部"
+
+#: ui/SpendPage.qml
+msgid ""
+"Totals come from each provider's own usage APIs and local CLI logs. Ranges "
+"differ (30-day, all-time, lifetime)."
+msgstr ""
+"总计数据来自各服务商的用量 API 与本地 CLI 日志。统计周期各有不同（30 天、全部"
+"时间、累计）。"
+
+#: ui/SpendPage.qml
+msgid ""
+"No cost figures yet. Enable providers that report spend, or use them until "
+"local logs appear."
+msgstr "暂无费用数据。请启用支持上报消费的服务商，或在使用后等待本地日志生成。"
+
+#: ui/SpendPage.qml
+msgid ""
+"Some costs are unavailable for this timeframe and are excluded from totals."
+msgstr "该时间段内部分费用不可用，已从总计中排除。"
+
+#: ui/SpendPage.qml
+msgid "Filter by provider or model…"
+msgstr "按服务商或模型筛选…"
+
+#: ui/SpendPage.qml
+msgid "Model"
+msgstr "模型"
+
+#: ui/SpendPage.qml
+msgid "In"
+msgstr "输入"
+
+#: ui/SpendPage.qml
+msgid "Out"
+msgstr "输出"
+
+#: ui/SpendPage.qml
+msgid "Cached"
+msgstr "已缓存"
+
+#: ui/SpendPage.qml
+msgid "Previous"
+msgstr "上一步"
+
+#: ui/SpendPage.qml
+msgid "Next"
+msgstr "下一步"
+
+#: ui/SpendTimelineChart.qml
+msgid "Cost"
+msgstr "费用"
+
+#: ui/SpendTimelineChart.qml
+msgid "Tokens (log)"
+msgstr "Token（对数）"
+
+#: ui/SpendTimelineChart.qml
+msgid "· no token history"
+msgstr "· 无 Token 历史"
+
+#: ui/SpendTimelineChart.qml
+msgid "· no cost history"
+msgstr "· 无费用历史"
+
+#: ui/SpendTimelineChart.qml
+msgid "30d"
+msgstr "30 天"
+
+#: ui/SpendTimelineChart.qml
+msgid "90d"
+msgstr "90 天"
+
+#: ui/SpendTimelineChart.qml
+msgid "All"
+msgstr "全部"
+
+#: ui/SpendTimelineChart.qml
+msgid "tok"
+msgstr "tok"
+
+#: ui/SpendTimelineChart.qml
+msgid "One day recorded — more history will appear as you use this provider."
+msgstr "目前仅有 1 天的记录。继续使用此服务商后，将显示更多历史数据。"
+
+#: ui/SpendTimelineChart.qml
+msgid "Limited history (%1 days recorded) — dashed line, not a smoothed trend."
+msgstr "仅有 %1 天的历史记录，因此使用虚线显示，未进行趋势平滑处理。"
+
+#: ui/StatsSection.qml
+msgid "Top repositories"
+msgstr "常用仓库"
+
+#: ui/StatsSection.qml
+msgid "Top workspaces"
+msgstr "常用工作区"
+
+#: ui/StatsSection.qml
+#, no-javascript-format
+msgctxt "duration in days, abbreviated"
+msgid "%1d"
+msgstr "%1 天"
+
+#: ui/StatsSection.qml
+msgctxt "duration in hours, abbreviated"
+msgid "%1h"
+msgstr "%1 小时"
+
+#: ui/StatsSection.qml
+msgctxt "duration in minutes, abbreviated"
+msgid "%1m"
+msgstr "%1 分钟"
+
+#: ui/StatsSection.qml
+msgid "<1m"
+msgstr "<1 分钟"
+
+#: ui/StatsSection.qml
+msgid "No Codex history yet"
+msgstr "暂无 Codex 历史记录"
+
+#: ui/StatsSection.qml
+msgid "Run a Codex CLI session and stats will appear here."
+msgstr "运行一次 Codex CLI 会话后，统计数据将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No local activity stats yet.\n"
+"Run the Copilot CLI to fill ~/.copilot/session-store.db"
+msgstr ""
+"暂无本地活动统计。\n"
+"请运行 Copilot CLI 以填充 ~/.copilot/session-store.db"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Muse sessions yet.\n"
+"Run Muse Code and its own logs will appear here."
+msgstr ""
+"暂无 Muse 会话。\n"
+"运行 Muse Code 后，其日志将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Cursor usage this billing cycle yet.\n"
+"Requests made with Cursor or cursor-agent will appear here."
+msgstr ""
+"本计费周期暂无 Cursor 用量。\n"
+"使用 Cursor 或 cursor-agent 发出的请求将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Cline sessions yet.\n"
+"Run the Cline CLI and its session logs in ~/.cline will appear here."
+msgstr ""
+"暂无 Cline 会话。\n"
+"运行 Cline CLI 后，~/.cline 中的会话日志将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid "No local Junie token usage yet. Run a CLI session to see activity."
+msgstr "暂无本地 Junie Token 用量。请运行一次 CLI 会话以查看活动。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Pi or OMP sessions yet.\n"
+"Run Pi or OMP and the token usage in its session files will appear here."
+msgstr ""
+"暂无 Pi 或 OMP 会话。\n"
+"运行 Pi 或 OMP 后，其会话文件中的 Token 用量将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid "No local MiMo Code usage yet. Account quota is unavailable."
+msgstr "暂无 MiMo Code 本地用量，无法获取账号额度。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Kiro sessions yet.\n"
+"Run kiro-cli or the Kiro IDE's agent; finished turns will appear here."
+msgstr ""
+"暂无 Kiro 会话。\n"
+"运行 kiro-cli 或 Kiro IDE 智能体后，已完成的对话轮次将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No Antigravity sessions yet.\n"
+"Run agy or the Antigravity editor; its logs in ~/.gemini will appear here."
+msgstr ""
+"暂无 Antigravity 会话。\n"
+"运行 agy 或 Antigravity 编辑器后，~/.gemini 中的日志将显示在此处。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No OpenCode sessions yet.\n"
+"Enable OpenCode and run a local session; usage is read from its SQLite "
+"database."
+msgstr ""
+"暂无 OpenCode 会话。\n"
+"启用 OpenCode 并运行本地会话；用量将从其 SQLite 数据库中读取。"
+
+#: ui/StatsSection.qml
+msgid ""
+"No local activity stats yet.\n"
+"Run Claude Code to generate ~/.claude/stats-cache.json"
+msgstr ""
+"暂无本地活动统计。\n"
+"请运行 Claude Code 以生成 ~/.claude/stats-cache.json"
+
+#: ui/StatsSection.qml
+msgid "Activity Stats"
+msgstr "活动统计"
+
+#: ui/StatsSection.qml
+msgctxt "stat label"
+msgid "tokens"
+msgstr "Token"
+
+#: ui/StatsSection.qml
+msgid "Total tokens across all models (this billing cycle)"
+msgstr "所有模型的总 Token 数（本计费周期）"
+
+#: ui/StatsSection.qml
+msgid "Total tokens across all models (all time)"
+msgstr "所有模型的总 Token 数（全部时间）"
+
+#: ui/StatsSection.qml
+msgctxt "stat label"
+msgid "sessions"
+msgstr "会话"
+
+#: ui/StatsSection.qml
+msgid "%1 messages total"
+msgstr "共 %1 条消息"
+
+#: ui/StatsSection.qml
+msgid "active days"
+msgstr "活跃天数"
+
+#: ui/StatsSection.qml
+msgid "Since %1"
+msgstr "自 %1 起"
+
+#: ui/StatsSection.qml
+#, no-javascript-format
+msgctxt "streak length in days, abbreviated"
+msgid "%1d"
+msgstr "%1 天"
+
+#: ui/StatsSection.qml
+msgctxt "stat label"
+msgid "streak"
+msgstr "连续天数"
+
+#: ui/StatsSection.qml
+#, no-javascript-format
+msgctxt "longest streak in days, abbreviated"
+msgid "best %1d"
+msgstr "最长 %1 天"
+
+#: ui/StatsSection.qml
+msgid ""
+"Current consecutive-day streak\n"
+"Longest: %1 day"
+msgid_plural ""
+"Current consecutive-day streak\n"
+"Longest: %1 days"
+msgstr[0] ""
+"当前连续使用天数\n"
+"最长：%1 天"
+
+#: ui/StatsSection.qml
+msgid "longest session"
+msgstr "最长会话"
+
+#: ui/StatsSection.qml
+msgid "%1 msg"
+msgid_plural "%1 msgs"
+msgstr[0] "%1 条消息"
+
+#: ui/StatsSection.qml
+msgid "peak hour"
+msgstr "高峰时段"
+
+#: ui/StatsSection.qml
+msgid "Hour of day with the most activity"
+msgstr "一天中最活跃的时段"
+
+#: ui/StatsSection.qml
+msgid "tool calls"
+msgstr "工具调用"
+
+#: ui/StatsSection.qml
+msgid "Total tool invocations across all sessions"
+msgstr "所有会话中的工具调用总次数"
+
+#: ui/StatsSection.qml
+msgctxt "stat label"
+msgid "spend"
+msgstr "支出"
+
+#: ui/StatsSection.qml
+msgid "Total cost across all models (this billing cycle)"
+msgstr "所有模型的总费用（本计费周期）"
+
+#: ui/StatsSection.qml
+msgid "Total cost across all models (all time)"
+msgstr "所有模型的总费用（全部时间）"
+
+#: ui/StatsSection.qml
+msgid "credits"
+msgstr "额度"
+
+#: ui/StatsSection.qml
+msgid "Kiro credits used by the recorded sessions"
+msgstr "已记录会话消耗的 Kiro 额度"
+
+#: ui/StatsSection.qml
+msgid "requests"
+msgstr "请求"
+
+#: ui/StatsSection.qml
+msgid "Model requests made, several per prompt while the agent works"
+msgstr "模型请求总数。智能体处理一条提示词时可能多次请求模型。"
+
+#: ui/StatsSection.qml
+msgid "web searches"
+msgstr "网页搜索"
+
+#: ui/StatsSection.qml
+msgid "Total web search requests across all models"
+msgstr "所有模型的网页搜索请求总次数"
+
+#: ui/StatsSection.qml
+msgid "files touched"
+msgstr "涉及的文件"
+
+#: ui/StatsSection.qml
+msgid "Distinct files read or edited across all sessions"
+msgstr "所有会话中读取或编辑的不重复文件数"
+
+#: ui/StatsSection.qml
+msgid "repos"
+msgstr "仓库"
+
+#: ui/StatsSection.qml
+msgid "Repositories the CLI has been run in"
+msgstr "曾运行过 CLI 的代码仓库"
+
+#: ui/StatsSection.qml
+msgid "Tokens / day"
+msgstr "每日 Token 用量"
+
+#: ui/StatsSection.qml
+msgid "Requests / day"
+msgstr "每日请求数"
+
+#: ui/StatsSection.qml
+msgid "Messages / day"
+msgstr "每日消息数"
+
+#: ui/StatsSection.qml
+msgid "%1 requests"
+msgstr "%1 次请求"
+
+#: ui/StatsSection.qml
+msgid "%1 messages"
+msgstr "%1 条消息"
+
+#: ui/StatsSection.qml
+msgid "Models"
+msgstr "模型"
+
+#: ui/StatsSection.qml
+msgid "%1 in"
+msgstr "输入 %1"
+
+#: ui/StatsSection.qml
+msgid "%1 out"
+msgstr "输出 %1"
+
+#: ui/StatsSection.qml
+msgctxt "abbreviated sessions"
+msgid "%1 sess"
+msgstr "%1 个会话"
+
+#: ui/StatsSection.qml
+msgid "computed %1"
+msgstr "计算于 %1"
+
+#: ui/StatsSection.qml
+msgid "Cursor dashboard ↗"
+msgstr "Cursor 控制台 ↗"
+
+#: ui/StatsSection.qml
+msgid "Codex analytics ↗"
+msgstr "Codex 统计 ↗"
+
+#: ui/StatsSection.qml
+msgid "Open the cursor.com usage dashboard in your browser"
+msgstr "在浏览器中打开 cursor.com 用量仪表板"
+
+#: ui/StatsSection.qml
+msgid "Open chatgpt.com Codex usage analytics in your browser"
+msgstr "在浏览器中打开 chatgpt.com Codex 用量分析"
+
+#: ui/StatusChip.qml
+msgid "Status"
+msgstr "状态"
+
+#: ui/StatusChip.qml
+msgid "Unknown"
+msgstr "未知"
+
+#: ui/StatusChip.qml
+msgid "Affected:"
+msgstr "受影响项："
+
+#: ui/StatusChip.qml
+msgid "Incident:"
+msgid_plural "Incidents:"
+msgstr[0] "故障："
+
+#: ui/StatusChip.qml
+msgid "Latest update:"
+msgstr "最近更新："
+
+#: ui/StatusChip.qml
+msgid "Click to open status page"
+msgstr "点击打开状态页"
+
+#: ui/StatusChip.qml
+msgid "Status ↗"
+msgstr "状态 ↗"
+
+#: ui/StatusChip.qml
+msgid "Major Outage"
+msgstr "重大故障"
+
+#: ui/StatusChip.qml
+msgid "Partial Outage"
+msgstr "部分中断"
+
+#: ui/StatusChip.qml
+msgid "Minor Issues"
+msgstr "轻微异常"
+
+#: ui/StatusChip.qml
+msgid "Operational"
+msgstr "运行正常"
+
+#: ui/UsageChart.qml
+msgid "Both"
+msgstr "两者"
+
+#: ui/UsageChart.qml
+msgid "Combined"
+msgstr "合并"
+
+#: ui/UsageChart.qml
+msgctxt "quota model"
+msgid "Rest"
+msgstr "其余"
+
+#: ui/UsageChart.qml
+msgid "No data in this range"
+msgstr "此范围内无数据"
+
+#: ui/UsageChart.qml
+msgctxt "chart reset window"
+msgid "week reset"
+msgstr "每周重置"
+
+#: ui/UsageChart.qml
+msgctxt "chart reset window"
+msgid "5h reset"
+msgstr "5 小时重置"
+
+#: ui/UsageChart.qml
+#, no-javascript-format
+msgid "Gemini: %1%"
+msgstr "Gemini：%1%"
+
+#: ui/UsageChart.qml
+#, no-javascript-format
+msgid "Rest: %1%"
+msgstr "其余：%1%"
+
+#: ui/ZedUsageChart.qml
+msgid "Account-reported usage"
+msgstr "账号用量数据"
+
+#: ui/ZedUsageChart.qml
+msgid "Included allowance unavailable"
+msgstr "无法获取套餐内额度"
+
+#: ui/ZedUsageChart.qml
+msgid "Included allowance · $%1"
+msgstr "套餐内额度 · $%1"
+
+#: ui/ZedUsageChart.qml
+msgid "Above included allowance"
+msgstr "超出套餐内额度"
+
+#: ui/ZedUsageChart.qml
+msgid "Included $0"
+msgstr "套餐内额度 $0"
+
+#: ui/ZedUsageChart.qml
+msgid "Billed usage unavailable from the Zed account API"
+msgstr "无法从 Zed 账号 API 获取已计费用量"
+
+#: ui/ZedUsageChart.qml
+msgid "Partial account-reported usage."
+msgstr "仅获取到部分账号用量数据。"
+
+#: ui/ZedUsageChart.qml
+msgid "Resets %1"
+msgstr "%1 重置"
+
+#: ui/ZedUsageChart.qml
+msgid ""
+"Local Zed tokens are not priced because its internal billing model is "
+"unknown."
+msgstr "由于 Zed 的内部计费模式未知，本地 Zed Token 不计价。"
+
+#: translate/metadata-i18n.js
+msgid ""
+"Multi-service AI quota tracker with cost breakdown (Claude, Antigravity, "
+"OpenAI, Grok, Kiro, OpenRouter & Mistral)"
+msgstr ""
+"支持费用明细的多服务商 AI 额度追踪器（Claude、Antigravity、OpenAI、Grok、"
+"Kiro、OpenRouter 与 Mistral）"
+
+#: backend/tidesi/collect.py
+msgid "OpenAI organization usage returned an invalid response."
+msgstr "OpenAI 组织用量返回了无效响应。"
+
+#: backend/tidesi/collect.py
+msgid "OpenAI organization usage: network error."
+msgstr "OpenAI 组织用量：网络错误。"
+
+#: backend/tidesi/collect.py
+msgid ""
+"OpenAI organization usage: access denied (HTTP 403); check organization "
+"usage permissions."
+msgstr "OpenAI 组织用量：访问被拒绝（HTTP 403）；请检查组织用量权限。"
+
+#: backend/tidesi/collect.py
+msgid "OpenAI organization usage request failed (HTTP %1)."
+msgstr "OpenAI 组织用量请求失败（HTTP %1）。"
+
+#: backend/tidesi/contract.py
+msgid "minimal"
+msgstr "最低"
+
+#: backend/tidesi/contract.py
+msgid "low"
+msgstr "低"
+
+#: backend/tidesi/contract.py
+msgid "medium"
+msgstr "中"
+
+#: backend/tidesi/contract.py
+msgid "high"
+msgstr "高"
+
+#: backend/tidesi/contract.py
+msgid "effort: %1"
+msgstr "推理强度：%1"
+
+#: backend/tidesi/contract.py
+msgid "Reasoning effort: %1"
+msgstr "推理强度：%1"
+
+#: backend/tidesi/contract.py
+msgid "unavailable"
+msgstr "不可用"
+
+#: backend/tidesi/http.py
+msgid "Invalid %1 credential"
+msgstr "%1 凭据无效"
+
+#: backend/tidesi/http.py
+msgid "%1 network error"
+msgstr "%1 网络错误"
+
+#: backend/tidesi/http.py
+msgid "%1 HTTP %2"
+msgstr "%1 HTTP %2"
+
+#: backend/tidesi/identity.py
+msgid "Its last reading here. A window that has reset since shows 0%."
+msgstr "此处显示上次获取的用量。若额度周期此后已重置，则显示 0%。"
+
+#: backend/tidesi/identity.py
+msgid "Another login"
+msgstr "其他账号"
+
+#: backend/tidesi/identity.py
+msgid "Other logins seen here"
+msgstr "检测到的其他账号"
+
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/cursor.py
+#: backend/tidesi/normalize/muse.py backend/tidesi/normalize/ollama.py
+#: backend/tidesi/normalize/opencode.py backend/tidesi/normalize/selfhosted.py
+#: backend/tidesi/normalize/windsurf.py
+msgid "%1% used"
+msgstr "已用 %1%"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "⚠ Quota exhausted"
+msgstr "⚠ 额度已耗尽"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini · 5-hour"
+msgstr "Gemini · 5 小时"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini · Weekly"
+msgstr "Gemini · 每周"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT · 5-hour"
+msgstr "Claude & GPT · 5 小时"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT · Weekly"
+msgstr "Claude & GPT · 每周"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Online"
+msgstr "在线"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Offline"
+msgstr "离线"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Updated %1"
+msgstr "更新于 %1"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Remote devices"
+msgstr "远程设备"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "%1 online · %2 devices"
+msgstr "%1 台在线 · 共 %2 台"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "No remote devices registered for this account."
+msgstr "此账号未注册任何远程设备。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Open antigravity.google.com ↗"
+msgstr "打开 antigravity.google.com ↗"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Select a device to open it in Antigravity."
+msgstr "选择一个设备以在 Antigravity 中打开。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Remote Control is online"
+msgstr "远程控制已在线"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "This device can be reached from your other devices."
+msgstr "可从你的其他设备访问此设备。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Remote Control is offline"
+msgstr "远程控制已离线"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Remote Control is on, but this device is not connected right now."
+msgstr "远程控制已开启，但此设备当前未连接。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Remote Control is off"
+msgstr "远程控制已关闭"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid ""
+"Turn it on in Antigravity's settings to work with local agents from another "
+"device."
+msgstr "在 Antigravity 设置中开启后，即可从其他设备使用本地智能体。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid ""
+"Device list unavailable. Showing this desktop app's local status; open the "
+"website to see all devices."
+msgstr "设备列表不可用。当前显示此桌面应用的本地状态；请打开网站查看所有设备。"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Antigravity not configured"
+msgstr "Antigravity 未配置"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini Models"
+msgstr "Gemini 模型"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT Models"
+msgstr "Claude & GPT 模型"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini Code Assist"
+msgstr "Gemini Code Assist"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Prompt Credits"
+msgstr "提示词额度"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "%1 / %2 left"
+msgstr "剩余 %1 / %2"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Overall Quota"
+msgstr "总体额度"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini"
+msgstr "Gemini"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Claude & GPT"
+msgstr "Claude & GPT"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Model Quotas"
+msgstr "模型额度"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Average quota usage across Gemini models"
+msgstr "Gemini 各模型的平均额度使用率"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "Gemini (Google) quota: %1%"
+msgstr "Gemini（Google）额度：%1%"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "5-hour: %1%"
+msgstr "5 小时：%1%"
+
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/cursor.py
+#: backend/tidesi/normalize/kiro.py backend/tidesi/normalize/windsurf.py
+#: backend/tidesi/normalize/zed.py
+msgid "Plan: %1"
+msgstr "套餐：%1"
+
+#: backend/tidesi/normalize/antigravity.py
+msgid "External models quota: %1%"
+msgstr "外部模型额度：%1%"
+
+#: backend/tidesi/normalize/claude.py
+msgid "7-day %1"
+msgstr "7 天 %1"
+
+#: backend/tidesi/normalize/claude.py
+msgid "7-day scoped"
+msgstr "7 天（限定范围）"
+
+#: backend/tidesi/normalize/claude.py
+msgid "default"
+msgstr "默认"
+
+#: backend/tidesi/normalize/claude.py
+msgid "pro"
+msgstr "Pro"
+
+#: backend/tidesi/normalize/claude.py
+msgid "max"
+msgstr "最高"
+
+#: backend/tidesi/normalize/claude.py
+msgid "business"
+msgstr "商业版"
+
+#: backend/tidesi/normalize/claude.py
+msgid "free"
+msgstr "免费"
+
+#: backend/tidesi/normalize/claude.py
+msgid "%1…"
+msgstr "%1…"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude Code User"
+msgstr "Claude Code 用户"
+
+#: backend/tidesi/normalize/claude.py
+msgid "dream: on"
+msgstr "dream：开启"
+
+#: backend/tidesi/normalize/claude.py
+msgid "dream: off"
+msgstr "dream：关闭"
+
+#: backend/tidesi/normalize/claude.py
+msgid ""
+"Extended thinking (dream mode): ON\n"
+"Claude will reason longer on complex tasks"
+msgstr ""
+"扩展思考（dream 模式）：开启\n"
+"Claude 将在复杂任务上进行更长时间的推理"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Extended thinking (dream mode): OFF"
+msgstr "扩展思考（dream 模式）：关闭"
+
+#: backend/tidesi/normalize/claude.py
+msgid "%1 session open to other devices"
+msgstr "%1 个会话对其他设备开放"
+
+#: backend/tidesi/normalize/claude.py
+msgid "%1 sessions open to other devices"
+msgstr "%1 个会话对其他设备开放"
+
+#: backend/tidesi/normalize/claude.py
+msgid ""
+"Started with /remote-control in Claude Code. Continue them from your phone "
+"or the browser."
+msgstr "在 Claude Code 中通过 /remote-control 启动。可在手机或浏览器中继续。"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Open claude.ai/code ↗"
+msgstr "打开 claude.ai/code ↗"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude Code session"
+msgstr "Claude Code 会话"
+
+#: backend/tidesi/normalize/claude.py
+msgid "OAuth missing — API stats only"
+msgstr "未配置 OAuth，仅显示 API 统计"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude not logged in"
+msgstr "Claude 未登录"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude usage request failed"
+msgstr "Claude 用量请求失败"
+
+#: backend/tidesi/normalize/claude.py backend/tidesi/normalize/zai.py
+msgid "%1 / %2 tokens"
+msgstr "%1 / %2 Token"
+
+#: backend/tidesi/normalize/claude.py
+msgid "via Claude Desktop"
+msgstr "通过 Claude Desktop"
+
+#: backend/tidesi/normalize/claude.py
+msgid "5-hour session"
+msgstr "5 小时会话"
+
+#: backend/tidesi/normalize/claude.py
+msgid "7-day window"
+msgstr "7 天额度周期"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude 5-hour: %1%"
+msgstr "Claude 5 小时：%1%"
+
+#: backend/tidesi/normalize/claude.py
+msgid "Claude 7-day: %1%"
+msgstr "Claude 7 天：%1%"
+
+#: backend/tidesi/normalize/cline.py
+msgid "Cline: no sessions yet — run cline once"
+msgstr "Cline：暂无会话，请先运行一次 cline"
+
+#: backend/tidesi/normalize/cline.py
+msgid "last 30 days"
+msgstr "过去 30 天"
+
+#: backend/tidesi/normalize/cline.py backend/tidesi/normalize/commandcode.py
+#: backend/tidesi/normalize/kilo.py backend/tidesi/normalize/local_activity.py
+#: backend/tidesi/normalize/windsurf.py backend/tidesi/normalize/zed.py
+msgid "%1: %2"
+msgstr "%1：%2"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "CodeRabbit: CLI not found"
+msgstr "CodeRabbit：未找到 CLI"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "CodeRabbit: %1"
+msgstr "CodeRabbit：%1"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "reviews this period"
+msgstr "本周期审查次数"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "Your reviews"
+msgstr "你的代码审查"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "Your reviews: %1"
+msgstr "你的代码审查：%1"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "User"
+msgstr "用户"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid "Usage billing"
+msgstr "按量计费"
+
+#: backend/tidesi/normalize/coderabbit.py
+msgid ""
+"Read by running the CodeRabbit CLI's own usage report. CodeRabbit publishes "
+"a count, not a quota."
+msgstr ""
+"数据来自 CodeRabbit CLI 生成的用量报告。CodeRabbit 仅提供使用次数，不提供额度"
+"信息。"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Command Code: no API key or CLI login found"
+msgstr "Command Code：未找到 API 密钥或 CLI 登录凭据"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Command Code: %1"
+msgstr "Command Code：%1"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "5-hour"
+msgstr "5 小时"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Weekly"
+msgstr "每周"
+
+#: backend/tidesi/normalize/commandcode.py
+#: backend/tidesi/normalize/jetbrains.py backend/tidesi/normalize/kiro.py
+msgid "Monthly credits"
+msgstr "月度额度"
+
+#: backend/tidesi/normalize/commandcode.py backend/tidesi/normalize/kilo.py
+#: backend/tidesi/normalize/windsurf.py backend/tidesi/normalize/zed.py
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+#: backend/tidesi/normalize/commandcode.py backend/tidesi/normalize/kilo.py
+msgid "Credit balance"
+msgstr "剩余额度"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Monthly credits left"
+msgstr "剩余月度额度"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Extra credits"
+msgstr "额外额度"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Read with your Command Code CLI login."
+msgstr "使用你的 Command Code CLI 登录凭据读取。"
+
+#: backend/tidesi/normalize/commandcode.py
+msgid "Read with your Command Code API key."
+msgstr "使用你的 Command Code API 密钥读取。"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "Copilot: no token configured"
+msgstr "Copilot：未配置令牌"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "Copilot: %1"
+msgstr "Copilot：%1"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "%1 requests · unlimited"
+msgstr "%1 次请求 · 无限制"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "%1 / %2 requests"
+msgstr "%1 / %2 次请求"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "Personal billing"
+msgstr "个人账单"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "Premium requests"
+msgstr "高级请求"
+
+#: backend/tidesi/normalize/copilot.py
+msgid "Copilot premium requests: %1"
+msgstr "Copilot 高级请求：%1"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Cursor: not signed in — run cursor-agent login"
+msgstr "Cursor：尚未登录，请运行 cursor-agent login"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Cursor: %1"
+msgstr "Cursor：%1"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Cursor: usage details are not available for this plan"
+msgstr "Cursor：当前套餐不支持查看用量详情"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "%1% of included usage"
+msgstr "已用套餐内额度的 %1%"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Included usage"
+msgstr "套餐内用量"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Auto + Composer"
+msgstr "Auto + Composer"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "API models"
+msgstr "API 模型"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "On-demand"
+msgstr "按量付费"
+
+#: backend/tidesi/normalize/cursor.py
+msgid "Included usage: %1%"
+msgstr "套餐内额度已用：%1%"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "DeepSeek: no API key configured"
+msgstr "DeepSeek：未配置 API 密钥"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "DeepSeek: %1"
+msgstr "DeepSeek：%1"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "Available for API calls"
+msgstr "可用于 API 调用"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "Low balance"
+msgstr "余额不足"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "Total balance"
+msgstr "总余额"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "Granted / topped up"
+msgstr "获赠 / 充值"
+
+#: backend/tidesi/normalize/deepseek.py
+msgid "DeepSeek balance: %1"
+msgstr "DeepSeek 余额：%1"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Grok: run grok --oauth or configure an xAI key"
+msgstr "Grok：请运行 grok --oauth 或配置 xAI 密钥"
+
+#: backend/tidesi/normalize/grok.py
+msgid "rolling 24h"
+msgstr "滚动 24 小时"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Grok CLI"
+msgstr "Grok CLI"
+
+#: backend/tidesi/normalize/grok.py backend/tidesi/normalize/openrouter.py
+msgid "Credit usage"
+msgstr "已用额度"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Billing quota"
+msgstr "计费额度"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Not exposed for this Grok account"
+msgstr "此 Grok 账号不提供该数据"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Local CLI activity"
+msgstr "本地 CLI 活动"
+
+#: backend/tidesi/normalize/grok.py
+msgid "%1%2%3 tokens · %4 tool calls"
+msgstr "%1%2%3 Token · %4 次工具调用"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Grok credits: %1% used"
+msgstr "Grok 额度：已用 %1%"
+
+#: backend/tidesi/normalize/grok.py
+msgid "Grok CLI connected; billing quota is not exposed"
+msgstr "Grok CLI 已连接；未公开计费额度"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid ""
+"Open a JetBrains IDE signed in to JetBrains AI once so it records your quota."
+msgstr "请打开已登录 JetBrains AI 的 JetBrains IDE 一次，以便其记录你的额度。"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid "JetBrains AI: no IDE quota file found"
+msgstr "JetBrains AI：未找到 IDE 额度文件"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid "JetBrains AI: %1"
+msgstr "JetBrains AI：%1"
+
+#: backend/tidesi/normalize/jetbrains.py backend/tidesi/normalize/kiro.py
+msgid "%1 / %2 credits"
+msgstr "%1 / %2 额度"
+
+#: backend/tidesi/normalize/jetbrains.py backend/tidesi/normalize/kiro.py
+msgid "Credits: %1"
+msgstr "额度：%1"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid "Top-up credits: %1"
+msgstr "充值额度：%1"
+
+#: backend/tidesi/normalize/jetbrains.py backend/tidesi/normalize/kiro.py
+msgid "Remaining"
+msgstr "剩余"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid "Top-up credits"
+msgstr "充值额度"
+
+#: backend/tidesi/normalize/jetbrains.py
+msgid ""
+"Read from the IDE's own quota file. No key or network request needed; it "
+"updates while an IDE is running."
+msgstr "从 IDE 自带的额度文件读取。无需密钥或网络请求；在 IDE 运行时自动更新。"
+
+#: backend/tidesi/normalize/junie.py
+msgid ""
+"Junie (untested): no recorded token usage yet. Run a session using /account "
+"or junie --provider google."
+msgstr ""
+"Junie（未测试）：暂无 Token 用量记录。请使用 /account 或 junie --provider "
+"google 运行一次会话。"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Kilo: no API key or CLI login found"
+msgstr "Kilo：未找到 API 密钥或 CLI 登录凭据"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Kilo: %1"
+msgstr "Kilo：%1"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Credits"
+msgstr "额度"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "%1 (incl. %2 bonus)"
+msgstr "%1（含赠送的 %2）"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Kilo Pass"
+msgstr "Kilo Pass"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Read with your Kilo CLI login."
+msgstr "使用你的 Kilo CLI 登录凭据读取。"
+
+#: backend/tidesi/normalize/kilo.py
+msgid "Read with your Kilo API key."
+msgstr "使用你的 Kilo API 密钥读取。"
+
+#: backend/tidesi/normalize/kiro.py
+msgid ""
+"Sign in to kiro-cli (kiro-cli login), or open the Kiro IDE and sign in once "
+"so the widget can read its usage snapshot. A kiro-cli login expires about an "
+"hour after the CLI last ran — start kiro-cli to renew it."
+msgstr ""
+"登录 kiro-cli（kiro-cli login），或打开 Kiro IDE 并登录一次，以便小组件读取其"
+"用量快照。kiro-cli 的登录状态会在上次运行 CLI 约一小时后过期 — 启动 kiro-cli "
+"即可续期。"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Kiro: no local usage data found"
+msgstr "Kiro：未找到本地用量数据"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Kiro: %1"
+msgstr "Kiro：%1"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Kiro: usage snapshot is empty"
+msgstr "Kiro：用量快照为空"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Current Usage"
+msgstr "当前用量"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Overage"
+msgstr "超额用量"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Overage Rate"
+msgstr "超额费率"
+
+#: backend/tidesi/normalize/kiro.py
+msgid "Read live with the kiro-cli login. No API key required."
+msgstr "通过 kiro-cli 登录凭据实时读取。无需 API 密钥。"
+
+#: backend/tidesi/normalize/kiro.py
+msgid ""
+"Read locally from Kiro app state. No API key or network request required."
+msgstr "从 Kiro 应用状态本地读取。无需 API 密钥或网络请求。"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1 tokens · %2 session · %3"
+msgstr "%1 Token · %2 个会话 · %3"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1 tokens · %2 sessions · %3"
+msgstr "%1 Token · %2 个会话 · %3"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1 tokens · %2 session"
+msgstr "%1 Token · %2 个会话"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1 tokens · %2 sessions"
+msgstr "%1 Token · %2 个会话"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1: no local sessions yet"
+msgstr "%1：暂无本地会话"
+
+#: backend/tidesi/normalize/local_activity.py
+msgid "%1 local usage"
+msgstr "%1 本地用量"
+
+#: backend/tidesi/normalize/mistral.py
+msgid "Mistral: no API key configured"
+msgstr "Mistral：未配置 API 密钥"
+
+#: backend/tidesi/normalize/mistral.py
+msgid "CONNECTED"
+msgstr "已连接"
+
+#: backend/tidesi/normalize/mistral.py
+msgid "%1 models available"
+msgstr "%1 个可用模型"
+
+#: backend/tidesi/normalize/mistral.py
+msgid "vibe CLI spend"
+msgstr "vibe CLI 支出"
+
+#: backend/tidesi/normalize/mistral.py backend/tidesi/normalize/openrouter.py
+msgid "✓ key"
+msgstr "✓ 密钥"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Weekly limit"
+msgstr "每周上限"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Daily limit"
+msgstr "每日上限"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "%1-day limit"
+msgstr "%1 天上限"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "%1-hour limit"
+msgstr "%1 小时上限"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "%1-minute limit"
+msgstr "%1 分钟上限"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Plan usage"
+msgstr "套餐用量"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Kimi: %1"
+msgstr "Kimi：%1"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Kimi: no Moonshot API key or Kimi Code login"
+msgstr "Kimi：未配置 Moonshot API 密钥，也未登录 Kimi Code"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Plan quota used up"
+msgstr "套餐额度已用尽"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Extra usage"
+msgstr "额外用量"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "%1 left"
+msgstr "剩余 %1"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "of %1"
+msgstr "共 %1"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Available balance"
+msgstr "可用余额"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Voucher / cash"
+msgstr "代金券 / 现金"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Kimi Code"
+msgstr "Kimi Code"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Moonshot API"
+msgstr "Moonshot API"
+
+#: backend/tidesi/normalize/moonshot.py
+msgid "Kimi balance: %1"
+msgstr "Kimi 余额：%1"
+
+#: backend/tidesi/normalize/muse.py
+msgid "Tokens"
+msgstr "Token"
+
+#: backend/tidesi/normalize/muse.py
+msgid "%1 out · %2 calls"
+msgstr "输出 %1 · %2 次调用"
+
+#: backend/tidesi/normalize/muse.py
+msgid "Spend (est.)"
+msgstr "支出（估算）"
+
+#: backend/tidesi/normalize/muse.py
+msgid "Muse tokens: %1"
+msgstr "Muse Token：%1"
+
+#: backend/tidesi/normalize/muse.py
+msgid "%1 sessions"
+msgstr "%1 个会话"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "Ollama Cloud: no API key found in settings, environment, or OpenCode"
+msgstr "Ollama Cloud：在设置、环境变量或 OpenCode 中均未找到 API 密钥"
+
+#: backend/tidesi/normalize/ollama.py backend/tidesi/providers/ollama.py
+msgid "Ollama Cloud: invalid usage response"
+msgstr "Ollama Cloud：无效的用量响应"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "Ollama Cloud: usage response has no limit data"
+msgstr "Ollama Cloud：用量响应中不含限制数据"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "Included credits"
+msgstr "套餐内额度"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "%1 of %2 USD remaining"
+msgstr "剩余 %1 / %2 USD"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "Ollama Cloud: no recognized usage limits in response"
+msgstr "Ollama Cloud：响应中未识别到用量限制"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "%1: %2%"
+msgstr "%1：%2%"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "Purchased credits"
+msgstr "已购额度"
+
+#: backend/tidesi/normalize/ollama.py
+msgid "%1 USD remaining"
+msgstr "剩余 %1 USD"
+
+#: backend/tidesi/normalize/openai.py
+msgid ""
+"%1 usage-limit reset available. Redeem it in Codex with /usage or at "
+"chatgpt.com/codex/settings/usage."
+msgstr ""
+"你有 %1 次重置用量上限的机会。可在 Codex 中执行 /usage，或前往 chatgpt.com/"
+"codex/settings/usage 兑换。"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Reset"
+msgstr "重置"
+
+#: backend/tidesi/normalize/openai.py
+msgid " · expires %1"
+msgstr " · %1 到期"
+
+#: backend/tidesi/normalize/openai.py
+msgid "↻ %1 reset"
+msgstr "↻ 重置 %1 次"
+
+#: backend/tidesi/normalize/openai.py
+msgid "↻ %1 resets"
+msgstr "↻ 重置 %1 次"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex / ChatGPT User"
+msgstr "Codex / ChatGPT 用户"
+
+#: backend/tidesi/normalize/openai.py
+msgid "OpenAI: no API key or Codex login"
+msgstr "OpenAI：无 API 密钥或 Codex 登录凭据"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 5-hour"
+msgstr "Codex 5 小时"
+
+#: backend/tidesi/normalize/openai.py
+msgid "ChatGPT/Codex plan window"
+msgstr "ChatGPT/Codex 套餐额度周期"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex weekly"
+msgstr "Codex 每周"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Secondary plan window"
+msgstr "第二额度周期"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day"
+msgstr "Codex 30 天"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Limit reached"
+msgstr "已达上限"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 5-hour"
+msgstr "%1 · 5 小时"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · weekly"
+msgstr "%1 · 每周"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 · 30-day"
+msgstr "%1 · 30 天"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Organization usage unavailable"
+msgstr "组织用量不可用"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 5h: %1% left"
+msgstr "Codex 5 小时：剩余 %1%"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex weekly: %1% left"
+msgstr "Codex 每周：剩余 %1%"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex 30-day: %1% left"
+msgstr "Codex 30 天：剩余 %1%"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex login expired. Run codex login to sign in again."
+msgstr "Codex 登录已过期。请运行 codex login 重新登录。"
+
+#: backend/tidesi/normalize/openai.py
+msgid "OpenAI usage refresh failed: %1"
+msgstr "OpenAI 用量刷新失败：%1"
+
+#: backend/tidesi/normalize/openai.py
+msgid "API"
+msgstr "API"
+
+#: backend/tidesi/normalize/openai.py
+msgid "API key configured"
+msgstr "已配置 API 密钥"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Codex signed in; no organization API key"
+msgstr "Codex 已登录；无组织 API 密钥"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Organization usage available"
+msgstr "组织用量可用"
+
+#: backend/tidesi/normalize/openai.py
+msgid "API credentials"
+msgstr "API 凭据"
+
+#: backend/tidesi/normalize/opencode.py
+msgid "OpenCode Go: %1"
+msgstr "OpenCode Go：%1"
+
+#: backend/tidesi/normalize/opencode.py
+msgid "OpenCode Go: no usage data"
+msgstr "OpenCode Go：无用量数据"
+
+#: backend/tidesi/normalize/opencode.py
+msgid "OpenCode Go: malformed usage response"
+msgstr "OpenCode Go：用量响应格式错误"
+
+#: backend/tidesi/normalize/opencode.py
+msgid "OpenCode Go: no usable quota windows"
+msgstr "OpenCode Go：未找到有效的额度周期"
+
+#: backend/tidesi/normalize/opencode.py
+msgid ""
+"OpenCode Go %1\n"
+"%2% used"
+msgstr ""
+"OpenCode Go %1\n"
+"已用 %2%"
+
+#: backend/tidesi/normalize/openrouter.py
+msgid "OpenRouter: no API key configured"
+msgstr "OpenRouter：未配置 API 密钥"
+
+#: backend/tidesi/normalize/openrouter.py
+msgid "Balance"
+msgstr "余额"
+
+#: backend/tidesi/normalize/openrouter.py backend/tidesi/normalize/zai.py
+msgid "Today"
+msgstr "今天"
+
+#: backend/tidesi/normalize/openrouter.py
+msgid "This week"
+msgstr "本周"
+
+#: backend/tidesi/normalize/openrouter.py
+msgid "This month"
+msgstr "本月"
+
+#: backend/tidesi/normalize/openrouter.py
+msgid "Key spend"
+msgstr "API 密钥支出"
+
+#: backend/tidesi/normalize/pi.py
+msgid "Pi: no recorded token usage yet. Run a Pi or OMP session."
+msgstr "Pi：暂无已记录的 Token 用量。请运行一次 Pi 或 OMP 会话。"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "All local model servers offline"
+msgstr "所有本地模型服务器均离线"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 of %2 servers online"
+msgstr "%1 / %2 台服务器在线"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "No local model server"
+msgstr "无本地模型服务器"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "GPU VRAM"
+msgstr "GPU 显存"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 / %2 GB"
+msgstr "%1 / %2 GB"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "Model VRAM"
+msgstr "模型显存"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 GB loaded"
+msgstr "已加载 %1 GB"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "KV cache"
+msgstr "KV 缓存"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "Requests"
+msgstr "请求数"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 running · %2 waiting"
+msgstr "运行中 %1 · 等待中 %2"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "Active slots"
+msgstr "使用中的槽位"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 of %2 generating"
+msgstr "正在生成：%1 / %2"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "Server tokens"
+msgstr "服务器 Token 用量"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "%1 tokens since server start"
+msgstr "自服务器启动以来消耗 %1 Token"
+
+#: backend/tidesi/normalize/selfhosted.py
+msgid "Loaded models"
+msgstr "已加载模型"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Open Windsurf and sign in once so it caches your plan."
+msgstr "请打开 Windsurf 并登录一次，以便其缓存你的套餐信息。"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Windsurf: no local data found"
+msgstr "Windsurf：未找到本地数据"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Windsurf: %1"
+msgstr "Windsurf：%1"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Daily quota"
+msgstr "每日额度"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Weekly quota"
+msgstr "每周额度"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Messages"
+msgstr "消息"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Flow actions"
+msgstr "Flow 操作"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid "Windsurf: the cached plan has no quota figures"
+msgstr "Windsurf：缓存的套餐中没有额度数据"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid ""
+"Read from Windsurf's local cache, last written %1. It only updates while "
+"Windsurf is running."
+msgstr "从 Windsurf 本地缓存读取，上次写入于 %1。仅在 Windsurf 运行时更新。"
+
+#: backend/tidesi/normalize/windsurf.py
+msgid ""
+"Read from Windsurf's local cache. It only updates while Windsurf is running."
+msgstr "从 Windsurf 本地缓存读取。仅在 Windsurf 运行时更新。"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Today (%1 %2)"
+msgstr "今天（%1 %2）"
+
+#: backend/tidesi/normalize/zai.py
+msgid "%1 calls"
+msgstr "%1 次调用"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Z.AI: no token configured"
+msgstr "Z.AI：未配置令牌"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Z.AI: %1"
+msgstr "Z.AI：%1"
+
+#: backend/tidesi/normalize/zai.py
+msgid "%1 remaining"
+msgstr "剩余 %1"
+
+#: backend/tidesi/normalize/zai.py
+msgid "5-hour tokens"
+msgstr "5 小时 Token 用量"
+
+#: backend/tidesi/normalize/zai.py
+msgid "7-day tokens"
+msgstr "7 天 Token 用量"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Monthly tools"
+msgstr "每月工具调用额度"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Z.AI tokens (5h): %1%"
+msgstr "Z.AI Token（5 小时）：%1%"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Z.AI tokens (7d): %1%"
+msgstr "Z.AI Token（7 天）：%1%"
+
+#: backend/tidesi/normalize/zai.py
+msgid "Z.AI tools: %1%"
+msgstr "Z.AI 工具：%1%"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Open Zed Usage to load account data"
+msgstr "打开 Zed 用量页面以加载账号数据"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Zed: sign in to the Zed editor first"
+msgstr "Zed：请先登录 Zed 编辑器"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Zed: %1"
+msgstr "Zed：%1"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Edit predictions"
+msgstr "代码编辑预测"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Unlimited"
+msgstr "无限制"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Zed: no usage figures in the account response"
+msgstr "Zed：账号接口未返回用量数据"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Overdue invoices on this account — check your Zed billing page."
+msgstr "此账号有逾期账单，请查看 Zed 账单页面。"
+
+#: backend/tidesi/normalize/zed.py
+msgid "Uses the Zed editor's own login on macOS, Linux and Windows."
+msgstr "在 macOS、Linux 和 Windows 上使用 Zed 编辑器自身的登录状态。"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "antigravity-usage"
+msgstr "antigravity-usage"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "The antigravity-usage CLI"
+msgstr "antigravity-usage CLI"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "IDE language server"
+msgstr "IDE 语言服务器"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "The local server a running Antigravity IDE or extension exposes"
+msgstr "运行中的 Antigravity IDE 或扩展提供的本地服务器"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "agy session"
+msgstr "agy 会话"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "The agy CLI's own /usage report"
+msgstr "agy CLI 自带的 /usage 报告"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "The antigravity-usage CLI did not answer"
+msgstr "antigravity-usage CLI 未响应"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "Antigravity language server not reachable - open the IDE"
+msgstr "无法访问 Antigravity 语言服务器，请打开 IDE"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "agy did not answer - run agy once"
+msgstr "agy 未响应，请先运行一次 agy"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "Antigravity language server found but could not connect to API"
+msgstr "已找到 Antigravity 语言服务器，但无法连接到 API"
+
+#: backend/tidesi/providers/antigravity.py
+msgid ""
+"Finding Antigravity on this platform needs the psutil package (pip install "
+"psutil)"
+msgstr "在此平台上查找 Antigravity 需要 psutil 包（pip install psutil）"
+
+#: backend/tidesi/providers/antigravity.py
+msgid "Antigravity is not running. Please open your IDE."
+msgstr "Antigravity 未运行，请打开你的 IDE。"
+
+#: backend/tidesi/providers/commandcode.py
+msgid "A key from settings or $COMMAND_CODE_API_KEY"
+msgstr "来自设置或 $COMMAND_CODE_API_KEY 的密钥"
+
+#: backend/tidesi/providers/commandcode.py
+msgid "Command Code CLI"
+msgstr "Command Code CLI"
+
+#: backend/tidesi/providers/commandcode.py
+msgid "The login `cmd login` stored"
+msgstr "由 `cmd login` 保存的登录凭据"
+
+#: backend/tidesi/providers/copilot.py
+msgid "Access token"
+msgstr "访问令牌"
+
+#: backend/tidesi/providers/copilot.py
+msgid "A token from settings, $GITHUB_TOKEN or $GH_TOKEN"
+msgstr "来自设置、$GITHUB_TOKEN 或 $GH_TOKEN 的令牌"
+
+#: backend/tidesi/providers/copilot.py
+msgid "Copilot editor login"
+msgstr "Copilot 编辑器登录"
+
+#: backend/tidesi/providers/copilot.py
+msgid "The login your editor's Copilot plugin stored"
+msgstr "由编辑器中的 Copilot 插件保存的登录凭据"
+
+#: backend/tidesi/providers/copilot.py
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
+
+#: backend/tidesi/providers/copilot.py
+msgid "The token `gh auth token` prints"
+msgstr "由 `gh auth token` 输出的令牌"
+
+#: backend/tidesi/providers/copilot.py
+msgid "Invalid GitHub token"
+msgstr "GitHub 令牌无效"
+
+#: backend/tidesi/providers/copilot.py
+msgid "GitHub username missing"
+msgstr "缺少 GitHub 用户名"
+
+#: backend/tidesi/providers/copilot.py
+msgid "GitHub token cannot read Copilot premium request usage"
+msgstr "GitHub 令牌无法读取 Copilot 高级请求用量"
+
+#: backend/tidesi/providers/copilot.py
+msgid "GitHub Copilot invalid JSON"
+msgstr "GitHub Copilot JSON 无效"
+
+#: backend/tidesi/providers/cursor.py
+msgid "cursor-agent"
+msgstr "cursor-agent"
+
+#: backend/tidesi/providers/cursor.py
+msgid "The login cursor-agent keeps"
+msgstr "由 cursor-agent 保存的登录凭据"
+
+#: backend/tidesi/providers/cursor.py
+msgid "Cursor app"
+msgstr "Cursor 应用"
+
+#: backend/tidesi/providers/cursor.py
+msgid "The Cursor editor's local session database"
+msgstr "Cursor 编辑器的本地会话数据库"
+
+#: backend/tidesi/providers/cursor.py
+msgid "login expired — run cursor-agent login"
+msgstr "登录已过期，请运行 cursor-agent login"
+
+#: backend/tidesi/providers/cursor.py
+msgid "login rejected — run cursor-agent login"
+msgstr "登录被拒绝，请运行 cursor-agent login"
+
+#: backend/tidesi/providers/cursor.py
+msgid "usage response could not be parsed"
+msgstr "无法解析用量响应"
+
+#: backend/tidesi/providers/cursor_sessions.py
+msgid "Cursor"
+msgstr "Cursor"
+
+#: backend/tidesi/providers/deepseek.py
+msgid "Invalid DeepSeek API key"
+msgstr "DeepSeek API 密钥无效"
+
+#: backend/tidesi/providers/deepseek.py
+msgid "DeepSeek invalid JSON"
+msgstr "DeepSeek JSON 无效"
+
+#: backend/tidesi/providers/deepseek.py
+msgid "DeepSeek unexpected response"
+msgstr "DeepSeek 响应异常"
+
+#: backend/tidesi/providers/grok.py
+msgid "Grok auth expired — run grok --oauth"
+msgstr "Grok 登录已过期，请运行 grok --oauth"
+
+#: backend/tidesi/providers/grok.py
+msgid "Billing HTTP %1"
+msgstr "计费接口返回 HTTP %1"
+
+#: backend/tidesi/providers/kilo.py
+msgid "A key from settings or $KILO_API_KEY"
+msgstr "来自设置或 $KILO_API_KEY 的密钥"
+
+#: backend/tidesi/providers/kilo.py
+msgid "Kilo CLI"
+msgstr "Kilo CLI"
+
+#: backend/tidesi/providers/kilo.py
+msgid "The login `kilo auth login` stored"
+msgstr "由 `kilo auth login` 保存的登录凭据"
+
+#: backend/tidesi/providers/kimi_code.py
+msgid "Kimi Code usage response could not be parsed"
+msgstr "无法解析 Kimi Code 用量响应"
+
+#: backend/tidesi/providers/kimi_code.py
+msgid "Kimi Code login rejected — run kimi once to refresh it"
+msgstr "Kimi Code 登录被拒绝，请运行一次 kimi 刷新登录状态"
+
+#: backend/tidesi/providers/kimi_code.py
+msgid "Kimi Code %1"
+msgstr "Kimi Code %1"
+
+#: backend/tidesi/providers/kimi_code.py
+msgid "Kimi Code is not signed in — run kimi and /login"
+msgstr "Kimi Code 尚未登录，请启动 kimi 后执行 /login"
+
+#: backend/tidesi/providers/kimi_code.py
+msgid "Kimi Code login expired — run kimi once to refresh it"
+msgstr "Kimi Code 登录已过期，请运行一次 kimi 刷新登录状态"
+
+#: backend/tidesi/providers/kiro.py
+msgid "No Kiro usage snapshot — open Kiro and let it refresh"
+msgstr "暂无 Kiro 用量快照，请打开 Kiro 并等待刷新"
+
+#: backend/tidesi/providers/kiro.py
+msgid "Kiro usage payload could not be parsed"
+msgstr "无法解析 Kiro 用量数据"
+
+#: backend/tidesi/providers/kiro.py
+msgid "Kiro usage response could not be parsed"
+msgstr "无法解析 Kiro 用量响应"
+
+#: backend/tidesi/providers/kiro.py
+msgid "Kiro usage response has no credit breakdown"
+msgstr "Kiro 用量响应中不包含额度明细"
+
+#: backend/tidesi/providers/kiro.py
+msgid "kiro-cli is not signed in — run kiro-cli login"
+msgstr "kiro-cli 尚未登录，请运行 kiro-cli login"
+
+#: backend/tidesi/providers/kiro.py
+msgid "kiro-cli login expired — run kiro-cli once to refresh it"
+msgstr "kiro-cli 登录已过期，请运行一次 kiro-cli 刷新登录状态"
+
+#: backend/tidesi/providers/kiro.py
+msgid "kiro-cli login rejected — run kiro-cli once to refresh it"
+msgstr "kiro-cli 登录被拒绝，请运行一次 kiro-cli 刷新登录状态"
+
+#: backend/tidesi/providers/kiro.py
+msgid "kiro-cli"
+msgstr "kiro-cli"
+
+#: backend/tidesi/providers/kiro.py
+msgid "The kiro-cli login, read live"
+msgstr "使用 kiro-cli 登录凭据实时获取用量"
+
+#: backend/tidesi/providers/kiro.py
+msgid "Kiro IDE"
+msgstr "Kiro IDE"
+
+#: backend/tidesi/providers/kiro.py
+msgid "The usage snapshot the IDE caches"
+msgstr "IDE 缓存的用量快照"
+
+#: backend/tidesi/providers/kiro.py
+msgid "No Kiro state found — sign in to Kiro IDE or kiro-cli once"
+msgstr "未找到 Kiro 状态数据，请先登录 Kiro IDE 或 kiro-cli"
+
+#: backend/tidesi/providers/mistral.py
+msgid "untitled"
+msgstr "无标题"
+
+#: backend/tidesi/providers/mistral.py
+msgid "Mistral invalid JSON"
+msgstr "Mistral JSON 无效"
+
+#: backend/tidesi/providers/mistral.py backend/tidesi/providers/openrouter.py
+msgid "Invalid API key (401)"
+msgstr "API 密钥无效（401）"
+
+#: backend/tidesi/providers/mistral.py
+msgid "Rate limited (429)"
+msgstr "速率受限（429）"
+
+#: backend/tidesi/providers/mistral.py
+msgid "Mistral network error"
+msgstr "Mistral 网络错误"
+
+#: backend/tidesi/providers/mistral.py
+msgid "HTTP %1"
+msgstr "HTTP %1"
+
+#: backend/tidesi/providers/mistral_sessions.py
+msgid "Mistral Vibe"
+msgstr "Mistral Vibe"
+
+#: backend/tidesi/providers/moonshot.py
+msgid "Invalid Moonshot API key"
+msgstr "Moonshot API 密钥无效"
+
+#: backend/tidesi/providers/moonshot.py
+msgid "Kimi invalid JSON"
+msgstr "Kimi JSON 无效"
+
+#: backend/tidesi/providers/moonshot.py
+msgid "Kimi unexpected response"
+msgstr "Kimi 响应异常"
+
+#: backend/tidesi/providers/ollama.py
+msgid "A key from settings or $OLLAMA_API_KEY"
+msgstr "来自设置或 $OLLAMA_API_KEY 的密钥"
+
+#: backend/tidesi/providers/ollama.py
+msgid "OpenCode login"
+msgstr "OpenCode 登录"
+
+#: backend/tidesi/providers/ollama.py
+msgid "The ollama-cloud key OpenCode stored"
+msgstr "由 OpenCode 保存的 ollama-cloud 密钥"
+
+#: backend/tidesi/providers/ollama.py
+msgid "Ollama Cloud: invalid API key characters"
+msgstr "Ollama Cloud：API 密钥包含无效字符"
+
+#: backend/tidesi/providers/openrouter.py
+msgid "OpenRouter invalid JSON"
+msgstr "OpenRouter 返回的 JSON 无效"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "Invalid local server URL"
+msgstr "本地服务器 URL 无效"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "Offline or unsupported"
+msgstr "离线或不支持"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "Unknown local engine"
+msgstr "未知本地引擎"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "Invalid local server key"
+msgstr "本地服务器密钥无效"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "At most eight local server URLs are supported"
+msgstr "最多支持 8 个本地服务器 URL"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "No local server URL configured"
+msgstr "未配置本地服务器 URL"
+
+#: backend/tidesi/providers/selfhosted.py
+msgid "Local model servers offline or unsupported"
+msgstr "本地模型服务器离线或不受支持"
+
+#: backend/tidesi/providers/zai.py
+msgid "Invalid Z.AI token"
+msgstr "Z.AI 令牌无效"
+
+#: backend/tidesi/providers/zai.py
+msgid "Z.AI invalid JSON"
+msgstr "Z.AI 返回无效 JSON"
+
+#: backend/tidesi/providers/zai.py
+msgid "Z.AI API error"
+msgstr "Z.AI API 错误"
+
+#: backend/tidesi/providers/zai.py
+msgid "Z.AI unexpected response"
+msgstr "Z.AI 响应异常"
