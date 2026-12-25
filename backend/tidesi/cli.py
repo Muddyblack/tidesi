@@ -2,8 +2,8 @@
 
 A third consumer of the contract the Plasma widget and the Quickshell panel
 already render, for people who do not have a panel to put a widget on: Plasma 5
-desktops, status bars (waybar, tmux, i3blocks) via --compact, and headless
-boxes over SSH.
+desktops, status bars via --format waybar, --format tmux or --compact, and
+headless boxes over SSH.
 
 Like the QML frontends this does presentation only. Fetching, parsing and quota
 maths stay in the package; the rendering itself is in tidesi.render.
@@ -23,6 +23,9 @@ USAGE = """usage: tidesi-cli [--all | --provider <id>[,<id>...]] [options]
   --all                 every provider enabled in the shared settings file (default)
   --provider <ids>      the named providers, regardless of the settings toggles
   --compact             one line, headline value per provider — for status bars
+  --format <name>       one line for a status bar: waybar (JSON with text, tooltip,
+                        class and percentage) or tmux (its own colour codes)
+  --left                with --compact or --format: what is left, not what is used
   --json                print the envelope instead of rendering it
   --color <when>        auto (default) | always | never; auto honours NO_COLOR
   --ascii               ASCII bars and rules instead of box drawing
@@ -74,6 +77,8 @@ def _unicode_ok(stream):
 def main(argv):
     requested = ""
     compact = False
+    line_format = ""
+    left = False
     as_json = False
     color = "auto"
     force_ascii = False
@@ -96,6 +101,13 @@ def main(argv):
                 return 2
         elif arg == "--compact":
             compact = True
+        elif arg == "--format":
+            i += 1
+            line_format = argv[i] if i < len(argv) else "?"
+        elif arg.startswith("--format="):
+            line_format = arg[len("--format=") :] or "?"
+        elif arg == "--left":
+            left = True
         elif arg == "--json":
             as_json = True
         elif arg == "--color":
@@ -119,6 +131,10 @@ def main(argv):
 
     if color not in ("auto", "always", "never"):
         sys.stderr.write(f"tidesi-cli: --color takes auto, always or never (got: {color or 'nothing'})\n")
+        return 2
+
+    if line_format and line_format not in render.FORMATS:
+        sys.stderr.write(f"tidesi-cli: --format takes {' or '.join(render.FORMATS)}\n")
         return 2
 
     selected = []
@@ -150,9 +166,17 @@ def main(argv):
         sys.stdout.write(json.dumps(finalize(env), separators=(",", ":"), ensure_ascii=False) + "\n")
         return 0
 
+    marks = render.limits(config.load_settings())
+    if line_format == "waybar":
+        print(render.render_waybar(env, marks, left))
+        return 0
+    if line_format == "tmux":
+        print(render.render_tmux(env, marks, left))
+        return 0
+
     style = Style(_want_color(color, sys.stdout))
     unicode_ok = _unicode_ok(sys.stdout) and not force_ascii
-    text = render.render_compact(env, style) if compact else render.render_table(env, style, unicode_ok)
+    text = render.render_compact(env, style, marks, left) if compact else render.render_table(env, style, unicode_ok, marks)
     print(text)
     return 0
 

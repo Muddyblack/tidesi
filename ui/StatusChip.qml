@@ -120,6 +120,12 @@ Rectangle {
                 Qt.openUrlExternally(chip.statusUrl);
         }
     }
+    KeyFocus {
+        name: chip.tooltipText
+        role: Accessible.Link
+        enabled: chip.statusUrl !== ""
+        clickArea: chipMouse
+    }
 
     TipBubble {
         visible: chipMouse.containsMouse && !chip.linkOnly

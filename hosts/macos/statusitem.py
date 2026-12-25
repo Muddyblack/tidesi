@@ -127,10 +127,11 @@ class StatusItem:
 
     def update(self, state):
         """Show a tray state from ui/AppState.qml's publishTray():
-        {style, icon, tooltip, slots: [{pct, color, text, tooltip}]}."""
+        {style, icon, tooltip, warnPct, slots: [{pct, color, text, tooltip}]}."""
         button = self._item.button()
         style = state.get("style") or "icons"
         slots = state.get("slots") or []
+        self._warn_pct = state.get("warnPct") or WARNING_PCT
         icon = state.get("icon") or ""
         if icon != self._icon_url:
             self._icon_url = icon
@@ -156,7 +157,7 @@ class StatusItem:
             if index:
                 title.appendAttributedString_(NSAttributedString.alloc().initWithString_attributes_(" · ", base))
             attributes = dict(base)
-            if (slot.get("pct") or 0) >= WARNING_PCT:
+            if (slot.get("pct") or 0) >= self._warn_pct:
                 color = _ns_color(slot.get("color"))
                 if color is not None:
                     attributes[NSForegroundColorAttributeName] = color

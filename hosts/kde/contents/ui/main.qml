@@ -34,6 +34,7 @@ PlasmoidItem {
         translateDir: root.contentsDir + "/translate"
         assetsDir: root.contentsDir + "/assets"
         configPath: root.configPath
+        appVersion: Plasmoid.metaData.version || ""
         pythonPath: app.settings.pythonPath || ""
         systemLanguages: Qt.locale().uiLanguages.map(function (l) {
             return l.replace("-", "_");
@@ -89,7 +90,7 @@ PlasmoidItem {
         for (var i = 0; i < app.providers.length; i++) {
             var p = app.providers[i];
             if (p.label && p.summary && p.summary.text)
-                lines.push(p.label + ": " + p.summary.text);
+                lines.push(p.label + ": " + app.summaryText(p));
         }
         return lines.join("\n");
     }

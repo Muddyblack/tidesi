@@ -19,13 +19,14 @@ from .contract import finite_number
 
 # Single source of truth for which public fields are searchable, shared with
 # the fallback (`sessions.py`) search path so the two never drift apart.
-SEARCH_FIELDS: Final = ("provider", "title", "sessionName", "state", "detail")
+SEARCH_FIELDS: Final = ("provider", "title", "sessionName", "state", "detail", "project")
 _COLUMN_BY_FIELD: Final = {
     "provider": "provider",
     "title": "title",
     "sessionName": "session_name",
     "state": "state",
     "detail": "detail",
+    "project": "project",
 }
 _SEARCH_COLUMNS: Final = tuple(_COLUMN_BY_FIELD[field] for field in SEARCH_FIELDS)
 SOURCE_REGISTRY: Final = (
@@ -78,6 +79,7 @@ class SessionRow(_SessionRowCore, total=False):
     providerCosts: dict
     costBilling: str
     tokens: int
+    project: str
 
 
 class SessionSourceDescriptor(TypedDict):
@@ -125,6 +127,15 @@ def _decode_json_or_none(value: object) -> dict | None:
     return decoded if isinstance(decoded, dict) else None
 
 
+def _folder_name(value: object) -> str:
+    """A project is a folder's own name. Anything still holding a separator is
+    a path, and only its last part may leave the backend."""
+    if not isinstance(value, str):
+        return ""
+    name = value.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].strip()
+    return name[:120] if name.isprintable() else ""
+
+
 def _redact(rows: Sequence[Mapping[str, Any]]) -> list[SessionRow]:
     redacted: list[SessionRow] = []
     for row in rows:
@@ -170,6 +181,9 @@ def _redact(rows: Sequence[Mapping[str, Any]]) -> list[SessionRow]:
         tokens = finite_number(row.get("tokens"), minimum=0)
         if tokens:
             entry["tokens"] = int(tokens)
+        project = _folder_name(row.get("project"))
+        if project:
+            entry["project"] = project
         redacted.append(entry)
     return redacted
 
@@ -185,7 +199,7 @@ def _row_from_columns(row: Sequence[Any]) -> SessionRow:
     Column order must match every ``SELECT ... FROM session_rows`` above:
     provider, title, session_name, state, last_activity_at, detail, open_key,
     full_title, source, cost_usd, cost_status, cost_provenance, cost_breakdown,
-    billing_provider, provider_costs, cost_billing, tokens, billing_model.
+    billing_provider, provider_costs, cost_billing, tokens, billing_model, project.
     """
     entry: SessionRow = {
         "provider": _text(row[0]),
@@ -221,6 +235,8 @@ def _row_from_columns(row: Sequence[Any]) -> SessionRow:
         entry["tokens"] = int(row[16])
     if len(row) > 17 and isinstance(row[17], str) and row[17] and len(row[17]) <= 256 and all(char.isprintable() for char in row[17]):
         entry["billingModel"] = row[17]
+    if len(row) > 18 and row[18]:
+        entry["project"] = _text(row[18])
     return entry
 
 
@@ -388,6 +404,64 @@ def usage_only_groups(rows):
             for identity, total in totals.items()
         }
     }
+
+
+def _project_source(provider: str, source: str) -> str:
+    """The tool a session ran in, as the Projects view names it."""
+    return (source or provider or "").strip().lower()
+
+
+def project_groups(sessions: Iterable[tuple], costs: Iterable[tuple]) -> dict:
+    """Usage per project and day.
+
+    ``sessions`` yields (project, tool, last_activity_at, tokens) once per
+    session, ``costs`` yields (project, tool, day, billing, cost, status) once
+    per materialized contribution — the same contributions the provider totals
+    are summed from, so the two views agree. ``usd`` is metered cost and
+    ``planUSD`` what plan-covered work would have cost; they are never summed
+    here. The empty name holds every session whose folder is not known.
+    """
+    projects: dict[str, dict[tuple[str, str], dict]] = {}
+    partial: set[str] = set()
+
+    def cell(project, day, tool):
+        return projects.setdefault(project, {}).setdefault((day, tool), {"usd": 0.0, "planUSD": 0.0, "tokens": 0, "sessions": 0})
+
+    for project, tool, activity, tokens in sessions:
+        entry = cell(project, _session_date({"lastActivityAt": activity}), tool)
+        entry["sessions"] += 1
+        entry["tokens"] += int(finite_number(tokens, minimum=0) or 0)
+    for project, tool, day, billing, cost, status in costs:
+        amount = finite_number(cost, minimum=0)
+        if amount is None:
+            continue
+        cell(project, day, tool)["planUSD" if billing == "subscription" else "usd"] += amount
+        if status == "partial":
+            partial.add(project)
+    return {
+        "projects": [
+            {
+                "name": name,
+                "costStatus": "partial" if name in partial else "exact",
+                "daily": [{"date": day, "source": tool, **values} for (day, tool), values in sorted(cells.items())],
+            }
+            for name, cells in sorted(projects.items())
+        ]
+    }
+
+
+def project_groups_from_rows(rows: Iterable[Mapping[str, Any]]) -> dict:
+    """``project_groups`` over full session rows, for when there is no index."""
+    sessions = []
+    costs = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        project = _folder_name(row.get("project"))
+        tool = _project_source(str(row.get("provider") or ""), str(row.get("source") or ""))
+        sessions.append((project, tool, row.get("lastActivityAt"), row.get("tokens")))
+        costs.extend((project, tool, group[5], group[0], group[3], group[4]) for group in _row_cost_groups(dict(row)))
+    return project_groups(sessions, costs)
 
 
 def _row_cost_groups(row, provenance=None):
@@ -617,8 +691,8 @@ class SessionIndex:
                         "title, session_name, state, last_activity_at, detail, "
                         "open_key, full_title, source, cost_usd, cost_status, "
                         "cost_provenance, cost_breakdown, billing_provider, "
-                        "provider_costs, cost_billing, tokens, billing_model) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        "provider_costs, cost_billing, tokens, billing_model, project) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             (
                                 key,
@@ -641,6 +715,7 @@ class SessionIndex:
                                 row.get("costBilling", "api"),
                                 int(row.get("tokens") or 0),
                                 row.get("billingModel", ""),
+                                row.get("project", ""),
                             )
                             for row_order, row in enumerate(rows)
                         ),
@@ -675,7 +750,7 @@ class SessionIndex:
                 "session_rows.open_key, session_rows.full_title, session_rows.source, "
                 "session_rows.cost_usd, session_rows.cost_status, session_rows.cost_provenance, "
                 "session_rows.cost_breakdown, session_rows.billing_provider, session_rows.provider_costs, "
-                "session_rows.cost_billing, session_rows.tokens, session_rows.billing_model "
+                "session_rows.cost_billing, session_rows.tokens, session_rows.billing_model, session_rows.project "
                 "FROM session_rows "
                 "LEFT JOIN source_meta ON source_meta.source_key = session_rows.source_key "
                 "ORDER BY source_meta.source_order, session_rows.row_order"
@@ -733,6 +808,23 @@ class SessionIndex:
         ]
         return usage_only_groups(sessions)
 
+    def project_groups(self) -> dict:
+        """Usage per project and day, for the Usage & Spend view."""
+        connection = self._open()
+        try:
+            sessions = connection.execute("SELECT project, provider, source, last_activity_at, tokens FROM session_rows").fetchall()
+            costs = connection.execute(
+                "SELECT r.project, r.provider, r.source, g.day, g.billing, g.cost, g.status "
+                "FROM session_cost_groups g "
+                "JOIN session_rows r ON r.source_key = g.source_key AND r.row_order = g.row_order"
+            ).fetchall()
+        finally:
+            connection.close()
+        return project_groups(
+            ((project, _project_source(provider, source), activity, tokens) for project, provider, source, activity, tokens in sessions),
+            ((project, _project_source(provider, source), *rest) for project, provider, source, *rest in costs),
+        )
+
     def query(
         self,
         query: str = "",
@@ -767,7 +859,7 @@ class SessionIndex:
                 "session_rows.open_key, session_rows.full_title, session_rows.source, "
                 "session_rows.cost_usd, session_rows.cost_status, session_rows.cost_provenance, "
                 "session_rows.cost_breakdown, session_rows.billing_provider, session_rows.provider_costs, "
-                "session_rows.cost_billing, session_rows.tokens, session_rows.billing_model "
+                "session_rows.cost_billing, session_rows.tokens, session_rows.billing_model, session_rows.project "
                 "FROM session_rows "
                 "LEFT JOIN source_meta ON source_meta.source_key = session_rows.source_key" + where + " ORDER BY session_rows.last_activity_at DESC, "
                 "source_meta.source_order ASC, session_rows.row_order ASC LIMIT ? OFFSET ?",

@@ -1,6 +1,9 @@
 import QtQuick
 import "theme" as Appearance
 import QtCore
+import "js/Alerts.js" as Alerts
+import "js/Pace.js" as Pace
+import "js/ProjectInfo.js" as Project
 import "js/ProviderOrder.js" as ProviderOrder
 import "js/ProviderRegistry.js" as ProviderRegistry
 import "js/Accounts.js" as Accounts
@@ -14,6 +17,7 @@ import "js/UsageHistory.js" as UsageHistory
 import "js/I18n.js" as I18n
 import "js/PanelRotation.js" as PanelRotation
 import "js/Tone.js" as Tone
+import "js/Usage.js" as Usage
 
 // The one application state every host shares: providers, settings, tabs,
 // sessions, pricing, history and translations. PopupContent.qml and every page
@@ -266,6 +270,9 @@ Item {
         } catch (e) {}
         root.settings = root.normalizeSettings(d);
         root.settingsLoaded = true;
+        root.syncSharedHistory(true);
+        if (root.popupVisible)
+            root.checkForUpdate();
         root.syncProviders();
         if (root.pendingLastSnapshot !== "") {
             var pending = root.pendingLastSnapshot;
@@ -433,6 +440,8 @@ Item {
     readonly property bool loading: !!root.usageBackend.busy
     property int updatedAt: 0
     property double nowTick: new Date().getTime()
+    // The same clock by the day, for what only changes at midnight.
+    readonly property double todayTick: new Date(root.nowTick).setHours(12, 0, 0, 0)
     readonly property color dangerColor: "#ff4d4d"
 
     // Feature tabs (Overview / Spend / Sessions) sit ahead of providers.
@@ -619,6 +628,24 @@ Item {
         property: "window"
         value: root.windowColor
     }
+    // The same way every readout takes its limits, and used or left.
+    readonly property var usageLimits: Alerts.limits(root.settings)
+    readonly property bool showLeft: root.settings.showLeft === true
+    Binding {
+        target: Appearance.Palette
+        property: "warnPct"
+        value: root.usageLimits.warn
+    }
+    Binding {
+        target: Appearance.Palette
+        property: "criticalPct"
+        value: root.usageLimits.critical
+    }
+    Binding {
+        target: Appearance.Palette
+        property: "showLeft"
+        value: root.showLeft
+    }
 
     // Fill of the chart card.
     readonly property color cardColor: {
@@ -675,10 +702,36 @@ Item {
             out.push({
                 pct: raw[i].pct || 0,
                 color: raw[i].color || "#cc785c",
-                text: root.tr(raw[i], "text"),
-                tooltip: root.tr(raw[i], "tooltip")
+                text: root.slotText(raw[i]),
+                tooltip: root.slotTooltip(raw[i], root.tr(raw[i], "tooltip"))
             });
         return out;
+    }
+
+    // A slot's own text ("$4.20", "—"), "" for one that shows its percentage.
+    // A percentage the backend wrote out itself follows the used-or-left choice.
+    function slotText(slot) {
+        var turned = root.showLeft ? Pace.shownText(slot.text, true) : null;
+        return turned !== null ? turned : root.tr(slot, "text");
+    }
+
+    // The backend's tooltips say how much is used; where the readout shows what
+    // is left, one more line says so.
+    function slotTooltip(slot, text) {
+        var plain = slot.text === null || slot.text === undefined || Pace.shownText(slot.text, true) !== null;
+        if (!root.showLeft || !plain || text === "")
+            return text;
+        // xgettext:no-javascript-format — "%1%" is a Qt placeholder and a percent sign, not printf
+        var left = root.i18n("%1% left", Math.round(Pace.shownPct(slot.pct, true)));
+        return text.indexOf(left) >= 0 ? text : text + "\n" + left;
+    }
+
+    // A provider's one-line figure: "23%", or "77% left".
+    function summaryText(p) {
+        var summary = (p && p.summary) || {};
+        var turned = root.showLeft ? Pace.shownText(summary.text, true) : null;
+        // xgettext:no-javascript-format — as above
+        return turned !== null ? root.i18n("%1% left", parseInt(turned, 10)) : root.tr(summary, "text");
     }
 
     readonly property var pillSlots: {
@@ -758,6 +811,8 @@ Item {
     onPopupVisibleChanged: {
         if (root.popupVisible && !root.showSettings && root.activeId === "zed")
             root.refreshZedUsage();
+        if (root.popupVisible)
+            root.checkForUpdate();
     }
 
     function selectChartWindow(id) {
@@ -782,11 +837,51 @@ Item {
         var hours = UsageHistory.hoursToFull(root.usageHistory, window.historyKey, Number(window.pct), root.nowTick, resetAtMs);
         if (hours === null)
             return "";
+        if (root.showLeft) {
+            if (hours < 1)
+                return root.i18n("empty in ~%1m", Math.max(1, Math.round(hours * 60)));
+            if (hours < 24)
+                return root.i18n("empty in ~%1h", hours.toFixed(1).replace(/\.0$/, ""));
+            // xgettext:no-javascript-format — "%1" is a Qt placeholder, "d" the days
+            return root.i18n("empty in ~%1d", Math.round(hours / 24));
+        }
         if (hours < 1)
             return root.i18n("~%1m to 100%", Math.max(1, Math.round(hours * 60)));
         if (hours < 24)
             return root.i18n("~%1h to 100%", hours.toFixed(1).replace(/\.0$/, ""));
         return root.i18n("~%1d to 100%", Math.round(hours / 24));
+    }
+
+    // How far into its window a quota row is, for the marker on its bar, or -1:
+    // no fixed window, or the marker is switched off.
+    function paceMarker(window) {
+        return root.settings.showPace === false ? -1 : Pace.elapsedPct(window, root.nowTick);
+    }
+
+    // "26 points ahead of an even pace" for a quota row, "" when too early to tell.
+    function paceText(window) {
+        var pace = root.settings.showPace === false || !window || window.available === false ? null : Pace.compare(window, root.nowTick);
+        if (!pace)
+            return "";
+        if (pace.state === "even")
+            return root.i18n("on an even pace");
+        if (pace.state === "ahead")
+            return root.i18np("%1 point ahead of an even pace", "%1 points ahead of an even pace", pace.points);
+        return root.i18np("%1 point under an even pace", "%1 points under an even pace", -pace.points);
+    }
+
+    // The same as a line of its own, where it is worth one: a few points either
+    // way are left to the hover text.
+    function paceNote(window) {
+        var pace = root.settings.showPace === false || !window || window.available === false ? null : Pace.compare(window, root.nowTick);
+        return pace && Math.abs(pace.points) >= 5 ? root.paceText(window) : "";
+    }
+
+    // A used percentage as the popup's rows write it: "82%", or "18% left".
+    function percentText(pct) {
+        var shown = Math.round(Pace.shownPct(pct, root.showLeft));
+        // xgettext:no-javascript-format — "%1%" is a Qt placeholder and a percent sign, not printf
+        return root.showLeft ? root.i18n("%1% left", shown) : shown + "%";
     }
 
     // "+12% vs last week" for a quota row: how much more or less has been used
@@ -813,25 +908,32 @@ Item {
     // slots in the chosen trayStyle, plus a tooltip listing every provider.
     // Hosts without one ignore the call.
     function publishTray() {
+        // The first settings can be read before the host's backend is assigned;
+        // the loaded ones publish again.
+        if (!backend)
+            return;
         var p = root.pillProvider();
         var lines = ["tideSI"];
         for (var i = 0; i < root.providers.length; i++) {
             var q = root.providers[i];
             if (q.label && q.summary && q.summary.text)
-                lines.push(q.label + ": " + root.tr(q.summary, "text"));
+                lines.push(q.label + ": " + root.summaryText(q));
         }
         var slots = [];
         var raw = p && p.slots ? p.slots : [];
         for (var j = 0; j < raw.length; j++) {
             var s = raw[j] || {};
-            var text = s.text === null || s.text === undefined ? "" : root.tr(s, "text");
+            var text = s.text === null || s.text === undefined ? "" : root.slotText(s);
+            // The host draws the bare percentage as used; what is left it is told.
+            if (text === "" && root.showLeft)
+                text = Math.round(Pace.shownPct(s.pct, true)) + "%";
             slots.push({
                 pct: s.pct || 0,
                 color: String(s.color || ""),
                 text: text,
                 // Windows cuts a tray tooltip at 127 characters, so each icon
                 // names only its own value.
-                tooltip: s.tooltip ? root.tr(s, "tooltip") : p.label + ": " + (text || Math.round(s.pct || 0) + "%")
+                tooltip: s.tooltip ? root.slotTooltip(s, root.tr(s, "tooltip")) : p.label + ": " + (text || Math.round(s.pct || 0) + "%")
             });
         }
         backend.publishTrayState(JSON.stringify({
@@ -840,6 +942,8 @@ Item {
             // The active provider's logo leads the numbers, or sits inside the ring.
             icon: p ? root.providerIcon(p) : "",
             tooltip: lines.join("\n"),
+            warnPct: root.usageLimits.warn,
+            criticalPct: root.usageLimits.critical,
             slots: slots
         }));
     }
@@ -967,6 +1071,8 @@ Item {
             root.errorText = "";
             root.lastFetched = root.nowTick;
             root.recordHistory();
+            root.checkAlerts();
+            root.syncSharedHistory(false);
         } catch (e) {
             root.errorText = root.i18n("usage backend returned no data");
         }
@@ -1136,6 +1242,305 @@ Item {
         onTriggered: root.snapshotMsg = ""
     }
 
+    // ── What it remembers ────────────────────────────────────────────────────
+    // Written by the app itself in the background — alerts already said, the last
+    // update check, the recap that was dismissed — so it has a file of its own
+    // (history op "remember") and never rewrites the settings behind anyone's back.
+    property var ownMemory: ({})
+    property bool memoryLoaded: false
+    readonly property var memory: root.ownsUsage ? root.ownMemory : root.usageOwner.memory
+
+    function remember(key, value) {
+        if (!root.ownsUsage) {
+            root.usageOwner.remember(key, value);
+            return;
+        }
+        var next = Object.assign({}, root.ownMemory);
+        next[key] = value;
+        root.ownMemory = next;
+        var change = {};
+        change[key] = value;
+        backend.history("remember", JSON.stringify(change));
+    }
+
+    function applyMemory(text) {
+        var data = null;
+        try {
+            data = JSON.parse(text).data;
+        } catch (e) {}
+        root.ownMemory = Object.assign({}, data && typeof data === "object" ? data : {}, root.ownMemory);
+        root.memoryLoaded = true;
+        if (root.popupVisible)
+            root.checkForUpdate();
+    }
+
+    // ── Alerts ───────────────────────────────────────────────────────────────
+    // Settings → Alerts, off until switched on. js/Alerts.js decides what there
+    // is to say after each refresh, once per quota window; it is worded here and
+    // shown by the host (backend.notify). Several panels of one desktop share
+    // one reading, so only the one that owns it speaks.
+    readonly property var alertOptions: Alerts.options(root.settings)
+    property string alertMsg: ""
+
+    function setAlertOption(key, value) {
+        root.setSetting("alerts", key, value);
+        root.publishTray();
+        root.checkAlerts();
+    }
+
+    // This month's metered spend against the budget, null without one.
+    readonly property var budget: Usage.budgetState(root.localSpend, root.providers, (root.settings.budget || {}).monthlyUSD, root.nowTick)
+
+    function alertReadings() {
+        var out = [];
+        for (var i = 0; i < root.providers.length; i++) {
+            var p = root.providers[i];
+            // Last known values are no news.
+            if (p.ok === false || p.stale === true || (p.error || "") !== "")
+                continue;
+            var windows = p.quotaWindows || [];
+            for (var j = 0; j < windows.length; j++) {
+                var w = windows[j];
+                if (w.available !== true || w.showMeter === false || !w.key)
+                    continue;
+                var resetAtMs = w.resetAt > 0 ? w.resetAt * 1000 : 0;
+                out.push({
+                    key: p.id + "/" + w.key,
+                    pct: Number(w.pct) || 0,
+                    resetAt: w.resetAt || 0,
+                    hoursToFull: w.historyKey ? UsageHistory.hoursToFull(root.usageHistory, w.historyKey, Number(w.pct), root.nowTick, resetAtMs) : null,
+                    name: p.label + " · " + root.tr(w, "label")
+                });
+            }
+        }
+        if (root.budget && (root.settings.budget || {}).alert !== false)
+            out.push({
+                key: "budget/" + root.budget.month,
+                pct: root.budget.pct,
+                // Over budget is what matters here, not nearly so.
+                critical: 100,
+                warn: Math.min(99, root.alertOptions.warn),
+                silentReset: true,
+                resetAt: root.budget.resetAt,
+                hoursToFull: null,
+                name: root.i18n("API budget"),
+                budget: root.budget
+            });
+        return out;
+    }
+
+    // {title, body} of one alert.
+    function alertText(event) {
+        var r = event.reading;
+        var lines = [];
+        if (r.budget) {
+            lines.push(root.i18n("%1 of %2 spent this month.", FeatureTabs.formatMoney(r.budget.spentUSD), FeatureTabs.formatMoney(r.budget.budgetUSD)));
+            return {
+                title: event.type === "critical" ? root.i18n("Over your API budget") : root.atPercent(r),
+                body: lines.join("\n")
+            };
+        }
+        if (event.type === "free")
+            return {
+                title: root.i18n("%1 is free again", r.name),
+                body: root.i18n("The window that was full has reset.")
+            };
+        if (r.hoursToFull !== null)
+            lines.push(root.i18n("Full in about %1 at this pace, before it resets.", root.durationText(r.hoursToFull * 3.6e6)));
+        if (r.resetAt > 0)
+            lines.push(root.i18n("Resets: %1", root.formatDayTime(r.resetAt * 1000)));
+        return {
+            title: event.type === "forecast" ? root.i18n("%1 will fill up before it resets", r.name) : root.atPercent(r),
+            body: lines.join("\n")
+        };
+    }
+
+    function atPercent(reading) {
+        var pct = Math.round(reading.pct);
+        // xgettext:no-javascript-format — "%2%" is a Qt placeholder and a percent sign, not printf
+        return root.showLeft ? root.i18n("%1: %2% left", reading.name, Math.max(0, 100 - pct)) : root.i18n("%1 at %2%", reading.name, pct);
+    }
+
+    // "37 min", "4 h 20 min", "3 days".
+    function durationText(ms) {
+        var minutes = Math.max(1, Math.round(ms / 60000));
+        if (minutes < 60)
+            return root.i18n("%1 min", minutes);
+        if (minutes < 48 * 60)
+            return minutes % 60 === 0 ? root.i18n("%1 h", minutes / 60) : root.i18n("%1 h %2 min", Math.floor(minutes / 60), minutes % 60);
+        return root.i18np("%1 day", "%1 days", Math.round(minutes / 1440));
+    }
+
+    function checkAlerts() {
+        if (!root.ownsUsage || !root.settingsLoaded || !root.memoryLoaded || !root.liveSnapshotSeen || !root.alertOptions.enabled)
+            return;
+        var before = root.memory.alertsSent || {};
+        var found = Alerts.evaluate(before, root.alertReadings(), root.alertOptions, Date.now());
+        if (JSON.stringify(found.sent) !== JSON.stringify(before))
+            root.remember("alertsSent", found.sent);
+        var texts = found.events.map(root.alertText);
+        // Switching alerts on, or a morning after quiet hours, can find a lot at
+        // once: that is one notification, not a stack of them.
+        if (texts.length > 3)
+            root.notify(root.i18np("%1 usage alert", "%1 usage alerts", texts.length), texts.map(function (t) {
+                return t.title;
+            }).join("\n"));
+        else
+            texts.forEach(function (t) {
+                root.notify(t.title, t.body);
+            });
+    }
+
+    function notify(title, body) {
+        if (typeof backend.notify === "function")
+            backend.notify(title, body);
+    }
+
+    function sendTestAlert() {
+        root.alertMsg = root.i18n("Sent. Nothing on screen? Check that your desktop shows notifications.");
+        root.notify("tideSI", root.i18n("Alerts look like this."));
+    }
+
+    // ── Weekly recap ─────────────────────────────────────────────────────────
+    // The week that just ended, on the Overview tab until it is dismissed.
+    readonly property var weekRecap: {
+        if (root.settings.weeklyRecap === false)
+            return null;
+        // Qt counts the days of the week as JavaScript does: Sunday is 0 (or 7).
+        var recap = Usage.weekRecap(root.localSpend, root.dateLocale.firstDayOfWeek % 7, root.todayTick);
+        if (!recap || root.memory.recapDismissed === recap.id)
+            return null;
+        var keys = [];
+        for (var i = 0; i < root.providers.length; i++) {
+            var windows = root.providers[i].quotaWindows || [];
+            for (var j = 0; j < windows.length; j++)
+                if (windows[j].historyKey && keys.indexOf(windows[j].historyKey) < 0)
+                    keys.push(windows[j].historyKey);
+        }
+        recap.limitMs = UsageHistory.timeAtLimit(root.usageHistory, keys, recap.from, recap.to);
+        return recap;
+    }
+
+    function dismissRecap() {
+        if (root.weekRecap)
+            root.remember("recapDismissed", root.weekRecap.id);
+    }
+
+    // ── Updates ──────────────────────────────────────────────────────────────
+    // A dot on the settings button when a newer release is out. GitHub is asked
+    // when the popup opens and the last answer is a day old, never while it is
+    // closed, and not at all with Settings → Info → "Check for updates" off.
+    // The answer is remembered, so the dot is there after a restart.
+    readonly property string currentVersion: backend.appVersion || ""
+    readonly property string latestVersion: (root.memory.updateCheck || {}).latest || ""
+    readonly property bool updateChecks: root.settings.updateChecks !== false
+    readonly property bool updateAvailable: root.updateChecks && root.latestVersion !== "" && Project.releaseStatus(root.currentVersion, root.latestVersion) === "Update available"
+    readonly property int updateCheckMs: 86400000
+    property bool updateChecking: false
+
+    function checkForUpdate() {
+        if (!root.updateChecks || !root.settingsLoaded || !(root.usageOwner || root).memoryLoaded || root.updateChecking || root.currentVersion === "" || backend.offline === true)
+            return;
+        var last = Number((root.memory.updateCheck || {}).at || 0);
+        // A clock set back must not stop the checks until it catches up.
+        if (last > 0 && Math.abs(Date.now() - last) < root.updateCheckMs)
+            return;
+        root.updateChecking = true;
+        var request = new XMLHttpRequest();
+        request.onreadystatechange = function () {
+            if (request.readyState !== XMLHttpRequest.DONE)
+                return;
+            root.updateChecking = false;
+            // A failed check counts as one too: offline, or rate limited, is no
+            // reason to ask again every time the popup opens.
+            root.rememberRelease(request.status === 200 ? Project.releaseVersion(request.responseText) : "");
+        };
+        request.open("GET", Project.latestReleaseUrl);
+        request.send();
+    }
+
+    // The newest release, also when the Info pane is what found it.
+    function rememberRelease(version) {
+        // A demo or a self-test leaves no traces.
+        if (backend.offline === true)
+            return;
+        root.remember("updateCheck", {
+            at: Date.now(),
+            latest: version || root.latestVersion
+        });
+    }
+
+    // ── Shared history ───────────────────────────────────────────────────────
+    // Settings → Data → "Share between machines": a folder something else keeps
+    // in sync (Syncthing, Nextcloud, …). This machine writes one file of its own
+    // there and reads the others' (tidesi/machines.py). What they recorded fills
+    // the gaps of the charts and is never written into this machine's history.
+    readonly property string syncFolder: (root.settings.sync || {}).folder || ""
+    property var sharedPoints: []
+    property var ownMachines: []
+    property string ownSyncError: ""
+    readonly property var machines: (root.usageOwner || root).ownMachines
+    readonly property string syncError: (root.usageOwner || root).ownSyncError
+    property string syncAsked: ""
+    property bool syncBusy: false
+    property double lastSync: 0
+    readonly property int syncEveryMs: 900000
+    onSyncFolderChanged: root.syncSharedHistory(true)
+
+    function syncSharedHistory(now) {
+        if (root.usageOwner || !root.settingsLoaded)
+            return;
+        if (root.syncFolder === "") {
+            root.sharedPoints = [];
+            root.ownMachines = [];
+            root.ownSyncError = "";
+            return;
+        }
+        if (root.syncBusy || (now !== true && Date.now() - root.lastSync < root.syncEveryMs))
+            return;
+        root.syncBusy = true;
+        root.lastSync = Date.now();
+        root.syncAsked = root.syncFolder;
+        backend.history("sync", JSON.stringify({
+            folder: root.syncFolder,
+            providers: root.providers.map(function (p) {
+                return {
+                    id: p.id,
+                    login: p.login ? {
+                        key: p.login.key
+                    } : null,
+                    series: (p.quotaWindows || []).filter(function (w) {
+                        return !!w.historyKey;
+                    }).map(function (w) {
+                        return {
+                            window: w.key,
+                            key: w.historyKey
+                        };
+                    })
+                };
+            }),
+            days: Usage.dailyTokens(root.localSpend, 30, Date.now())
+        }));
+    }
+
+    function finishSync(text) {
+        root.syncBusy = false;
+        var result = null;
+        try {
+            result = JSON.parse(text);
+        } catch (e) {}
+        // Switched off, or pointed elsewhere, while it ran.
+        if (root.syncAsked !== root.syncFolder) {
+            root.syncSharedHistory(true);
+            return;
+        }
+        root.ownSyncError = result ? (result.error || "") : root.i18n("Could not read the shared folder.");
+        if (root.ownSyncError !== "")
+            return;
+        root.sharedPoints = result.points || [];
+        root.ownMachines = result.machines || [];
+    }
+
     // ── Provider detection ───────────────────────────────────────────────────
     // Settings → Providers → "Detect installed providers": re-runs the
     // stat-only detection and syncs the toggles with what is installed.
@@ -1236,6 +1641,17 @@ Item {
 
     function sessionSourceSelectionHasStaleIds(available) {
         return SessionSources.hasStaleIds(root.sessionsSourceIds, available);
+    }
+
+    // Open the Sessions tab on a search: a project's row in Usage & Spend, or
+    // "/" for an empty one to type into.
+    signal sessionSearchRequested(string query)
+    function searchSessions(query) {
+        if (root.settings.sessionsEnabled === false)
+            return;
+        root.showSettings = false;
+        root.activeId = "sessions";
+        root.sessionSearchRequested(query);
     }
 
     function setSessionsQuery(query) {
@@ -1369,7 +1785,7 @@ Item {
     // whatever is on disk and hands the merged series back. Persistence is
     // coalesced into one run per window while the chart stays current from the
     // in-memory store; a controlled exit flushes instead of waiting.
-    readonly property var usageHistory: root.ownsUsage ? root.localHistory : root.usageOwner.usageHistory
+    readonly property var usageHistory: !root.ownsUsage ? root.usageOwner.usageHistory : root.sharedPoints.length > 0 ? UsageHistory.union(root.sharedPoints, root.localHistory, 2 * root.historyLimit) : root.localHistory
     property var localHistory: []
     readonly property int historyLimit: 10000
     property var historyStore: UsageHistory.newStore(root.historyLimit)
@@ -1385,7 +1801,7 @@ Item {
     // The store replaces `history` rather than patching it in place, so an
     // unchanged reference means there is nothing to repaint.
     function syncUsageHistory() {
-        if (root.usageHistory !== root.historyStore.history)
+        if (root.localHistory !== root.historyStore.history)
             root.localHistory = root.historyStore.history;
     }
 
@@ -1654,6 +2070,12 @@ Item {
                     root.historyAutoPrune = true;
                     root.pruneHistory(keepDays);
                 }
+            } else if (op === "recall") {
+                root.applyMemory(result);
+            } else if (op === "remember") {
+                // Nothing to do: what was remembered is already in use.
+            } else if (op === "sync") {
+                root.finishSync(result);
             } else if (op === "clear" || op === "prune") {
                 root.historyChangesPending = Math.max(0, root.historyChangesPending - 1);
                 try {
@@ -1695,6 +2117,7 @@ Item {
         root.publishTrayLabels();
         if (root.ownsUsage) {
             root.loadPanelSettings();
+            backend.history("recall", "");
             backend.history("autoload", "");
         }
     }

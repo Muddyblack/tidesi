@@ -31,11 +31,14 @@ brings PySide6 (or `make run-windows`), else `pip install -r hosts/desktop/requi
 
 import contextlib
 import getpass
+import html
 import io
 import json
 import os
 import re
+import shutil
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -116,7 +119,7 @@ MAIN_QML = ROOT / "hosts" / "desktop" / "qml" / "Main.qml"
 # COSMIC: what the native panel applet (hosts/cosmic) draws; see CosmicHost.
 COSMIC_STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or paths.cache_dir(), "tidesi", "cosmic-pill.json")
 # The settings studio's sections, in sidebar order (ui/SettingsPage.qml).
-SETTINGS_SECTIONS = ("providers", "local", "panel", "appearance", "data", "advanced", "info")
+SETTINGS_SECTIONS = ("providers", "local", "panel", "appearance", "alerts", "data", "advanced", "info")
 
 # os.environ is process-wide and snapshot() writes the settings' keys into it,
 # so one collection runs at a time and puts the environment back afterwards.
@@ -329,6 +332,34 @@ def set_autostart(enabled):
                 pass
 
 
+# ── Notifications ────────────────────────────────────────────────────────────
+
+# The text goes in as arguments, never into the script.
+_OSASCRIPT = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run"
+
+
+def notify_command(title, body):
+    """The command that shows a notification on this system, or None where only
+    the tray icon can (Windows, and a Linux desktop without notify-send)."""
+    if paths.IS_MACOS:
+        return ["osascript", "-e", _OSASCRIPT, title, body]
+    if not paths.IS_WINDOWS and shutil.which("notify-send"):
+        # The freedesktop body may hold markup, so < and & have to be escaped.
+        return ["notify-send", "-a", "tideSI", "-i", str(ICON_PATH), "--", title, html.escape(body, quote=False)]
+    return None
+
+
+def system_notify(title, body):
+    """Show a notification; False when it takes the tray icon to do it."""
+    command = notify_command(title, body)
+    if command is None:
+        return False
+    try:
+        return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 # ── Tray icons ───────────────────────────────────────────────────────────────
 
 _PERCENT_RE = re.compile(r"^\s*(\d{1,3})(?:\.\d+)?\s*%\s*$")
@@ -376,6 +407,7 @@ def tray_entries(state):
         first = slots[0] if slots else {}
         return [{"kind": "ring", "value": _number(first.get("pct"), -1), "color": first.get("color") or "", "icon": logo, "tooltip": summary}]
 
+    limits = (_number(state.get("warnPct"), _WARN_PCT), _number(state.get("criticalPct"), _CRITICAL_PCT))
     entries = [] if style == "icons" else [{"kind": "logo", "icon": logo, "tooltip": summary}]
     for slot in slots:
         text = slot.get("text") or ""
@@ -386,23 +418,27 @@ def tray_entries(state):
             continue
         value = int(match.group(1)) if match else round(_number(slot.get("pct"), 0))
         value = max(0, min(value, 100))
+        # The number may be what is left; the colour always goes by what is used.
+        colour = _text_colour(_number(slot.get("pct"), value), *limits)
         if style == "icons":
             entries.append(dict(base, kind="tinted"))
-            entries.append(dict(base, kind="percent", value=value, textColor=_text_colour(value)))
+            entries.append(dict(base, kind="percent", value=value, textColor=colour))
         else:
-            entries.append(dict(base, kind="number", value=value, textColor=_text_colour(value)))
+            entries.append(dict(base, kind="number", value=value, textColor=colour))
     return entries
 
 
 _DANGER, _WARNING = "#ff4d4d", "#ffa64d"
+_WARN_PCT, _CRITICAL_PCT = 70, 90
 
 
-def _text_colour(value):
+def _text_colour(value, warn=_WARN_PCT, critical=_CRITICAL_PCT):
     """The panel pill's rule (ui/PanelSlot.qml): the logo carries the
     provider's colour, the number stays neutral until it is worth a look —
-    amber from 70 %, red from 90 %. "" is the neutral colour, which depends on
+    amber from 70 %, red from 90 %, or from the limits set in Settings →
+    Alerts. "" is the neutral colour, which depends on
     the taskbar and is decided when drawing."""
-    return _DANGER if value >= 90 else _WARNING if value >= 70 else ""
+    return _DANGER if value >= critical else _WARNING if value >= warn else ""
 
 
 def _number(value, default):
@@ -510,6 +546,8 @@ class Backend(QObject):
     pricingRefreshFinished = Signal(str)
     pricingRefreshFailed = Signal(str)
     pricingBusyChanged = Signal()
+    # A notification only the tray icon can show: title, body.
+    trayMessageRequested = Signal(str, str)
     # A completed rate-table query, published on the GUI thread. The query text
     # is carried by the QML side's own request generation.
     ratesReady = Signal(str)
@@ -537,8 +575,9 @@ class Backend(QObject):
     _ratesCompleted = Signal(str, int)
     _snapshotCompleted = Signal(str)
 
-    def __init__(self, first_run=False):
+    def __init__(self, first_run=False, offline=False):
         super().__init__()
+        self._offline = offline
         self._pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="tidesi")
         self._busy = False
         self._zed_refresh_busy = False
@@ -926,6 +965,20 @@ class Backend(QObject):
         except (OSError, ValueError, KeyError):
             return ""
 
+    @Property(bool, constant=True)
+    def offline(self):
+        """A demo, screenshot or self-test run: nothing may reach the network."""
+        return self._offline
+
+    # ── Notifications ──
+    @Slot(str, str)
+    def notify(self, title, body):
+        self._pool.submit(self._notify, title, body)
+
+    def _notify(self, title, body):
+        if not system_notify(title, body):
+            self.trayMessageRequested.emit(title, body)
+
     @Property(str, constant=True)
     def historyDir(self):
         return paths.history_dir()
@@ -1185,6 +1238,7 @@ class TrayApp:
         self.style_menus = []
         backend.trayStateChanged.connect(self._on_tray_state)
         backend.trayLabelsChanged.connect(self._retranslate)
+        backend.trayMessageRequested.connect(self._show_message, Qt.QueuedConnection)
 
         # The actions are made once and shared. Each icon gets a menu of its own
         # around them: one QMenu under several icons leaves KDE's DBus menu
@@ -1326,6 +1380,10 @@ class TrayApp:
             item.setText(self.backend.tray_label(key, english))
         for styles in self.style_menus:
             styles.setTitle(self.backend.tray_label("trayStyle", "Tray style"))
+
+    def _show_message(self, title, body):
+        if self.icons:
+            self.icons[0].showMessage(title, body, QIcon(str(ICON_PATH)), 10000)
 
     def _on_status_click(self):
         self._anchor = self.status
@@ -1708,6 +1766,8 @@ class CosmicHost:
         )
         shown = {
             "slots": [s for s in state.get("slots") or [] if isinstance(s, dict)],
+            "warnPct": _number(state.get("warnPct"), _WARN_PCT),
+            "criticalPct": _number(state.get("criticalPct"), _CRITICAL_PCT),
             "icon": logo or str(ICON_PATH),
             "tooltip": state.get("tooltip") or APP_NAME,
         }
@@ -2280,7 +2340,7 @@ def main(argv):
         except OSError as e:
             print(f"Tidesi: could not initialize provider defaults: {e}", file=sys.stderr)
         migrate_autostart()
-    backend = Backend(first_run)
+    backend = Backend(first_run, offline=bool(headless) or "--demo" in argv)
     engine = QQmlApplicationEngine()
     warnings = []
     engine.warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))

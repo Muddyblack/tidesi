@@ -2,6 +2,7 @@ import QtQuick
 import "theme" as Appearance
 import QtQuick.Layouts
 import "js/FeatureTabs.js" as FeatureTabs
+import "js/Pace.js" as Pace
 import "js/Tone.js" as Tone
 
 // Hyprland / Windows Overview — every enabled provider's headline meter.
@@ -17,6 +18,11 @@ ColumnLayout {
         for (var i = 0; i < list.length; i++)
             out.push(list[i]);
         return out;
+    }
+
+    RecapCard {
+        shell: page.shell
+        Layout.fillWidth: true
     }
 
     Text {
@@ -56,6 +62,14 @@ ColumnLayout {
                     if (typeof shell.refreshTab === "function")
                         shell.refreshTab();
                 }
+            }
+
+            KeyFocus {
+                name: [modelData.label || modelData.id, pct >= 0 ? page.shell.percentText(pct) : "", page.shell.tr(modelData.summary || {}, "detail")].filter(function (part) {
+                    return part !== "";
+                }).join(", ")
+                clickArea: rowMouse
+                radius: 8
             }
 
             RowLayout {
@@ -105,7 +119,7 @@ ColumnLayout {
                         }
                         Text {
                             visible: pct >= 0
-                            text: Math.round(pct) + "%"
+                            text: page.shell.percentText(pct)
                             font.bold: true
                             font.pixelSize: 12
                             color: modelData.accent || "#38bdf8"
@@ -119,7 +133,7 @@ ColumnLayout {
                         color: Tone.c(Appearance.Palette, Qt.rgba(1, 1, 1, 0.08))
                         visible: pct >= 0
                         Rectangle {
-                            width: parent.width * Math.max(0, Math.min(1, pct / 100))
+                            width: parent.width * Math.max(0, Math.min(1, Pace.shownPct(pct, page.shell.showLeft) / 100))
                             height: parent.height
                             radius: parent.radius
                             color: modelData.accent || "#38bdf8"

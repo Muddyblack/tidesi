@@ -578,6 +578,11 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Qt.openUrlExternally(statsSectionRoot.providerId === "cursor" ? "https://cursor.com/dashboard?tab=usage" : "https://chatgpt.com/codex/cloud/settings/analytics#usage")
                 }
+                KeyFocus {
+                    name: statsSectionRoot.providerId === "cursor" ? statsSectionRoot.shell.i18n("Open the cursor.com usage dashboard in your browser") : statsSectionRoot.shell.i18n("Open chatgpt.com Codex usage analytics in your browser")
+                    role: Accessible.Link
+                    clickArea: analyticsMA
+                }
             }
         }
     }

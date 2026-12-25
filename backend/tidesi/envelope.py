@@ -12,7 +12,7 @@ from . import accounts, config, identity
 from .collect import collect
 from .contract import SCHEMA_VERSION, provider_error, status_summary
 from .normalize import normalize
-from .session_index import _accumulate_group, _row_cost_groups, usage_only_groups
+from .session_index import _accumulate_group, _row_cost_groups, project_groups_from_rows, usage_only_groups
 
 # Name and accent for a provider whose fetch raised — the ones its normalizer
 # uses, which never runs in that case.
@@ -66,11 +66,14 @@ def _local_spend():
         cache = SessionCache()
         groups = cache.spend_groups()
         usage = cache.usage_groups()
+        projects = cache.project_groups()
     except Exception:  # noqa: BLE001  # noqa: BROAD_EXCEPT_OK
         groups = None
         usage = {"providers": {}}
+        projects = {"projects": []}
     if groups is not None:
         groups["usageOnly"] = usage
+        groups["byProject"] = projects
         return groups
     from .sessions import all_session_rows
 
@@ -91,6 +94,7 @@ def _local_spend():
         "subscription": _local_spend_group(sessions, "estimated", billing="subscription"),
         "subscriptionActual": _local_spend_group(sessions, "actual", billing="subscription"),
         "usageOnly": usage_only_groups(sessions),
+        "byProject": project_groups_from_rows(sessions),
     }
 
 

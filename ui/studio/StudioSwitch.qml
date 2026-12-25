@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -50,8 +51,16 @@ Item {
         }
     }
     MouseArea {
+        id: area
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: control.toggled(!control.checked)
+    }
+    KeyFocus {
+        role: Accessible.CheckBox
+        checkable: true
+        checked: control.checked
+        radius: 11
+        clickArea: area
     }
 }

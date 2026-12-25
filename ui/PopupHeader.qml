@@ -1,3 +1,4 @@
+import QtQml
 import QtQuick
 import "theme" as Appearance
 import QtQuick.Window
@@ -23,6 +24,61 @@ ColumnLayout {
         enabled: content.shell.showSettings && !content.editingText
         onActivated: content.shell.settingsBack()
     }
+    // One key each, while nothing is being typed: 1–9 open a tab, R refreshes,
+    // "/" searches the sessions, P pins what is on screen.
+    readonly property bool keysActive: content.shell.popupVisible !== false && !content.shell.showSettings && !content.editingText
+    Instantiator {
+        model: 9
+        Shortcut {
+            required property int index
+            sequence: String(index + 1)
+            enabled: content.keysActive && index < content.shell.popupTabs.length
+            onActivated: content.openTab(content.shell.popupTabs[index])
+        }
+    }
+    Shortcut {
+        sequence: "R"
+        enabled: content.keysActive
+        onActivated: content.refreshAll()
+    }
+    Shortcut {
+        sequence: "/"
+        enabled: content.keysActive && content.shell.settings.sessionsEnabled !== false && typeof content.shell.searchSessions === "function"
+        onActivated: content.shell.searchSessions("")
+    }
+    Shortcut {
+        sequence: "P"
+        enabled: content.keysActive && !content.shell.activeIsFeature && typeof content.shell.togglePin === "function"
+        onActivated: content.shell.togglePin(content.shell.activeId)
+    }
+
+    function openTab(tab) {
+        var shell = content.shell;
+        var wasSessions = tab.id === "sessions" && shell.activeId === "sessions";
+        shell.activeId = tab.id;
+        // A shell may throttle what a tab switch fetches
+        // (the Windows app does); the ⟳ button always refreshes.
+        if (tab.feature) {
+            if (wasSessions) {
+                if (typeof shell.reconcileSessions === "function")
+                    shell.reconcileSessions();
+                else if (typeof shell.refreshSessions === "function")
+                    shell.refreshSessions();
+            }
+            return;
+        }
+        if (typeof shell.refreshTab === "function")
+            shell.refreshTab();
+        else
+            shell.refresh();
+    }
+
+    function refreshAll() {
+        content.shell.refresh(true);
+        if (content.shell.sessionsViewVisible && typeof content.shell.reconcileSessions === "function")
+            content.shell.reconcileSessions(content.shell.sessionsQuery || "");
+    }
+
     readonly property bool editingText: {
         var window = content.Window.window;
         var item = window ? window.activeFocusItem : null;
@@ -144,6 +200,9 @@ ColumnLayout {
                         if (shell.settingsSection === "local")
                             return shell.i18n("Local endpoints: Ollama, vLLM and llama.cpp");
 
+                        if (shell.settingsSection === "alerts")
+                            return shell.i18n("Notifications, limits and monthly budget");
+
                         if (shell.settingsSection === "data")
                             return shell.i18n("Refresh interval and usage history");
 
@@ -204,6 +263,11 @@ ColumnLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: saveMenu.visible ? saveMenu.close() : saveMenu.open()
             }
+            KeyFocus {
+                name: shell.i18n("Save this view as a picture")
+                role: Accessible.ButtonMenu
+                clickArea: saveMouse
+            }
 
             TipBubble {
                 visible: saveMouse.containsMouse && !saveMenu.visible
@@ -217,6 +281,7 @@ ColumnLayout {
                 y: parent.height + 4
                 x: parent.width - width
                 padding: 4
+                focus: true
                 closePolicy: QC.Popup.CloseOnEscape | QC.Popup.CloseOnPressOutside
                 background: Rectangle {
                     radius: 6
@@ -262,6 +327,12 @@ ColumnLayout {
                                     shell.exportSnapshot(content.snapshotTarget, parent.modelData.format);
                                 }
                             }
+                            KeyFocus {
+                                name: parent.modelData.label
+                                role: Accessible.MenuItem
+                                radius: 4
+                                clickArea: menuMouse
+                            }
                         }
                     }
                 }
@@ -300,6 +371,33 @@ ColumnLayout {
                     else
                         shell.showSettings = true;
                 }
+            }
+            KeyFocus {
+                name: shell.showSettings ? shell.i18n("Back") : shell.i18n("Settings")
+                description: updateDot.visible ? shell.i18n("Update available") : ""
+                clickArea: gearMouse
+            }
+
+            // A newer release is out (AppState.updateAvailable).
+            Rectangle {
+                id: updateDot
+                objectName: "updateDot"
+                visible: shell.updateAvailable === true && !shell.showSettings
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 4
+                width: 8
+                height: 8
+                radius: 4
+                color: "#38bdf8"
+                border.width: 1
+                border.color: Tone.c(Appearance.Palette, "#12141a")
+            }
+            TipBubble {
+                visible: gearMouse.containsMouse && updateDot.visible
+                y: parent.height + 4
+                x: parent.width - width
+                text: shell.i18n("tideSI %1 is out: see Settings → Info", shell.latestVersion || "")
             }
         }
 
@@ -343,11 +441,11 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    shell.refresh(true);
-                    if (shell.sessionsViewVisible && typeof shell.reconcileSessions === "function")
-                        shell.reconcileSessions(shell.sessionsQuery || "");
-                }
+                onClicked: content.refreshAll()
+            }
+            KeyFocus {
+                name: shell.i18n("Refresh")
+                clickArea: refreshMouse
             }
         }
     }
@@ -412,29 +510,20 @@ ColumnLayout {
                                     shell.togglePin(tabCell.modelData.id);
                                 return;
                             }
-                            var wasSessions = tabCell.modelData.id === "sessions" && shell.activeId === "sessions";
-                            shell.activeId = tabCell.modelData.id;
-                            // A shell may throttle what a tab switch fetches
-                            // (the Windows app does); the ⟳ button always refreshes.
-                            if (tabCell.modelData.feature) {
-                                if (wasSessions) {
-                                    if (typeof shell.reconcileSessions === "function")
-                                        shell.reconcileSessions();
-                                    else if (typeof shell.refreshSessions === "function")
-                                        shell.refreshSessions();
-                                }
-                                return;
-                            }
-                            if (typeof shell.refreshTab === "function")
-                                shell.refreshTab();
-                            else
-                                shell.refresh();
+                            content.openTab(tabCell.modelData);
                         }
                         Rectangle {
                             anchors.fill: parent
                             radius: 6
                             color: parent.containsMouse && !tabCell.isActive ? Tone.c(Appearance.Palette, Qt.rgba(1, 1, 1, 0.05)) : "transparent"
                         }
+                    }
+
+                    KeyFocus {
+                        name: (tabCell.modelData.label || "") + (tabCell.pinned ? ", " + shell.i18n("Pinned on panel") : "")
+                        role: Accessible.PageTab
+                        selected: tabCell.isActive
+                        onActivated: content.openTab(tabCell.modelData)
                     }
 
                     RowLayout {

@@ -66,9 +66,19 @@ Item {
             height: visible ? 48 : 0
 
             MouseArea {
+                id: autoArea
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: choice.shell.chooseSource(choice.providerId, ProviderSources.AUTO)
+            }
+            KeyFocus {
+                name: choice.shell.i18n("Auto")
+                description: choice.shell.i18n("The first source below that works")
+                role: Accessible.RadioButton
+                checkable: true
+                checked: autoRadio.on
+                radius: 8
+                clickArea: autoArea
             }
             Radio {
                 id: autoRadio
@@ -116,10 +126,20 @@ Item {
                     visible: row.index > 0 || choice.choosable
                 }
                 MouseArea {
+                    id: sourceArea
                     anchors.fill: parent
                     enabled: choice.choosable
                     cursorShape: choice.choosable ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: choice.shell.chooseSource(choice.providerId, row.modelData.id)
+                }
+                KeyFocus {
+                    name: row.modelData.label
+                    role: Accessible.RadioButton
+                    enabled: choice.choosable
+                    checkable: true
+                    checked: row.picked
+                    radius: 8
+                    clickArea: sourceArea
                 }
                 Radio {
                     id: radio

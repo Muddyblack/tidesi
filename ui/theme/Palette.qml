@@ -7,4 +7,10 @@ import QtQuick
 // also reach detached menus and tooltips without palette propagation.
 QtObject {
     property color window: "#10141c"
+    // How every readout shows a percentage (AppState sets them from the
+    // settings): the amber and red limits, and whether it counts what is left
+    // instead of what is used. Colours always go by what is used.
+    property int warnPct: 70
+    property int criticalPct: 90
+    property bool showLeft: false
 }

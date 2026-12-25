@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -42,6 +43,20 @@ Item {
                 radius: 1.5
                 color: Tone.c(Appearance.Palette, area.containsMouse || handle.dragging ? Theme.text : Theme.dim)
             }
+        }
+    }
+
+    // For screen readers: what is being moved.
+    property string name: ""
+    KeyFocus {
+        name: handle.name
+        role: Accessible.Grip
+        adjustable: true
+        // Up is towards the top of the list.
+        onStepped: direction => {
+            var to = handle.index - direction;
+            if (to >= 0 && to < handle.count)
+                handle.moved(handle.index, to);
         }
     }
 

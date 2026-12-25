@@ -79,7 +79,15 @@ for the full-size view, including the native menu bar or taskbar.
 - **Model breakdown** — Usage per model for providers that expose it
 - **Theme-aware accent** — Follows your Plasma accent color by default, or use per-service brand colors
 - **Glassmorphism popup** — Translucent, blurred popup styling, with percentages that roll up and down smoothly
-- **Color thresholds** — Amber at 70%, red at 90%
+- **Color thresholds** — Amber at 70%, red at 90%, or your own marks in Settings → Alerts
+- **Quota alerts** — Off by default. Switched on in Settings → Alerts, a desktop notification when a limit passes the amber or red mark, will fill up before it resets, or is free again: once per window, with quiet hours
+- **Pace marker** — A tick on each usage bar where an even pace through its window would be now, so the bar says whether you are ahead of it
+- **Used or left** — Percentages count what is used; a switch in Settings → Display makes them count what is left instead
+- **Monthly API budget** — An amount for what metered keys may cost per calendar month, with a card on Usage & Spend, a projection, and an alert if those are on. Work a plan covers is never counted
+- **Spend by project** — Usage & Spend → Projects groups local sessions by the folder they ran in; a click lists a project's sessions
+- **Weekly recap** — A card on Overview about the week that ended, which can be saved as a picture (without the project's name) or dismissed
+- **Shared history between machines** — Off by default. Point Settings → Data at a folder that Syncthing, Nextcloud or the like keeps in step, and the charts include what the same account used on your other machines
+- **Keyboard and screen readers** — Everything in the popup is reached with Tab and pressed with Enter or Space, and has a name for a screen reader. `1`–`9` open a tab, `R` refreshes, `/` searches the sessions, `P` pins the open tab
 - **Pin services** — Pin one or more tabs so they stay visible on the panel; with no pins, the panel mirrors the active tab
 - **Optional Plasma panel rotation** — Choose Off, 30 seconds, 1 minute, 2 minutes, 5 minutes, or 10 minutes in Appearance to show pinned providers one at a time in pin order; disabled by default
 - **History export / import** — Save and restore usage history as JSON; history is mirrored to disk so it survives reinstalls
@@ -153,7 +161,7 @@ For the full contract and provider details, see
 
 Session search is handled by the backend with `get-ai-usage --sessions --query <text>`. Empty, whitespace-only, and non-empty searches all return 60-session pages with exact totals and offer **Load more** when additional sessions exist. In the desktop sessions views, refresh shows the current cached page immediately while providers are scanned in the background, then shows the updated page once the scan finishes. The Sessions view offers a cache-backed source filter beside the search field. It uses `--source <id[,id...]>` or `--source=<id[,id...]>`; omitting it means All, and multiple sources are combined with OR semantics. The filter is view-local, resets pagination when changed, and is preserved by refresh and **Load more**. All appears only when more than one cached source is available.
 
-The backend returns the additive `sources` descriptor list with verified IDs and labels, in canonical order: Cline (`cline`), Muse (`muse`), Codex (`openai`), Grok (`grok`), Claude Code (`claude`), OpenCode (`opencode`), MiMo Code (`mimo`), Antigravity (`antigravity`), Mistral (`mistral`), Cursor (`cursor`), Junie (`junie`), and Zed Editor (`zed`). Only sources with cached parsed rows appear. Query-only searches read that cache and do not scan local stores. Non-empty searches check all underlying session records using only `provider`, `title`, `sessionName`, `state`, and `detail`; `fullTitle`, opaque resume keys, IDs, paths, and transcripts are not searchable or exposed. Claude titles are clipped opening-prompt previews; raw prompt text never leaves the backend. See the [provider contract](docs/provider-contract.md#session-search) for response, refresh, incomplete-cache, privacy, and cross-platform details.
+The backend returns the additive `sources` descriptor list with verified IDs and labels, in canonical order: Cline (`cline`), Muse (`muse`), Codex (`openai`), Grok (`grok`), Claude Code (`claude`), OpenCode (`opencode`), MiMo Code (`mimo`), Antigravity (`antigravity`), Mistral (`mistral`), Cursor (`cursor`), Junie (`junie`), and Zed Editor (`zed`). Only sources with cached parsed rows appear. Query-only searches read that cache and do not scan local stores. Non-empty searches check all underlying session records using only `provider`, `title`, `sessionName`, `state`, `detail`, and `project` (the folder's name, not its path); `fullTitle`, opaque resume keys, IDs, paths, and transcripts are not searchable or exposed. Claude titles are clipped opening-prompt previews; raw prompt text never leaves the backend. See the [provider contract](docs/provider-contract.md#session-search) for response, refresh, incomplete-cache, privacy, and cross-platform details.
 
 Also runs [on COSMIC](docs/cosmic.md) (native panel applet), [on Hyprland](docs/hyprland.md), [on DankMaterialShell](docs/packaging.md#dankmaterialshell), [on Windows](docs/windows.md), [on macOS](docs/macos.md) and [in a terminal](docs/cli.md) — every platform shows the same UI (`ui/`) on the same backend (`backend/`); only the panel, tray or menu bar item around it is per platform (`hosts/`). See [docs/architecture.md](docs/architecture.md).
 
@@ -374,3 +382,13 @@ never leave the backend: the JSON model handed to either frontend carries
 presence flags (`hasApiKey`, `keyValid`, …) but no credential, and a contract
 test enforces that. Usage history (timestamps plus usage values) is written
 locally to `~/.local/share/tidesi/`.
+
+Three things reach further than that, and each can be off:
+
+- **Shared history** (off by default) writes one file into the folder you name:
+  usage percentages with their times, tokens per day, a digest of each login, and
+  the machine's name. No prompts, projects, paths or credentials. tideSI itself
+  sends it nowhere; whatever keeps that folder in sync does.
+- **Quota alerts** (off by default) go to your own desktop's notifications.
+- **Check for updates** (Settings → Info) asks GitHub for the latest release at
+  most once a day, when the popup is opened. Nothing about you is sent with it.

@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -56,11 +57,30 @@ Rectangle {
         font.weight: entry.on ? Font.DemiBold : Font.Normal
         elide: Text.ElideRight
     }
+    // Something new in this section (an update, on Info).
+    Rectangle {
+        visible: !!entry.modelData.dotTip
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+        width: 7
+        height: 7
+        radius: 3.5
+        color: "#38bdf8"
+    }
     MouseArea {
         id: entryArea
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: entry.owner.selected(entry.modelData.id)
+    }
+    KeyFocus {
+        name: entry.modelData.label
+        description: entry.modelData.dotTip || ""
+        role: Accessible.PageTab
+        selected: entry.on
+        radius: 9
+        clickArea: entryArea
     }
 }

@@ -7,7 +7,8 @@ import "Theme.js" as Theme
 Item {
     id: nav
 
-    // [{ id, label, icon }] — icon is an SVG path on a 24 x 24 grid.
+    // [{ id, label, icon, dotTip }] — icon is an SVG path on a 24 x 24 grid; a
+    // dotTip puts a dot on the entry and says what it means.
     property var entries: []
     property string currentId: ""
     property bool horizontal: false

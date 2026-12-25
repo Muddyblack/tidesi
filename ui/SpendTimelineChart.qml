@@ -132,6 +132,14 @@ ColumnLayout {
                         chart.showCost = !chart.showCost;
                     }
                 }
+                KeyFocus {
+                    name: shell.i18n("Cost")
+                    role: Accessible.CheckBox
+                    checkable: true
+                    checked: chart.showCost
+                    radius: 5
+                    clickArea: costLegendArea
+                }
             }
 
             // Tokens legend / toggle
@@ -174,6 +182,14 @@ ColumnLayout {
                             return;
                         chart.showTokens = !chart.showTokens;
                     }
+                }
+                KeyFocus {
+                    name: shell.i18n("Tokens (log)")
+                    role: Accessible.CheckBox
+                    checkable: true
+                    checked: chart.showTokens
+                    radius: 5
+                    clickArea: tokenLegendArea
                 }
             }
 
@@ -230,6 +246,13 @@ ColumnLayout {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: chart.windowDaysSelected(modelData.days)
+                }
+                KeyFocus {
+                    name: modelData.label
+                    role: Accessible.RadioButton
+                    checkable: true
+                    checked: chart.windowDays === modelData.days
+                    clickArea: pillArea
                 }
             }
         }

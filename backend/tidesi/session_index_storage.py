@@ -128,6 +128,7 @@ def _ensure_schema(connection: sqlite3.Connection, *, discard_stale: bool = Fals
         "cost_billing TEXT NOT NULL DEFAULT 'api', "
         "tokens INTEGER NOT NULL DEFAULT 0, "
         "billing_model TEXT NOT NULL DEFAULT '', "
+        "project TEXT NOT NULL DEFAULT '', "
         "PRIMARY KEY (source_key, row_order))"
     )
     connection.execute("CREATE INDEX IF NOT EXISTS idx_session_rows_activity ON session_rows (last_activity_at DESC)")
@@ -165,6 +166,7 @@ def _ensure_schema(connection: sqlite3.Connection, *, discard_stale: bool = Fals
             "cost_billing",
             "tokens",
             "billing_model",
+            "project",
         },
         "session_cost_groups": {
             "source_key",

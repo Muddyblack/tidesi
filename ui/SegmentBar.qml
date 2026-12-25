@@ -55,9 +55,17 @@ Rectangle {
                 }
 
                 MouseArea {
+                    id: tabArea
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: bar.selected(parent.modelData.id)
+                }
+                KeyFocus {
+                    name: parent.modelData.label
+                    role: Accessible.PageTab
+                    selected: parent.active
+                    radius: 5
+                    clickArea: tabArea
                 }
             }
         }

@@ -13,8 +13,13 @@ ColumnLayout {
     property var shell
     spacing: 12
 
+    BudgetCard {
+        shell: page.shell
+        Layout.fillWidth: true
+    }
+
     Text {
-        visible: !page.ratesOpen
+        visible: page.section === "providers"
         Layout.fillWidth: true
         text: shell.i18n("Local costs are recorded values or catalog estimates, not invoices. Billing categories use current authentication. Day filters group whole-session values by last activity.")
         color: Tone.c(Appearance.Palette, "#f8fafc")
@@ -87,7 +92,9 @@ ColumnLayout {
     // the numbers above can be checked against the rate that produced them.
     // Reads the cache only (--pricing-table never fetches), so opening this
     // cannot block on the network.
-    property bool ratesOpen: false
+    // The sub-tab on screen: "providers", "projects" or "rates".
+    property string section: "providers"
+    readonly property bool ratesOpen: page.section === "rates"
     property var rateRows: []
     property int rateTotal: 0
     property string rateUnit: ""
@@ -138,9 +145,9 @@ ColumnLayout {
         onTriggered: page.loadRates(0)
     }
 
-    // Sub-tabs, as in the KDE widget: the provider rows, or the model rate
+    // Sub-tabs: the provider rows, the same spend by project, or the model rate
     // table. The timeframe (1D / 7D / 30D / ALL) sits at the right of the
-    // first and applies to the rows and the totals; the second has its own
+    // first two and applies to the rows and the totals; the third has its own
     // paging below.
     RowLayout {
         id: spendSubTabs
@@ -150,18 +157,22 @@ ColumnLayout {
         Repeater {
             model: [
                 {
-                    open: false,
+                    section: "providers",
                     label: shell.i18n("Providers")
                 },
                 {
-                    open: true,
+                    section: "projects",
+                    label: shell.i18n("Projects")
+                },
+                {
+                    section: "rates",
                     label: shell.i18n("Model rates")
                 }
             ]
 
             Rectangle {
                 required property var modelData
-                readonly property bool chosen: page.ratesOpen === modelData.open
+                readonly property bool chosen: page.section === modelData.section
                 Layout.preferredWidth: subTabLabel.implicitWidth + 18
                 Layout.preferredHeight: 24
                 radius: 5
@@ -183,7 +194,14 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: page.ratesOpen = parent.modelData.open
+                    onClicked: page.section = parent.modelData.section
+                }
+                KeyFocus {
+                    name: parent.modelData.label
+                    role: Accessible.PageTab
+                    selected: parent.chosen
+                    radius: 5
+                    clickArea: subTabMouse
                 }
             }
         }
@@ -251,12 +269,27 @@ ColumnLayout {
                         page.expandedWindowDays = ({});
                     }
                 }
+                KeyFocus {
+                    name: [shell.i18n("Last day"), shell.i18n("Last 7 days"), shell.i18n("Last 30 days"), shell.i18n("All time")][[1, 7, 30, 0].indexOf(parent.modelData.days)]
+                    role: Accessible.RadioButton
+                    checkable: true
+                    checked: parent.chosen
+                    radius: 4
+                    clickArea: timeframeMouse
+                }
             }
         }
     }
 
+    ProjectRows {
+        visible: page.section === "projects"
+        Layout.fillWidth: true
+        shell: page.shell
+        windowDays: page.windowDays
+    }
+
     Text {
-        visible: !page.ratesOpen
+        visible: page.section === "providers"
         Layout.fillWidth: true
         text: shell.i18n("Totals come from each provider's own usage APIs and local CLI logs. Ranges differ (30-day, all-time, lifetime).")
         wrapMode: Text.WordWrap
@@ -266,7 +299,7 @@ ColumnLayout {
     }
 
     Text {
-        visible: !page.ratesOpen && page.rows.length === 0
+        visible: page.section === "providers" && page.rows.length === 0
         Layout.fillWidth: true
         text: shell.i18n("No cost figures yet. Enable providers that report spend, or use them until local logs appear.")
         wrapMode: Text.WordWrap
@@ -276,7 +309,7 @@ ColumnLayout {
     }
 
     Text {
-        visible: !page.ratesOpen && page.rows.some(function (row) {
+        visible: page.section === "providers" && page.rows.some(function (row) {
             return row.costAvailable === false;
         })
         Layout.fillWidth: true
@@ -287,7 +320,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: page.ratesOpen ? [] : page.rows
+        model: page.section === "providers" ? page.rows : []
 
         Rectangle {
             id: rowCard
@@ -312,6 +345,7 @@ ColumnLayout {
             }
 
             MouseArea {
+                id: rowMouse
                 anchors.fill: parent
                 anchors.bottomMargin: rowCard.canExpand && rowCard.isExpanded ? detail.implicitHeight + 10 : 0
                 cursorShape: modelData.local === true && !rowCard.canExpand ? Qt.ArrowCursor : Qt.PointingHandCursor
@@ -328,6 +362,13 @@ ColumnLayout {
                     if (typeof shell.refreshTab === "function")
                         shell.refreshTab();
                 }
+            }
+            KeyFocus {
+                enabled: rowCard.canExpand || modelData.local !== true
+                name: modelData.label + ", " + (modelData.costAvailable === false ? shell.i18n("Cost unavailable") : page.money(modelData.cost, modelData.currency || "USD"))
+                description: !rowCard.canExpand ? "" : rowCard.isExpanded ? shell.i18n("Hide the chart") : shell.i18n("Show the chart")
+                radius: 8
+                clickArea: rowMouse
             }
 
             ColumnLayout {
@@ -438,6 +479,9 @@ ColumnLayout {
 
             TextInput {
                 id: rateFilterInput
+                activeFocusOnTab: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: shell.i18n("Filter by provider or model\u2026")
                 anchors.fill: parent
                 anchors.leftMargin: 8
                 anchors.rightMargin: 8
@@ -495,6 +539,11 @@ ColumnLayout {
                             page.loadRates(parent.target);
                     }
                 }
+                KeyFocus {
+                    name: shell.i18n("Previous")
+                    enabled: parent.usable
+                    clickArea: prevAreaTop
+                }
             }
 
             Text {
@@ -535,6 +584,11 @@ ColumnLayout {
                         if (parent.usable)
                             page.loadRates(parent.target);
                     }
+                }
+                KeyFocus {
+                    name: shell.i18n("Next")
+                    enabled: parent.usable
+                    clickArea: nextAreaTop
                 }
             }
         }
@@ -714,6 +768,11 @@ ColumnLayout {
                         if (parent.usable)
                             page.loadRates(parent.target);
                     }
+                }
+                KeyFocus {
+                    name: parent.modelData.label
+                    enabled: parent.usable
+                    clickArea: pagerArea
                 }
             }
         }

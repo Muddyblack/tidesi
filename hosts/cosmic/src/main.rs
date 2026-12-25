@@ -46,6 +46,19 @@ struct Pill {
     icon: String,
     #[serde(default)]
     tooltip: String,
+    /// The amber and red limits, whole percentages of what is used.
+    #[serde(default = "default_warn", rename = "warnPct")]
+    warn_pct: f32,
+    #[serde(default = "default_critical", rename = "criticalPct")]
+    critical_pct: f32,
+}
+
+fn default_warn() -> f32 {
+    70.0
+}
+
+fn default_critical() -> f32 {
+    90.0
 }
 
 /// Where the tray app publishes the pill (`COSMIC_STATE` in app.py): the
@@ -125,9 +138,9 @@ impl Applet {
         let value = slot.pct.round() as i32;
         // The logo carries the provider's colour; the number stays neutral
         // until it is worth a look.
-        let number_color = if value >= 90 {
+        let number_color = if slot.pct.round() >= self.pill.critical_pct {
             Some(DANGER)
-        } else if value >= 70 {
+        } else if slot.pct.round() >= self.pill.warn_pct {
             Some(WARNING)
         } else {
             None

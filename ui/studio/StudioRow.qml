@@ -11,6 +11,8 @@ Item {
 
     property string label: ""
     property string desc: ""
+    // How the control in the row finds its own name (KeyFocus.rowLabel).
+    readonly property string studioRowLabel: label
     // A colour dot before the label, e.g. a provider's accent.
     property color dot: "transparent"
     property bool full: false
@@ -58,6 +60,7 @@ Item {
                 Text {
                     width: parent.width
                     text: row.label
+                    textFormat: Text.PlainText
                     color: Tone.c(Appearance.Palette, Theme.text)
                     font.pixelSize: 12
                     font.weight: Font.Medium
@@ -67,6 +70,7 @@ Item {
                     width: parent.width
                     visible: row.desc !== ""
                     text: row.desc
+                    textFormat: Text.PlainText
                     color: Tone.c(Appearance.Palette, Theme.muted)
                     font.pixelSize: 10
                     lineHeight: 1.2
