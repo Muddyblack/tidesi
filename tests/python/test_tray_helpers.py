@@ -81,5 +81,38 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("fr", app.catalog_languages())
 
 
+@unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")
+class NotifyTest(unittest.TestCase):
+    def on(self, macos=False, windows=False, notify_send=None):
+        for target, value in ((app.paths, {"IS_MACOS": macos, "IS_WINDOWS": windows}), (app.shutil, {"which": lambda name: notify_send})):
+            patch = mock.patch.multiple(target, **value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_linux_escapes_the_body_and_never_reads_it_as_an_option(self):
+        self.on(notify_send="/usr/bin/notify-send")
+        command = app.notify_command("--title", "<b> & co")
+        self.assertEqual(command[-3:], ["--", "--title", "&lt;b&gt; &amp; co"])
+
+    def test_macos_passes_the_text_as_arguments_not_as_script(self):
+        self.on(macos=True)
+        command = app.notify_command('a" & do shell script "x', "body")
+        self.assertEqual(command[0], "osascript")
+        self.assertNotIn("shell", command[2])
+        self.assertEqual(command[3:], ['a" & do shell script "x', "body"])
+
+    def test_the_tray_icon_does_it_where_no_command_can(self):
+        self.on(windows=True, notify_send="/usr/bin/notify-send")
+        self.assertIsNone(app.notify_command("t", "b"))
+        self.assertFalse(app.system_notify("t", "b"))
+
+
+@unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")
+class LimitsTest(unittest.TestCase):
+    def test_colours_follow_the_limits_from_the_settings(self):
+        self.assertEqual([app._text_colour(v) for v in (69, 70, 90)], ["", app._WARNING, app._DANGER])
+        self.assertEqual([app._text_colour(v, 50, 60) for v in (49, 50, 60)], ["", app._WARNING, app._DANGER])
+
+
 if __name__ == "__main__":
     unittest.main()

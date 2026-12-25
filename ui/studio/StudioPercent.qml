@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -79,6 +80,19 @@ Item {
         }
     }
 
+    KeyFocus {
+        id: fieldName
+        parent: track
+        role: Accessible.Slider
+        description: Math.round(control.value * 100) + "%"
+        adjustable: true
+        onStepped: direction => {
+            var v = Math.round(control.clamp(control.value + direction * 0.05) * 100) / 100;
+            if (Math.abs(v - control.value) > 0.0001)
+                control.chosen(v);
+        }
+    }
+
     // The number, editable: Enter or leaving the field accepts it.
     Rectangle {
         x: track.width + 12
@@ -99,6 +113,9 @@ Item {
             font.pixelSize: 11
             horizontalAlignment: TextInput.AlignRight
             selectByMouse: true
+            activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: fieldName.rowLabel
             inputMethodHints: Qt.ImhDigitsOnly
             validator: IntValidator {
                 bottom: 0

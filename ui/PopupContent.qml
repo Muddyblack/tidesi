@@ -163,6 +163,13 @@ ColumnLayout {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: shell.activeSubTab = modelData.id
                     }
+                    KeyFocus {
+                        name: modelData.label
+                        role: Accessible.PageTab
+                        selected: parent.active
+                        radius: 5
+                        onActivated: shell.activeSubTab = modelData.id
+                    }
                 }
             }
         }
@@ -217,6 +224,9 @@ ColumnLayout {
             countdown: shell.countdownFor
             eta: shell.etaToFull
             delta: shell.periodDelta
+            paceMarker: shell.paceMarker
+            pace: shell.paceNote
+            percentFormat: shell.percentText
             translate: shell.tr
             // The reset as the user's language writes a date, not the
             // backend's English one.
@@ -233,6 +243,9 @@ ColumnLayout {
                     // xgettext:no-javascript-format — as above
                     var leftText = shell.i18n("%1% left", 100 - used);
                     parts.push(usedText + "  ·  " + leftText);
+                    var pace = shell.paceText(w);
+                    if (pace !== "")
+                        parts.push(pace);
                 }
                 var detail = shell.tr(w, "detail");
                 if (detail !== "")

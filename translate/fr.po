@@ -19,7 +19,8 @@ msgstr ""
 msgid "tideSI"
 msgstr "tideSI"
 
-#: hosts/kde/contents/ui/main.qml ui/AppState.qml ui/SettingsPage.qml
+#: hosts/kde/contents/ui/main.qml ui/AppState.qml ui/PopupHeader.qml
+#: ui/SettingsPage.qml
 msgid "Refresh"
 msgstr "Actualisation"
 
@@ -83,9 +84,27 @@ msgstr "En attente de données"
 msgid "No data"
 msgstr "Aucune donnée"
 
+#: ui/AppState.qml ui/PopupContent.qml
+#, no-javascript-format
+msgid "%1% left"
+msgstr "%1 % restant"
+
 #: ui/AppState.qml
 msgid "Loading"
 msgstr "Chargement"
+
+#: ui/AppState.qml
+msgid "empty in ~%1m"
+msgstr "vide dans ~%1 min"
+
+#: ui/AppState.qml
+msgid "empty in ~%1h"
+msgstr "vide dans ~%1 h"
+
+#: ui/AppState.qml
+#, no-javascript-format
+msgid "empty in ~%1d"
+msgstr "vide dans ~%1 j"
 
 #: ui/AppState.qml
 msgid "~%1m to 100%"
@@ -98,6 +117,22 @@ msgstr "~%1h pour atteindre 100%"
 #: ui/AppState.qml
 msgid "~%1d to 100%"
 msgstr "~%1j pour atteindre 100%"
+
+#: ui/AppState.qml
+msgid "on an even pace"
+msgstr "à un rythme régulier"
+
+#: ui/AppState.qml
+msgid "%1 point ahead of an even pace"
+msgid_plural "%1 points ahead of an even pace"
+msgstr[0] "%1 point au-dessus d'un rythme régulier"
+msgstr[1] "%1 points au-dessus d'un rythme régulier"
+
+#: ui/AppState.qml
+msgid "%1 point under an even pace"
+msgid_plural "%1 points under an even pace"
+msgstr[0] "%1 point en dessous d'un rythme régulier"
+msgstr[1] "%1 points en dessous d'un rythme régulier"
 
 #: ui/AppState.qml
 msgid "yesterday"
@@ -189,6 +224,85 @@ msgstr "Échec de l'export : %1"
 msgid "Export failed"
 msgstr "Échec de l'export"
 
+#: ui/AppState.qml ui/BudgetCard.qml ui/SettingsPage.qml
+msgid "API budget"
+msgstr "Budget API"
+
+#: ui/AppState.qml ui/SettingsPage.qml
+msgid "%1 of %2 spent this month."
+msgstr "%1 sur %2 dépensés ce mois-ci."
+
+#: ui/AppState.qml
+msgid "Over your API budget"
+msgstr "Budget API dépassé"
+
+#: ui/AppState.qml
+msgid "%1 is free again"
+msgstr "%1 : à nouveau disponible"
+
+#: ui/AppState.qml
+msgid "The window that was full has reset."
+msgstr "La fenêtre qui était pleine a été réinitialisée."
+
+#: ui/AppState.qml
+msgid "Full in about %1 at this pace, before it resets."
+msgstr "Plein dans environ %1 à ce rythme, avant la réinitialisation."
+
+#: ui/AppState.qml ui/PopupContent.qml
+msgid "Resets: %1"
+msgstr "Réinitialisation : %1"
+
+#: ui/AppState.qml
+msgid "%1 will fill up before it resets"
+msgstr "%1 : sera plein avant la réinitialisation"
+
+#: ui/AppState.qml
+#, no-javascript-format
+msgid "%1: %2% left"
+msgstr "%1 : %2% restants"
+
+#: ui/AppState.qml
+msgid "%1 at %2%"
+msgstr "%1 : %2%"
+
+#: ui/AppState.qml
+msgid "%1 min"
+msgstr "%1 min"
+
+#: ui/AppState.qml
+msgid "%1 h"
+msgstr "%1 h"
+
+#: ui/AppState.qml
+msgid "%1 h %2 min"
+msgstr "%1 h %2 min"
+
+#: ui/AppState.qml
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 jour"
+msgstr[1] "%1 jours"
+
+#: ui/AppState.qml
+msgid "%1 usage alert"
+msgid_plural "%1 usage alerts"
+msgstr[0] "%1 alerte d'utilisation"
+msgstr[1] "%1 alertes d'utilisation"
+
+#: ui/AppState.qml
+msgid "Sent. Nothing on screen? Check that your desktop shows notifications."
+msgstr ""
+"Envoyée. Rien à l'écran ? Vérifiez que votre bureau affiche les "
+"notifications."
+
+#: ui/AppState.qml
+msgid "Alerts look like this."
+msgstr "Les alertes ressemblent à ceci."
+
+#: ui/AppState.qml
+msgid "Could not read the shared folder."
+msgstr "Impossible de lire le dossier partagé."
+
 #: ui/AppState.qml
 msgid "Detection failed."
 msgstr "La détection a échoué."
@@ -243,6 +357,42 @@ msgstr "Rien de plus ancien à supprimer."
 msgid "Could not change the history."
 msgstr "Impossible de modifier l'historique."
 
+#: ui/BudgetCard.qml
+msgid "%1 over the budget"
+msgstr "%1 au-dessus du budget"
+
+#: ui/BudgetCard.qml
+msgid "%1 left"
+msgstr "%1 restants"
+
+#: ui/BudgetCard.qml
+msgid "On course for %1, which is %2 over"
+msgstr "En route vers %1, soit %2 de trop"
+
+#: ui/BudgetCard.qml
+msgid "On course for %1"
+msgstr "En route vers %1"
+
+#: ui/BudgetCard.qml ui/MistralUsage.qml ui/SpendPage.qml
+msgid "%1 of %2"
+msgstr "%1 sur %2"
+
+#: ui/BudgetCard.qml
+msgid "Day %1 of %2"
+msgstr "Jour %1 sur %2"
+
+#: ui/BudgetCard.qml
+msgid "API budget this month"
+msgstr "Budget API ce mois-ci"
+
+#: ui/BudgetCard.qml
+msgid ""
+"Metered keys only; what a plan covers is not counted. %1 of it is estimated "
+"from tokens at list prices."
+msgstr ""
+"Clés facturées à l'usage uniquement ; ce que couvre un forfait n'est pas "
+"compté. %1 sont estimés à partir des jetons, au prix catalogue."
+
 #: ui/MistralUsage.qml
 #, no-javascript-format
 msgid "%1d ago"
@@ -256,13 +406,14 @@ msgstr "il y a %1 h"
 msgid "TOTAL SPEND · VIBE CLI"
 msgstr "DÉPENSES TOTALES · VIBE CLI"
 
-#: ui/MistralUsage.qml ui/StatsSection.qml
+#: ui/MistralUsage.qml ui/ProjectRows.qml ui/StatsSection.qml
 msgid "%1 session"
 msgid_plural "%1 sessions"
 msgstr[0] "%1 session"
 msgstr[1] "%1 sessions"
 
-#: ui/MistralUsage.qml ui/SpendPage.qml ui/StatsSection.qml ui/UsageChart.qml
+#: ui/MistralUsage.qml ui/ProjectRows.qml ui/SpendPage.qml ui/StatsSection.qml
+#: ui/UsageChart.qml
 msgid "%1 tokens"
 msgstr "%1 jetons"
 
@@ -289,10 +440,6 @@ msgstr "· %1 en échec"
 #: ui/MistralUsage.qml
 msgid "RECENT SESSIONS"
 msgstr "SESSIONS RÉCENTES"
-
-#: ui/MistralUsage.qml ui/SpendPage.qml
-msgid "%1 of %2"
-msgstr "%1 sur %2"
 
 #: ui/MistralUsage.qml
 msgid "Mistral has no billing API — figures come from local vibe CLI logs."
@@ -347,15 +494,6 @@ msgid "Used: %1%"
 msgstr "Utilisé : %1 %"
 
 #: ui/PopupContent.qml
-#, no-javascript-format
-msgid "%1% left"
-msgstr "%1 % restant"
-
-#: ui/PopupContent.qml
-msgid "Resets: %1"
-msgstr "Réinitialisation : %1"
-
-#: ui/PopupContent.qml
 msgid ""
 "Plan quota is off: Meta reports it only on a billed model call. Everything "
 "above is read from Muse's own local files."
@@ -395,7 +533,7 @@ msgstr ""
 msgid "last known %1 · refreshing…"
 msgstr "dernière valeur connue %1 · actualisation…"
 
-#: ui/PopupContent.qml
+#: ui/PopupContent.qml ui/SettingsPage.qml
 msgid "updated %1"
 msgstr "mis à jour %1"
 
@@ -426,6 +564,10 @@ msgstr "À propos de tideSI et liens du projet"
 #: ui/PopupHeader.qml
 msgid "Local endpoints: Ollama, vLLM and llama.cpp"
 msgstr "Points de terminaison locaux : Ollama, vLLM et llama.cpp"
+
+#: ui/PopupHeader.qml
+msgid "Notifications, limits and monthly budget"
+msgstr "Notifications, limites et budget mensuel"
 
 #: ui/PopupHeader.qml
 msgid "Refresh interval and usage history"
@@ -468,8 +610,74 @@ msgid "Save as SVG"
 msgstr "Enregistrer en SVG"
 
 #: ui/PopupHeader.qml
+msgid "Back"
+msgstr "Retour"
+
+#: ui/PopupHeader.qml ui/SettingsPage.qml
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+#: ui/PopupHeader.qml
+msgid "tideSI %1 is out: see Settings → Info"
+msgstr "tideSI %1 est sorti : voir Paramètres → Infos"
+
+#: ui/PopupHeader.qml
 msgid "Pinned on panel"
 msgstr "Épinglé sur le panneau"
+
+#: ui/ProjectInfoPane.qml
+msgid "Check for updates"
+msgstr "Rechercher les mises à jour"
+
+#: ui/ProjectInfoPane.qml
+msgid ""
+"Asks GitHub for the latest release at most once a day, when you open the "
+"popup, and puts a dot on the settings button when there is a newer one. This "
+"page always looks."
+msgstr ""
+"Demande la dernière version à GitHub au plus une fois par jour, à "
+"l'ouverture de la fenêtre, et met un point sur le bouton des paramètres s'il "
+"y en a une plus récente. Cette page vérifie toujours."
+
+#: ui/ProjectRows.qml ui/RecapCard.qml
+msgid "Mostly %1"
+msgstr "Surtout %1"
+
+#: ui/ProjectRows.qml
+msgid "%1 covered by a plan"
+msgstr "%1 couverts par un forfait"
+
+#: ui/ProjectRows.qml
+msgid "covered by a plan"
+msgstr "couvert par un forfait"
+
+#: ui/ProjectRows.qml
+msgid ""
+"By the folder each session ran in, at API prices. A session counts on the "
+"day it was last active."
+msgstr ""
+"Selon le dossier de chaque session, aux prix de l'API. Une session compte "
+"pour le jour de sa dernière activité."
+
+#: ui/ProjectRows.qml
+msgid "No local sessions in this timeframe."
+msgstr "Aucune session locale sur cette période."
+
+#: ui/ProjectRows.qml
+msgid "No folder known"
+msgstr "Dossier inconnu"
+
+#: ui/ProjectRows.qml
+msgid "Show its sessions"
+msgstr "Afficher ses sessions"
+
+#: ui/ProjectRows.qml
+msgid "Show fewer"
+msgstr "En afficher moins"
+
+#: ui/ProjectRows.qml
+msgid "Show all %1"
+msgstr "Afficher les %1"
 
 #: ui/ProviderAccounts.qml
 msgid "Another login already reads that folder. Pick a folder of its own."
@@ -573,6 +781,18 @@ msgstr ""
 "Aucun fournisseur pour le moment. Utilisez Ajouter un fournisseur, ou "
 "Détecter les fournisseurs installés pour activer ce qui est installé."
 
+#: ui/ProviderList.qml
+msgid "Move %1"
+msgstr "Déplacer %1"
+
+#: ui/ProviderList.qml
+msgid "Edit %1"
+msgstr "Modifier %1"
+
+#: ui/ProviderList.qml
+msgid "Turn %1 off"
+msgstr "Désactiver %1"
+
 #: ui/ProviderOptions.qml ui/SourceChoice.qml
 msgid "API key"
 msgstr "Clé API"
@@ -646,6 +866,39 @@ msgstr "· réinitialisation…"
 #: ui/ProviderSections.qml
 msgid "resets in %1"
 msgstr "réinitialisé dans %1"
+
+#: ui/RecapCard.qml
+#, no-javascript-format
+msgid "%1% vs the week before"
+msgstr "%1% par rapport à la semaine précédente"
+
+#: ui/RecapCard.qml
+msgid "tokens"
+msgstr "jetons"
+
+#: ui/RecapCard.qml
+msgid "sessions"
+msgstr "sessions"
+
+#: ui/RecapCard.qml
+msgid "at a limit"
+msgstr "à une limite"
+
+#: ui/RecapCard.qml
+msgid "Mostly %1, in %2"
+msgstr "Surtout %1, dans %2"
+
+#: ui/RecapCard.qml
+msgid "Your week"
+msgstr "Votre semaine"
+
+#: ui/RecapCard.qml
+msgid "Save as picture"
+msgstr "Enregistrer l'image"
+
+#: ui/RecapCard.qml
+msgid "Dismiss"
+msgstr "Masquer"
 
 #: ui/RemotePage.qml
 msgid "working"
@@ -724,6 +977,22 @@ msgstr "Active"
 #: ui/SessionsPage.qml
 msgid "Idle"
 msgstr "Inactive"
+
+#: ui/SessionsPage.qml ui/SettingsPage.qml
+msgid "Open in terminal"
+msgstr "Ouvrir dans le terminal"
+
+#: ui/SessionsPage.qml ui/SpendPage.qml ui/UsageChart.qml
+msgid "Previous"
+msgstr "Précédent"
+
+#: ui/SessionsPage.qml
+msgid "Page %1"
+msgstr "Page %1"
+
+#: ui/SessionsPage.qml ui/SpendPage.qml ui/UsageChart.qml
+msgid "Next"
+msgstr "Suivant"
 
 #: ui/SessionsPage.qml
 msgid "just now"
@@ -812,6 +1081,10 @@ msgid "Appearance"
 msgstr "Apparence"
 
 #: ui/SettingsPage.qml
+msgid "Alerts"
+msgstr "Alertes"
+
+#: ui/SettingsPage.qml
 msgctxt "settings tab"
 msgid "Data"
 msgstr "Données"
@@ -823,6 +1096,10 @@ msgstr "Avancé"
 #: ui/SettingsPage.qml
 msgid "Info"
 msgstr "Infos"
+
+#: ui/SettingsPage.qml
+msgid "%1 tokens in 30 days"
+msgstr "%1 jetons en 30 jours"
 
 #: ui/SettingsPage.qml
 msgid "Refreshing pricing…"
@@ -931,6 +1208,39 @@ msgstr "Par défaut du système"
 #: ui/SettingsPage.qml
 msgid "Usage chart"
 msgstr "Graphique d'usage"
+
+#: ui/SettingsPage.qml
+msgid "Pace marker"
+msgstr "Repère de rythme"
+
+#: ui/SettingsPage.qml
+msgid ""
+"A tick on each usage bar where an even pace through its window would be now."
+msgstr ""
+"Un trait sur chaque barre d'utilisation, là où en serait un rythme régulier."
+
+#: ui/SettingsPage.qml
+msgid "Show what is left"
+msgstr "Afficher ce qui reste"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Percentages and bars count down what is left instead of counting up what is "
+"used. Colours stay the same."
+msgstr ""
+"Les pourcentages et les barres indiquent ce qui reste au lieu de ce qui est "
+"utilisé. Les couleurs ne changent pas."
+
+#: ui/SettingsPage.qml
+msgid "Weekly recap"
+msgstr "Bilan de la semaine"
+
+#: ui/SettingsPage.qml
+msgid ""
+"A card about the week that ended, on the Overview tab until you dismiss it."
+msgstr ""
+"Une carte sur la semaine écoulée, dans l'onglet Vue d'ensemble jusqu'à ce "
+"que vous la masquiez."
 
 #. TRANSLATORS: the small rounded usage readout floating on the desktop edge
 #: ui/SettingsPage.qml
@@ -1200,6 +1510,111 @@ msgstr ""
 "sont transparentes."
 
 #: ui/SettingsPage.qml
+msgid ""
+"Each one is sent once per limit window, after a refresh, by your system's "
+"own notifications."
+msgstr ""
+"Chacune est envoyée une fois par fenêtre de limite, après une actualisation, "
+"par les notifications de votre système."
+
+#: ui/SettingsPage.qml
+msgid "Quota alerts"
+msgstr "Alertes de quota"
+
+#: ui/SettingsPage.qml
+msgid "A notification when a limit passes the amber or the red mark below."
+msgstr ""
+"Une notification quand une limite dépasse le seuil orange ou rouge ci-"
+"dessous."
+
+#: ui/SettingsPage.qml
+msgid "Forecasts"
+msgstr "Prévisions"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Also when a limit will be reached before it resets, at the current pace."
+msgstr ""
+"Aussi quand une limite sera atteinte avant sa réinitialisation, au rythme "
+"actuel."
+
+#: ui/SettingsPage.qml
+msgid "Free again"
+msgstr "À nouveau disponible"
+
+#: ui/SettingsPage.qml
+msgid "Also when a limit that was full has reset."
+msgstr "Aussi quand une limite pleine a été réinitialisée."
+
+#: ui/SettingsPage.qml
+msgid "Quiet hours"
+msgstr "Heures calmes"
+
+#: ui/SettingsPage.qml
+msgid "Nothing is sent in these hours; what still holds is sent afterwards."
+msgstr ""
+"Rien n'est envoyé pendant ces heures ; ce qui reste valable est envoyé "
+"ensuite."
+
+#: ui/SettingsPage.qml
+msgid "Test"
+msgstr "Test"
+
+#: ui/SettingsPage.qml
+msgid "Send a test alert"
+msgstr "Envoyer une alerte de test"
+
+#: ui/SettingsPage.qml
+msgid "Limits"
+msgstr "Limites"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Percent used at which a number turns amber and red, in the popup and on the "
+"panel, alerts or not."
+msgstr ""
+"Pourcentage utilisé à partir duquel un chiffre passe à l'orange puis au "
+"rouge, dans la fenêtre et sur le panneau, avec ou sans alertes."
+
+#: ui/SettingsPage.qml
+msgid "Amber from"
+msgstr "Orange à partir de"
+
+#: ui/SettingsPage.qml
+msgid "Red from"
+msgstr "Rouge à partir de"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Counts what metered API keys cost this calendar month: recorded charges, and "
+"tokens at list prices. Work a plan covers is left out. The card is on the "
+"Usage & Spend tab."
+msgstr ""
+"Compte ce que coûtent les clés API facturées à l'usage ce mois-ci : frais "
+"enregistrés, et jetons au prix catalogue. Ce que couvre un forfait est "
+"exclu. La carte est dans l'onglet Utilisation et dépenses."
+
+#: ui/SettingsPage.qml
+msgid "Monthly budget"
+msgstr "Budget mensuel"
+
+#: ui/SettingsPage.qml
+msgid "In US dollars. Empty for none."
+msgstr "En dollars américains. Vide pour aucun."
+
+#: ui/SettingsPage.qml
+msgid "Budget alerts"
+msgstr "Alertes de budget"
+
+#: ui/SettingsPage.qml
+msgid "At the amber mark, and when the budget is spent."
+msgstr "Au seuil orange, puis quand le budget est épuisé."
+
+#: ui/SettingsPage.qml
+msgid "Needs quota alerts to be on."
+msgstr "Nécessite d'activer les alertes de quota."
+
+#: ui/SettingsPage.qml
 msgid "1 min"
 msgstr "1 min"
 
@@ -1297,6 +1712,38 @@ msgid "Delete all…"
 msgstr "Tout supprimer…"
 
 #: ui/SettingsPage.qml
+msgid "Other machines"
+msgstr "Autres machines"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Each machine writes one file there and reads the others', so the charts have "
+"no gaps for what you used elsewhere. Only limits of the same account are "
+"joined. tideSI sends nothing itself: the folder has to be one that "
+"Syncthing, Nextcloud or the like keeps in step."
+msgstr ""
+"Chaque machine y écrit un fichier et lit ceux des autres : les graphiques "
+"n'ont plus de trous pour ce que vous avez utilisé ailleurs. Seules les "
+"limites d'un même compte sont réunies. tideSI n'envoie rien lui-même : le "
+"dossier doit être synchronisé par Syncthing, Nextcloud ou un outil semblable."
+
+#: ui/SettingsPage.qml
+msgid "Shared folder"
+msgstr "Dossier partagé"
+
+#: ui/SettingsPage.qml
+msgid ""
+"Holds percentages, token totals and this machine's name. Empty keeps the "
+"history on this machine."
+msgstr ""
+"Contient des pourcentages, des totaux de jetons et le nom de cette machine. "
+"Vide : l'historique reste sur cette machine."
+
+#: ui/SettingsPage.qml
+msgid "this machine"
+msgstr "cette machine"
+
+#: ui/SettingsPage.qml
 msgid ""
 "Starts tideSI in the tray when you sign in. The same switch is in the tray "
 "icon's menu."
@@ -1342,10 +1789,6 @@ msgstr ""
 #: ui/SettingsPage.qml ui/SignInStep.qml
 msgid "Copy"
 msgstr "Copier"
-
-#: ui/SettingsPage.qml
-msgid "Open in terminal"
-msgstr "Ouvrir dans le terminal"
 
 #: ui/SettingsPage.qml
 msgid "Network"
@@ -1490,6 +1933,10 @@ msgstr ""
 "dans les paramètres."
 
 #: ui/SpendPage.qml
+msgid "Projects"
+msgstr "Projets"
+
+#: ui/SpendPage.qml
 msgid "Model rates"
 msgstr "Tarifs des modèles"
 
@@ -1497,6 +1944,22 @@ msgstr "Tarifs des modèles"
 msgctxt "spend timeframe: all history"
 msgid "ALL"
 msgstr "TOUT"
+
+#: ui/SpendPage.qml
+msgid "Last day"
+msgstr "Dernier jour"
+
+#: ui/SpendPage.qml
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: ui/SpendPage.qml
+msgid "Last 30 days"
+msgstr "30 derniers jours"
+
+#: ui/SpendPage.qml
+msgid "All time"
+msgstr "Depuis le début"
 
 #: ui/SpendPage.qml
 msgid ""
@@ -1524,6 +1987,14 @@ msgstr ""
 "totaux."
 
 #: ui/SpendPage.qml
+msgid "Hide the chart"
+msgstr "Masquer le graphique"
+
+#: ui/SpendPage.qml
+msgid "Show the chart"
+msgstr "Afficher le graphique"
+
+#: ui/SpendPage.qml
 msgid "Filter by provider or model…"
 msgstr "Filtrer par fournisseur ou modèle…"
 
@@ -1542,14 +2013,6 @@ msgstr "Sortie"
 #: ui/SpendPage.qml
 msgid "Cached"
 msgstr "En cache"
-
-#: ui/SpendPage.qml
-msgid "Previous"
-msgstr "Précédent"
-
-#: ui/SpendPage.qml
-msgid "Next"
-msgstr "Suivant"
 
 #: ui/SpendTimelineChart.qml
 msgid "Cost"
@@ -2841,10 +3304,6 @@ msgid "Extra usage"
 msgstr "Utilisation supplémentaire"
 
 #: backend/tidesi/normalize/moonshot.py
-msgid "%1 left"
-msgstr "%1 restants"
-
-#: backend/tidesi/normalize/moonshot.py
 msgid "of %1"
 msgstr "sur %1"
 
@@ -2928,8 +3387,8 @@ msgstr "%1 USD restants"
 
 #: backend/tidesi/normalize/openai.py
 msgid ""
-"%1 usage-limit reset available. Redeem it in Codex with /usage or at "
-"chatgpt.com/codex/settings/usage."
+"%1 usage-limit reset available. Redeem it in Codex with /usage or at chatgpt."
+"com/codex/settings/usage."
 msgstr ""
 "%1 réinitialisation de limite disponible. Utilisez-la dans Codex avec /usage "
 "ou sur chatgpt.com/codex/settings/usage."

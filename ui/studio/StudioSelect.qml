@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import QtQuick.Controls.Basic as Controls
 import "Theme.js" as Theme
@@ -24,15 +25,25 @@ Controls.ComboBox {
     implicitHeight: 30
     font.pixelSize: 11
     onActivated: index => {
+        // The arrow keys pick without opening it.
+        if (!control.popup.visible) {
+            control.chosen(options[index][0]);
+            return;
+        }
         control.pending = options[index][0];
         control.hasPending = true;
+    }
+    Accessible.name: selectName.rowLabel
+    KeyFocus {
+        id: selectName
+        visible: false
     }
 
     background: Rectangle {
         radius: 8
         color: Tone.c(Appearance.Palette, Theme.sunk)
-        border.width: 1
-        border.color: control.hovered || control.popup.visible ? Tone.c(Appearance.Palette, "#40ffffff") : Tone.c(Appearance.Palette, Theme.line2)
+        border.width: control.visualFocus ? 2 : 1
+        border.color: control.visualFocus ? Theme.brandTop : control.hovered || control.popup.visible ? Tone.c(Appearance.Palette, "#40ffffff") : Tone.c(Appearance.Palette, Theme.line2)
     }
     contentItem: Text {
         leftPadding: 10
@@ -54,6 +65,7 @@ Controls.ComboBox {
         id: item
         required property var modelData
         required property int index
+        highlighted: control.highlightedIndex === index
         width: control.width
         height: 28
         contentItem: Text {
@@ -65,7 +77,7 @@ Controls.ComboBox {
         }
         background: Rectangle {
             radius: 6
-            color: item.hovered ? Tone.c(Appearance.Palette, "#1affffff") : "transparent"
+            color: item.hovered || item.highlighted ? Tone.c(Appearance.Palette, "#1affffff") : "transparent"
         }
     }
     popup: Controls.Popup {

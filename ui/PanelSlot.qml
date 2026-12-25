@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import "theme" as Appearance
+import "js/Pace.js" as Pace
 import "js/PanelColor.js" as PanelColor
 import "js/Tone.js" as Tone
 
@@ -128,18 +130,18 @@ RowLayout {
     }
 
     Text {
-        text: slot.costText !== "" ? slot.costText : Math.round(slot.displayPct) + "%"
+        text: slot.costText !== "" ? slot.costText : Math.round(Pace.shownPct(slot.displayPct, Appearance.Palette.showLeft)) + "%"
         font.pixelSize: 12
         font.bold: true
         color: {
             if (slot.lightSurface && slot.costText === "") {
-                var level = PanelColor.level(slot.pct);
+                var level = PanelColor.level(slot.pct, Appearance.Palette.warnPct, Appearance.Palette.criticalPct);
                 if (level === "danger")
                     return "#c62828";
                 if (level === "warning")
                     return "#c2410c";
             }
-            return Tone.onSurface(slot.costText !== "" ? slot.iconColor : PanelColor.colorFor(slot.pct, slot.textColor), slot.surfaceColor);
+            return Tone.onSurface(slot.costText !== "" ? slot.iconColor : PanelColor.colorFor(slot.pct, slot.textColor, Appearance.Palette.warnPct, Appearance.Palette.criticalPct), slot.surfaceColor);
         }
         Layout.alignment: Qt.AlignVCenter
     }

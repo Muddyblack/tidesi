@@ -216,6 +216,20 @@ ColumnLayout {
         }
     }
 
+    Connections {
+        target: page.shell
+        ignoreUnknownSignals: true
+        function onSessionSearchRequested(query) {
+            page.filterText = query;
+            searchField.text = query;
+            if (typeof page.shell.setSessionsQuery === "function")
+                page.shell.setSessionsQuery(page.searchQuery);
+            searchTimer.restart();
+            if (query === "")
+                searchField.forceActiveFocus(Qt.ShortcutFocusReason);
+        }
+    }
+
     Timer {
         id: searchTimer
         interval: 300
@@ -356,6 +370,13 @@ ColumnLayout {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: modelData.isAll ? page.stageSourceSelection([]) : page.stageToggleSource(modelData.id, !itemRow.isChecked)
+                                    }
+                                    KeyFocus {
+                                        name: modelData.label
+                                        role: Accessible.CheckBox
+                                        checkable: true
+                                        checked: itemRow.isChecked
+                                        clickArea: itemMouse
                                     }
 
                                     RowLayout {
@@ -561,6 +582,7 @@ ColumnLayout {
                     }
 
                     MouseArea {
+                        id: sessionMouse
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
@@ -570,6 +592,13 @@ ColumnLayout {
                                     shell.refreshTab();
                             }
                         }
+                    }
+                    KeyFocus {
+                        name: [modelData.title || modelData.provider || shell.i18n("Session"), activeSession ? shell.i18n("Active") : shell.i18n("Idle"), page.ageText(modelData.lastActivityAt), page.sessionCostText(modelData)].filter(function (part) {
+                            return part !== "";
+                        }).join(", ")
+                        clickArea: sessionMouse
+                        radius: 8
                     }
 
                     RowLayout {
@@ -686,6 +715,10 @@ ColumnLayout {
                                         shell.openSession(modelData.openKey);
                                 }
                             }
+                            KeyFocus {
+                                name: shell.i18n("Open in terminal")
+                                clickArea: resumeMouse
+                            }
                         }
                     }
                 }
@@ -736,6 +769,11 @@ ColumnLayout {
                         page.goToPage(page.currentPage - 1);
                 }
             }
+            KeyFocus {
+                name: shell.i18n("Previous")
+                enabled: prevBtn.active
+                clickArea: prevMouse
+            }
         }
 
         Repeater {
@@ -772,6 +810,12 @@ ColumnLayout {
                             page.goToPage(Number(pageBtn.modelData));
                     }
                 }
+                KeyFocus {
+                    name: shell.i18n("Page %1", pageBtn.modelData)
+                    enabled: !pageBtn.isEllipsis
+                    selected: pageBtn.isCurrent
+                    clickArea: pageMouse
+                }
             }
         }
 
@@ -803,6 +847,11 @@ ColumnLayout {
                     if (nextBtn.active)
                         page.goToPage(page.currentPage + 1);
                 }
+            }
+            KeyFocus {
+                name: shell.i18n("Next")
+                enabled: nextBtn.active
+                clickArea: nextMouse
             }
         }
 

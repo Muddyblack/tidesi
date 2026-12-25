@@ -217,6 +217,15 @@ entries also carry the original `provider`, `model`, and `source`. Zed does not
 persist per-request provider/model attribution, so these are saved-thread
 model groupings, not exact historical request usage or model pricing.
 
+The optional `byProject` aggregate groups the same local sessions by folder:
+`projects[]` holds `name`, `costStatus` (`exact` or `partial`) and `daily[]` with
+`date`, `source`, `usd` (metered cost, recorded or estimated), `planUSD` (what
+plan-covered work would have cost on the API), `tokens` and `sessions`. The two
+dollar figures are never added together by the backend. `name` is the folder's own
+name, never its path; two folders of the same name are one project, and the empty
+name gathers the sessions whose folder is not known. A session counts on the day
+it was last active.
+
 Session activity is locally observed data. The contract does not promise parsing
 formats that do not produce supported local records, and frontends must not
 infer missing costs or session details.
@@ -259,7 +268,7 @@ metadata, so frontends can append another page with **Load more** rather than
 loading every match in one response or filtering client-side. A non-empty query
 searches the underlying session records rather than filtering only that
 60-session result, using only the safe display fields
-`provider`, `title`, `sessionName`, `state`, and `detail`. It does not search
+`provider`, `title`, `sessionName`, `state`, `detail`, and `project`. It does not search
 `fullTitle`, opaque resume keys, IDs, paths, or transcripts. Claude's `title`
 is a clipped opening-prompt preview; raw prompt text never leaves the backend.
 Provider readers retain their existing safety limits while supplying records

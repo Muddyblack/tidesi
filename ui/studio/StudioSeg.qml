@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -50,6 +51,13 @@ Rectangle {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: control.chosen(seg.modelData[0])
+                }
+                KeyFocus {
+                    name: rowLabel !== "" ? rowLabel + ", " + seg.modelData[1] : seg.modelData[1]
+                    role: Accessible.RadioButton
+                    checkable: true
+                    checked: seg.on
+                    clickArea: segArea
                 }
             }
         }

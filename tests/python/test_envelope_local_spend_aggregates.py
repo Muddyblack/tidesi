@@ -13,7 +13,7 @@ from unittest import mock
 import _support  # noqa: F401 — puts the backend package on sys.path
 from _support import seed_session_index
 from tidesi import config, envelope
-from tidesi.session_index import _accumulate_group, _row_cost_groups, usage_only_groups
+from tidesi.session_index import _accumulate_group, _row_cost_groups, project_groups_from_rows, usage_only_groups
 
 
 def _fallback_spend(sessions):
@@ -36,6 +36,7 @@ def _fallback_spend(sessions):
             "actual",
         ),
         "usageOnly": usage_only_groups(sessions),
+        "byProject": project_groups_from_rows(sessions),
     }
 
 
@@ -108,6 +109,35 @@ class LocalSpendAggregatesTest(unittest.TestCase):
 
         self.assertEqual(spend["estimated"]["totalUSD"], 1.0)
         unpaged.assert_called_once_with()
+
+    def test_projects_split_by_tool_day_and_who_pays(self):
+        day = "2026-03-18"
+        at = datetime.datetime(2026, 3, 18, 12).timestamp()
+        base = {"costStatus": "exact", "costProvenance": "estimated", "lastActivityAt": at, "tokens": 100}
+        sessions = [
+            {**base, "provider": "claude", "source": "claude", "project": "tidesi", "costUSD": 2.0, "costBilling": "subscription"},
+            {**base, "provider": "cline", "source": "cline", "project": "tidesi", "costUSD": 1.0},
+            {**base, "provider": "cline", "source": "cline", "project": "tidesi", "costUSD": 0.5},
+            {**base, "provider": "cline", "source": "cline", "costUSD": 4.0},
+        ]
+        projects = {p["name"]: p for p in self._spend(sessions)["byProject"]["projects"]}
+        self.assertEqual(
+            projects["tidesi"]["daily"],
+            [
+                {"date": day, "source": "claude", "usd": 0.0, "planUSD": 2.0, "tokens": 100, "sessions": 1},
+                {"date": day, "source": "cline", "usd": 1.5, "planUSD": 0.0, "tokens": 200, "sessions": 2},
+            ],
+        )
+        self.assertEqual(projects[""]["daily"][0]["usd"], 4.0)
+
+    def test_only_a_folders_own_name_leaves_the_backend(self):
+        sessions = [
+            {"provider": "cline", "source": "cline", "project": path, "costUSD": 1.0, "costStatus": "exact", "costProvenance": "estimated"}
+            for path in ("/home/jane/secret/app", "C:\\Users\\jane\\app", "app/")
+        ]
+        block = self._spend(sessions)["byProject"]
+        self.assertEqual([p["name"] for p in block["projects"]], ["app"])
+        self.assertNotIn("jane", str(block))
 
     def test_corrupt_cache_falls_back_to_full_rows(self):
         sessions = [

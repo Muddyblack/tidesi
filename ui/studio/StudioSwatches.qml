@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -39,9 +40,18 @@ Flow {
                 border.color: Tone.c(Appearance.Palette, "#33ffffff")
             }
             MouseArea {
+                id: swatchArea
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: control.activated(swatch.modelData)
+            }
+            KeyFocus {
+                name: swatch.modelData
+                role: Accessible.RadioButton
+                checkable: true
+                checked: swatch.chosen
+                radius: 10
+                clickArea: swatchArea
             }
         }
     }

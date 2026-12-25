@@ -28,6 +28,7 @@ function leave(panel) {
         for (const peer of members)
             peer.usageOwner = peer === owner ? null : owner;
         owner.resetHistoryStore(panel.usageHistory);
+        owner.backend.history("recall", "");
         owner.backend.history("autoload", "");
         if (owner.providerDefaultsReady)
             owner.refresh();

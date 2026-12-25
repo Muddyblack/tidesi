@@ -73,6 +73,9 @@ ShellRoot {
         translateDir: root.repoDir + "/translate"
         assetsDir: root.repoDir + "/assets"
         configPath: root.configPath
+        // Repeats the version of hosts/kde/metadata.json (scripts/tag.sh), and
+        // unlike that file is part of every Quickshell package.
+        versionFile: root.repoDir + "/hosts/quickshell/plugin/plugin.json"
         pythonPath: app.settings.pythonPath || ""
         // $LANGUAGE first, as gettext does, then the locale's own list.
         systemLanguages: {

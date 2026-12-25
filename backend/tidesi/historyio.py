@@ -12,6 +12,9 @@ degraded paths for a machine with no Python at all.
   python -m tidesi.historyio import              the newest readable copy
   python -m tidesi.historyio clear               delete the history (snapshots stay)
   python -m tidesi.historyio prune               keep the last $WIDGET_HISTORY_JSON days
+  python -m tidesi.historyio recall              the frontends' own notes between starts
+  python -m tidesi.historyio remember            merge a JSON object into those notes
+  python -m tidesi.historyio sync                share readings between machines
 
 The payload is $WIDGET_HISTORY_JSON, or stdin with --stdin — Windows caps one
 environment variable at 32767 characters, which a large batch passes.
@@ -32,10 +35,11 @@ import os
 import sys
 import time
 
-from . import history, paths
+from . import history, machines, paths
 
 LATEST_NAME = "usage-history-latest.json"
 LOCK_NAME = ".usage-history.lock"
+MEMORY_FILE = "widget-memory.json"
 SNAPSHOT_GLOB = "usage-history-*.json"
 # Kept out of SNAPSHOT_GLOB, or a reader would take a reservation for the
 # newest snapshot, find it empty, call it corrupt and remove it.
@@ -310,8 +314,60 @@ def prune(directory, days):
         _release(lock)
 
 
+def _memory(directory):
+    try:
+        with open(os.path.join(directory, MEMORY_FILE), encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def recall(directory):
+    """What the frontends keep for themselves between starts: alerts already
+    said, the last update check, a dismissed recap. Not settings, so it is not
+    in the settings file."""
+    return _dumps({"ok": True, "data": _memory(directory)})
+
+
+def remember(directory, payload):
+    """Merge the keys of `payload` into that file. Another frontend may have
+    written the others, so only the ones named are replaced."""
+    try:
+        change = json.loads(payload)
+    except ValueError:
+        change = None
+    if not isinstance(change, dict):
+        return _error("nothing to remember")
+    lock = os.path.join(directory, LOCK_NAME)
+    held = _acquire(lock, _lock_wait())
+    if held is None:
+        return _error(f"could not lock {lock}")
+    path = os.path.join(directory, MEMORY_FILE)
+    tmp = f"{path}.tmp.{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(_dumps({**_memory(directory), **change}))
+        history.replace(tmp, path)
+    except OSError:
+        return _error(f"could not write {path}")
+    finally:
+        _release(held)
+    return _dumps({"ok": True})
+
+
+def sync(payload):
+    """The other machines' readings, through the shared folder (tidesi.machines)."""
+    try:
+        asked = json.loads(payload)
+    except ValueError:
+        asked = None
+    return _dumps(machines.sync(asked))
+
+
 def run(command, payload="", directory=None):
-    """One command's output line. `payload` is only read by autosave/seed."""
+    """One command's output line. `payload` is what autosave, seed, prune,
+    remember and sync work on; the others ignore it."""
     directory = directory or paths.history_dir()
     try:
         os.makedirs(directory, exist_ok=True)
@@ -330,13 +386,19 @@ def run(command, payload="", directory=None):
         return clear(directory)
     if command == "prune":
         return prune(directory, payload)
+    if command == "recall":
+        return recall(directory)
+    if command == "remember":
+        return remember(directory, payload)
+    if command == "sync":
+        return sync(payload)
     return _error("unknown command")
 
 
 def main(argv):
     command = argv[0] if argv else ""
     payload = ""
-    if command == "prune":
+    if command in ("prune", "remember", "sync"):
         payload = os.environ.get("WIDGET_HISTORY_JSON", "")
     elif command in ("autosave", "seed"):
         if "--stdin" in argv[1:]:
