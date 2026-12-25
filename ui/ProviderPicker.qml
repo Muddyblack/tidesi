@@ -85,6 +85,11 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: picker.chosen(row.modelData.id)
                 }
+                KeyFocus {
+                    name: row.modelData.label
+                    radius: 8
+                    clickArea: area
+                }
 
                 ProviderBadge {
                     id: badge

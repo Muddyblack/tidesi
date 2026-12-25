@@ -8,6 +8,7 @@ const { promisify } = require("node:util");
 const UsageHistory = require("../ui/js/UsageHistory.js");
 const SessionSources = require("../ui/js/SessionSources.js");
 const PanelColor = require("../ui/js/PanelColor.js");
+const Pace = require("../ui/js/Pace.js");
 const rootDir = path.resolve(__dirname, "..");
 const staleStateFixtures = require("./behavior/stale-state.json");
 const FeatureTabs = {};
@@ -225,7 +226,7 @@ test("startup initializes provider defaults before normal provider refresh", () 
     assert.match(qmlFunctionBlock("ui/AppState.qml", "applyLoadedSettings"), /initializeProviderDefaults\(\)/);
     assert.match(command, /--initialize-provider-defaults/);
     assert.match(windows, /config\.initialize_provider_defaults\(\)/);
-    assert.ok(windows.indexOf("config.initialize_provider_defaults()") < windows.indexOf("backend = Backend(first_run)"));
+    assert.ok(windows.indexOf("config.initialize_provider_defaults()") < windows.indexOf("backend = Backend(first_run"));
     assert.match(state, /running: root\.providerDefaultsReady/);
 });
 
@@ -387,17 +388,17 @@ test("rotating the taskbar provider to Zed requests only Zed", () => {
 // A replay only paints a widget that has no live answer yet: once one arrived,
 // a replay that resolves late must leave the live state (and its freshness) alone.
 const hyprlandCost = qmlFunction("ui/SessionsPage.qml", "sessionCostText");
-const windows = ["providerById", "activeProvider", "unpinnedPillProvider", "pillProvider", "publishTray", "tr", "trMessage"]
+const windows = ["providerById", "activeProvider", "unpinnedPillProvider", "pillProvider", "publishTray", "tr", "trMessage", "slotText", "slotTooltip", "summaryText"]
     .map(name => qmlFunction("ui/AppState.qml", name)
         + "\nroot." + name + " = " + name + ";")
     .join("\n");
 
 function publishWindowsTray(state) {
     let published;
-    const root = { providers: [], settings: {}, pinnedTabs: [], panelProviderIds: [], catalog: {}, i18n: text => text, providerIcon: () => "", ...state };
+    const root = { providers: [], settings: {}, usageLimits: { warn: 70, critical: 90 }, showLeft: false, pinnedTabs: [], panelProviderIds: [], catalog: {}, i18n: text => text, providerIcon: () => "", ...state };
     const backend = { defaultTrayStyle: "numbers", publishTrayState: value => { published = JSON.parse(value); } };
     const I18n = { i18n: (catalog, text, ...args) => text.replace(/%(\d)/g, (all, i) => args[Number(i) - 1] ?? all) };
-    vm.runInNewContext(windows + "\nroot.publishTray();", { root, backend, I18n });
+    vm.runInNewContext(windows + "\nroot.publishTray();", { root, backend, I18n, Pace });
     return published;
 }
 

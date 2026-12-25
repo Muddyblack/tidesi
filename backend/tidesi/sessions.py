@@ -105,7 +105,7 @@ def _state(last_activity, ended=False):
 _ACCOUNT = threading.local()
 
 
-def _entry(provider, title, last_activity, *, state="", session_name="", detail="", session_id="", full_title="", source=""):
+def _entry(provider, title, last_activity, *, state="", session_name="", detail="", session_id="", full_title="", source="", project=""):
     activity = int(last_activity or 0)
     if activity <= 0:
         return None
@@ -129,6 +129,9 @@ def _entry(provider, title, last_activity, *, state="", session_name="", detail=
     }
     if source:
         entry["source"] = source
+    # The folder the session ran in: its own name, never the path to it.
+    if project:
+        entry["project"] = project
     # Only carried when the row's title was clipped, so a frontend can offer
     # to expand it; omitted rather than duplicating what's already the title.
     if full_title and full_title != entry["title"]:
@@ -224,6 +227,7 @@ def _cline_entries(*, include_all=False):
                     session_name=s.get("provider") or "",
                     detail=" · ".join(bits),
                     session_id=session_id,
+                    project=s.get("workspace") or "",
                 ),
                 catalog_identity[0] if catalog_identity is not None else "",
                 usage,
@@ -279,6 +283,7 @@ def _muse_entries(*, include_all=False):
                     st.st_mtime,
                     session_name=model,
                     detail=model if model and model != title else "",
+                    project=workspace,
                 )
             )
             if not include_all and len(out) >= _MAX_SESSIONS:
@@ -410,6 +415,7 @@ def _codex_entries(*, include_all=False):
                     detail=" · ".join(bits),
                     session_id=session_id,
                     full_title=prompt,
+                    project=cwd,
                 ),
                 "openai",
                 _codex_session_usage(path, session_id, model),
@@ -682,7 +688,8 @@ def _grok_summary_entries(sessions_dir, *, include_all=False):
         session_id = session_id or name
         model = summary.get("current_model_id") if isinstance(summary.get("current_model_id"), str) else ""
         title = summary.get("generated_title") or summary.get("session_summary") or ""
-        folder_title = _basename(info.get("cwd") or "") or "Grok"
+        folder = _basename(info.get("cwd") or "")
+        folder_title = folder or "Grok"
         clipped = _clip_title(title) or folder_title
         last_activity = epoch_of(summary.get("last_active_at") or summary.get("updated_at")) or int(mtime)
 
@@ -705,6 +712,7 @@ def _grok_summary_entries(sessions_dir, *, include_all=False):
                     detail=" · ".join(bits),
                     session_id=session_id,
                     full_title=title if isinstance(title, str) else "",
+                    project=folder,
                 ),
                 "grok",
                 buckets,
@@ -814,6 +822,7 @@ def _opencode_entries(*, include_all=False):
                 detail=_basename(record.directory),
                 session_id=_opencode_identity(record),
                 source="opencode",
+                project=_basename(record.directory),
             ),
             "opencode",
             record.usage,
@@ -855,6 +864,7 @@ def _zed_entries(*, include_all=False):
             session_name="via Zed",
             detail=record.workspace,
             source="zed",
+            project=record.workspace,
         )
         if entry is None:
             continue
@@ -895,6 +905,7 @@ def _mimo_entries(*, include_all=False):
                 detail=_basename(record.directory),
                 session_id=_opencode_identity(record),
                 source="mimo",
+                project=_basename(record.directory),
             ),
             "mimo",
             record.usage,
@@ -921,6 +932,7 @@ def _junie_entries(*, include_all=False):
             state=_state(record["lastActivity"], ended=record["state"] in ("FAILED", "COMPLETED", "CANCELLED")),
             detail=_basename(record["directory"].replace("\\", "/")),
             session_id=record["id"],
+            project=_basename(record["directory"].replace("\\", "/")),
         )
         if entry is not None:
             if record["usage"]:
@@ -994,6 +1006,7 @@ def _mistral_entries(*, include_all=False):
                 state=_state(record.last_activity, ended=True),
                 session_name="Mistral Vibe",
                 detail=" · ".join(detail),
+                project=record.project,
             ),
             "mistral",
             [bucket],
@@ -1014,6 +1027,7 @@ def _cursor_entries(*, include_all=False):
             state=_state(record.last_activity, ended=True),
             session_name="Cursor Agent",
             detail=detail,
+            project=record.project,
         )
         if entry:
             out.append(entry)
@@ -1062,6 +1076,31 @@ def _claude_prompt_titles(root):
     except OSError:
         return {}
     return titles
+
+
+def _claude_project(transcript):
+    """The folder a Claude Code session ran in, from the ``cwd`` its records
+    carry — or "" when none of the first ones do.
+
+    The project directory's own name cannot say: Claude Code writes every
+    separator in the path as a dash, so ``my-app`` and ``my/app`` look alike."""
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as stream:
+            for index, line in enumerate(stream):
+                if index > 50:
+                    break
+                if '"cwd"' not in line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                cwd = row.get("cwd") if isinstance(row, dict) else None
+                if isinstance(cwd, str) and cwd:
+                    return _basename(cwd.replace("\\", "/"))
+    except OSError:
+        pass
+    return ""
 
 
 def _claude_entries(*, include_all=False):
@@ -1120,6 +1159,7 @@ def _claude_entries(*, include_all=False):
                             detail=" · ".join(bits),
                             session_id=session_id,
                             full_title=full_title,
+                            project=_claude_project(transcript) or folder_title,
                         ),
                         "anthropic",
                         buckets,

@@ -36,6 +36,19 @@ ColumnLayout {
     property var delta: function (window) {
         return "";
     }
+    // How far into its window a row is, in percent (-1 unknown), and how its
+    // use compares with that; the popup supplies both.
+    property var paceMarker: function (window) {
+        return -1;
+    }
+    property var pace: function (window) {
+        return "";
+    }
+    // How a used percentage reads ("82%"); the popup writes "left" where it
+    // counts that.
+    property var percentFormat: function (pct) {
+        return Math.round(pct) + "%";
+    }
     readonly property int rowCount: repeater.count
 
     spacing: 12
@@ -60,6 +73,12 @@ ColumnLayout {
             tooltipText: rows.tooltip(modelData)
             etaText: rows.eta(modelData)
             deltaText: rows.delta(modelData)
+            paceMarker: rows.paceMarker(modelData)
+            paceText: rows.pace(modelData)
+            spokenText: [(rows.provider && rows.provider.label) || "", tooltipText !== "" ? tooltipText.replace(/\s*[\n·]\s*/g, ", ") : label, etaText].filter(function (part) {
+                return part !== "";
+            }).join(", ")
+            percentFormat: rows.percentFormat
         }
     }
 }

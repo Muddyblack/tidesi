@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -36,5 +37,11 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: control.clicked()
+    }
+    KeyFocus {
+        name: control.text
+        enabled: control.enabled
+        radius: 8
+        clickArea: area
     }
 }

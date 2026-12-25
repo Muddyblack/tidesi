@@ -3,6 +3,8 @@ import "theme" as Appearance
 import QtQuick.Layouts
 import "studio"
 import "studio/Theme.js" as Theme
+import "js/FeatureTabs.js" as FeatureTabs
+import "js/OpenCodeUsage.js" as UsageFormat
 import "js/Tone.js" as Tone
 
 // Settings, in the studio design of the Glassy System Monitor and Audio
@@ -76,6 +78,11 @@ ColumnLayout {
             icon: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 3a9 9 0 0 0 0 18z"
         },
         {
+            id: "alerts",
+            label: shell.i18n("Alerts"),
+            icon: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M12 3v2"
+        },
+        {
             id: "data",
             label: shell.i18nc("settings tab", "Data"),
             icon: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
@@ -88,11 +95,35 @@ ColumnLayout {
         {
             id: "info",
             label: shell.i18n("Info"),
+            dotTip: shell.updateAvailable === true ? shell.i18n("Update available") : "",
             icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5"
         }
     ]
 
     spacing: 14
+
+    // The hours of a day, as the user's language writes them.
+    readonly property var hours: {
+        var out = [];
+        for (var h = 0; h < 24; h++)
+            out.push([h, page.shell.formatTime(new Date(2001, 0, 1, h).getTime())]);
+        return out;
+    }
+
+    function money(value) {
+        return FeatureTabs.formatMoney(value);
+    }
+
+    // "12.4M tokens in 30 days · updated 5 Jan, 14:00" for one machine.
+    function machineText(machine) {
+        var tokens = 0;
+        for (var i = 0; i < machine.days.length; i++)
+            tokens += machine.days[i].tokens;
+        var parts = [page.shell.i18n("%1 tokens in 30 days", UsageFormat.compactTokens(tokens))];
+        if (machine.updatedAt > 0)
+            parts.push(page.shell.i18n("updated %1", page.shell.formatDayTime(machine.updatedAt * 1000)));
+        return parts.join(" · ");
+    }
 
     // [[value, label], …] from parallel arrays.
     function zip(values, labels) {
@@ -350,6 +381,33 @@ ColumnLayout {
                             onToggled: on => page.shell.setSetting2("showChart", on)
                         }
                     }
+                    StudioRow {
+                        label: page.shell.i18n("Pace marker")
+                        desc: page.shell.i18n("A tick on each usage bar where an even pace through its window would be now.")
+                        dot: Tone.isLight(Appearance.Palette) ? "#64748b" : "#e2e8f0"
+                        StudioSwitch {
+                            checked: page.shell.settings.showPace !== false
+                            onToggled: on => page.shell.setSetting2("showPace", on)
+                        }
+                    }
+                    StudioRow {
+                        label: page.shell.i18n("Show what is left")
+                        desc: page.shell.i18n("Percentages and bars count down what is left instead of counting up what is used. Colours stay the same.")
+                        dot: "#34d399"
+                        StudioSwitch {
+                            checked: page.shell.settings.showLeft === true
+                            onToggled: on => page.shell.setSetting2("showLeft", on)
+                        }
+                    }
+                    StudioRow {
+                        label: page.shell.i18n("Weekly recap")
+                        desc: page.shell.i18n("A card about the week that ended, on the Overview tab until you dismiss it.")
+                        dot: "#38bdf8"
+                        StudioSwitch {
+                            checked: page.shell.settings.weeklyRecap !== false
+                            onToggled: on => page.shell.setSetting2("weeklyRecap", on)
+                        }
+                    }
                 }
 
                 StudioCard {
@@ -595,6 +653,155 @@ ColumnLayout {
                 }
             }
 
+            // ── Alerts & budget ──────────────────────────────────────────
+            Column {
+                Layout.fillWidth: true
+                visible: page.section === "alerts"
+                spacing: 14
+
+                StudioCard {
+                    title: page.shell.i18n("Alerts")
+                    caption: page.shell.alertMsg !== "" ? page.shell.alertMsg : page.shell.i18n("Each one is sent once per limit window, after a refresh, by your system's own notifications.")
+
+                    StudioRow {
+                        label: page.shell.i18n("Quota alerts")
+                        desc: page.shell.i18n("A notification when a limit passes the amber or the red mark below.")
+                        dot: page.shell.alertOptions.enabled ? Theme.ok : Tone.c(Appearance.Palette, Theme.dim)
+                        StudioSwitch {
+                            objectName: "alertsSwitch"
+                            checked: page.shell.alertOptions.enabled
+                            onToggled: on => page.shell.setAlertOption("enabled", on)
+                        }
+                    }
+                    StudioRow {
+                        visible: page.shell.alertOptions.enabled
+                        label: page.shell.i18n("Forecasts")
+                        desc: page.shell.i18n("Also when a limit will be reached before it resets, at the current pace.")
+                        StudioSwitch {
+                            checked: page.shell.alertOptions.forecast
+                            onToggled: on => page.shell.setAlertOption("forecast", on)
+                        }
+                    }
+                    StudioRow {
+                        visible: page.shell.alertOptions.enabled
+                        label: page.shell.i18n("Free again")
+                        desc: page.shell.i18n("Also when a limit that was full has reset.")
+                        StudioSwitch {
+                            checked: page.shell.alertOptions.reset
+                            onToggled: on => page.shell.setAlertOption("reset", on)
+                        }
+                    }
+                    StudioRow {
+                        visible: page.shell.alertOptions.enabled
+                        label: page.shell.i18n("Quiet hours")
+                        desc: page.shell.i18n("Nothing is sent in these hours; what still holds is sent afterwards.")
+                        Row {
+                            spacing: 8
+                            StudioSelect {
+                                visible: page.shell.alertOptions.quiet
+                                width: 84
+                                options: page.hours
+                                value: page.shell.alertOptions.quietFrom
+                                onChosen: v => page.shell.setAlertOption("quietFrom", v)
+                            }
+                            Text {
+                                visible: page.shell.alertOptions.quiet
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "–"
+                                color: Tone.c(Appearance.Palette, Theme.muted)
+                                font.pixelSize: 11
+                            }
+                            StudioSelect {
+                                visible: page.shell.alertOptions.quiet
+                                width: 84
+                                options: page.hours
+                                value: page.shell.alertOptions.quietTo
+                                onChosen: v => page.shell.setAlertOption("quietTo", v)
+                            }
+                            StudioSwitch {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: page.shell.alertOptions.quiet
+                                onToggled: on => page.shell.setAlertOption("quiet", on)
+                            }
+                        }
+                    }
+                    StudioRow {
+                        visible: page.shell.alertOptions.enabled
+                        label: page.shell.i18n("Test")
+                        StudioButton {
+                            text: page.shell.i18n("Send a test alert")
+                            onClicked: page.shell.sendTestAlert()
+                        }
+                    }
+                }
+
+                StudioCard {
+                    title: page.shell.i18n("Limits")
+                    caption: page.shell.i18n("Percent used at which a number turns amber and red, in the popup and on the panel, alerts or not.")
+
+                    StudioRow {
+                        label: page.shell.i18n("Amber from")
+                        dot: Theme.warn
+                        StudioPercent {
+                            from: 0.01
+                            to: 0.99
+                            value: page.shell.alertOptions.warn / 100
+                            onChosen: v => page.shell.setAlertOption("warn", Math.round(v * 100))
+                        }
+                    }
+                    StudioRow {
+                        label: page.shell.i18n("Red from")
+                        dot: Theme.bad
+                        StudioPercent {
+                            from: 0.02
+                            value: page.shell.alertOptions.critical / 100
+                            onChosen: v => page.shell.setAlertOption("critical", Math.round(v * 100))
+                        }
+                    }
+                }
+
+                StudioCard {
+                    title: page.shell.i18n("API budget")
+                    caption: page.shell.i18n("Counts what metered API keys cost this calendar month: recorded charges, and tokens at list prices. Work a plan covers is left out. The card is on the Usage & Spend tab.")
+
+                    StudioRow {
+                        label: page.shell.i18n("Monthly budget")
+                        desc: page.shell.budget ? page.shell.i18n("%1 of %2 spent this month.", page.money(page.shell.budget.spentUSD), page.money(page.shell.budget.budgetUSD)) : page.shell.i18n("In US dollars. Empty for none.")
+                        dot: "#34d399"
+                        Row {
+                            spacing: 6
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "$"
+                                color: Tone.c(Appearance.Palette, Theme.muted)
+                                font.pixelSize: 11
+                            }
+                            StudioField {
+                                id: budgetField
+                                width: 80
+                                readonly property real stored: Number((page.shell.settings.budget || {}).monthlyUSD || 0)
+                                value: stored > 0 ? String(stored) : ""
+                                placeholder: "0"
+                                onCommitted: v => {
+                                    var n = Number(String(v).replace(",", ".").replace("$", ""));
+                                    page.shell.setSetting("budget", "monthlyUSD", isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0);
+                                }
+                            }
+                        }
+                    }
+                    StudioRow {
+                        visible: page.shell.budget !== null
+                        label: page.shell.i18n("Budget alerts")
+                        desc: page.shell.alertOptions.enabled ? page.shell.i18n("At the amber mark, and when the budget is spent.") : page.shell.i18n("Needs quota alerts to be on.")
+                        StudioSwitch {
+                            enabled: page.shell.alertOptions.enabled
+                            checked: page.shell.alertOptions.enabled && (page.shell.settings.budget || {}).alert !== false
+                            onToggled: on => page.shell.setSetting("budget", "alert", on)
+                        }
+                    }
+                }
+            }
+
             // ── Data ─────────────────────────────────────────────────────
             Column {
                 Layout.fillWidth: true
@@ -714,6 +921,34 @@ ColumnLayout {
                                     confirmTimer.restart();
                                 }
                             }
+                        }
+                    }
+                }
+
+                StudioCard {
+                    title: page.shell.i18n("Other machines")
+                    caption: page.shell.i18n("Each machine writes one file there and reads the others', so the charts have no gaps for what you used elsewhere. Only limits of the same account are joined. tideSI sends nothing itself: the folder has to be one that Syncthing, Nextcloud or the like keeps in step.")
+
+                    StudioRow {
+                        label: page.shell.i18n("Shared folder")
+                        desc: page.shell.syncError !== "" ? page.shell.syncError : page.shell.i18n("Holds percentages, token totals and this machine's name. Empty keeps the history on this machine.")
+                        dot: page.shell.syncError !== "" ? Theme.bad : page.shell.syncFolder !== "" ? Theme.ok : Tone.c(Appearance.Palette, Theme.dim)
+                        full: true
+                        StudioField {
+                            width: parent.width
+                            mono: true
+                            value: page.shell.syncFolder
+                            placeholder: "~/Sync/tidesi"
+                            onCommitted: v => page.shell.setSetting("sync", "folder", v)
+                        }
+                    }
+                    Repeater {
+                        model: page.shell.machines
+                        StudioRow {
+                            required property var modelData
+                            label: modelData.name + (modelData.self ? " (" + page.shell.i18n("this machine") + ")" : "")
+                            desc: page.machineText(modelData)
+                            dot: modelData.self ? page.shell.activeAccent : "#94a3b8"
                         }
                     }
                 }

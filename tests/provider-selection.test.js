@@ -12,6 +12,7 @@ function state() {
         settings: { providers: { cursor: false, ollama: true }, providerDefaultsApplied: true },
         activeId: "", lastProviderId: "", backend: null,
         normalizeSettings: (value) => value, initializeProviderDefaults() {},
+        syncSharedHistory() {}, checkForUpdate() {},
         publishTray() {}, recordHistory() {}, language: "",
     };
     const backend = { firstRun: false, requestCatalog() {} };

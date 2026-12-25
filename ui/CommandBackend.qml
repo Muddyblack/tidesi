@@ -15,7 +15,7 @@ import QtQuick
 //
 // Interface (shared with app.py's Backend):
 //   properties  busy, pricingBusy, appIcon, iconDir, configPath, firstRun,
-//               defaultTrayStyle, autostartAvailable, autostart
+//               defaultTrayStyle, autostartAvailable, autostart, appVersion
 //   signals     settingsLoaded(text), catalogLoaded(text), languagesLoaded(json),
 //               providerDefaultsLoaded(text), providersDetected(text),
 //               snapshotReady(text), providerReady(text), refreshFailed(message),
@@ -33,7 +33,7 @@ import QtQuick
 //               refreshSessionsAndQuery(query, requestId, offset[, sourceIds]),
 //               openSession(key), history(op, payload),
 //               flushHistory(op, payload), exportSnapshot(format, src, dest, w, h),
-//               openCli(), setAutostart(enabled),
+//               openCli(), setAutostart(enabled), notify(title, body),
 //               publishTrayState(json), setTrayLabels(json)
 QtObject {
     id: root
@@ -56,6 +56,23 @@ QtObject {
     // Languages a host can name before the settings say otherwise ($LANGUAGE,
     // the locale), most preferred first.
     property var systemLanguages: []
+    // The installed version, for the update check. A host that does not know it
+    // names a JSON file that says: a "version", or a Plasma package's metadata.
+    property string appVersion: ""
+    property string versionFile: ""
+    onVersionFileChanged: root.readVersion()
+    Component.onCompleted: root.readVersion()
+
+    function readVersion() {
+        if (root.versionFile === "" || root.appVersion !== "")
+            return;
+        root.runner.run(["cat", root.versionFile], function (out) {
+            try {
+                var data = JSON.parse(out);
+                root.appVersion = String(data.version || (data.KPlugin || {}).Version || "");
+            } catch (e) {}
+        });
+    }
 
     readonly property string appIcon: "file://" + assetsDir + "/icons/org.muddyblack.tidesi.svg"
     readonly property string iconDir: "file://" + assetsDir + "/icons/"
@@ -383,6 +400,14 @@ QtObject {
         root.runner.run(root.backendArgs(["--open-cli"]), function (out) {
             root.cliOpened(out || "");
         });
+    }
+
+    // ── Notifications ────────────────────────────────────────────────────────
+    // notify-send where it is installed, else the same call by hand: gdbus comes
+    // with GLib. The body may hold markup, so what is not meant as such is escaped.
+    function notify(title, body) {
+        var text = String(body).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        root.runner.run(["sh", "-c", "if command -v notify-send >/dev/null 2>&1; then exec notify-send -a tideSI -i \"$1\" -- \"$2\" \"$3\"; fi; exec gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify -- tideSI 0 \"$1\" \"$2\" \"$3\" '[]' '{}' -1", "tidesi", root.assetsDir + "/icons/org.muddyblack.tidesi.svg", title, text], function () {});
     }
 
     // ── Popup picture ────────────────────────────────────────────────────────

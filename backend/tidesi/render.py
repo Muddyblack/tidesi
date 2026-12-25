@@ -9,17 +9,25 @@ ANSI sequences are applied last, after column widths have been measured on the
 plain text, so colour can never shift the layout.
 """
 
+import json
+import re
+import time
+
 from .contract import num, pct_clamp
 
 # The panel indicators in both frontends switch colour at these percentages
 # (package/contents/ui/PanelSlot.qml, ui/PanelSlot.qml,
 # package/contents/ui/main.qml). Kept identical here so a quota that reads red
 # in the panel does not read yellow in the terminal. Below the warning
-# threshold the frontends use the plain text colour, and so does this.
+# threshold the frontends use the plain text colour, and so does this. They are
+# the defaults: limits() reads the user's own.
 WARN_PCT = 70
 DANGER_PCT = 90
 
 METER_WIDTH = 10
+
+# The line formats of --format, beside the plain one of --compact.
+FORMATS = ("waybar", "tmux")
 
 _ANSI = {
     "bold": "\033[1m",
@@ -64,11 +72,25 @@ def _paint(cell, style, width):
     return body + " " * max(0, width - _width(cell))
 
 
-def _level(pct):
+def limits(settings):
+    """(amber, red) percentages: the user's own from Settings → Alerts, the same
+    rule as ui/js/Alerts.js, so the terminal colours what the panel colours."""
+    alerts = settings.get("alerts")
+    alerts = alerts if isinstance(alerts, dict) else {}
+
+    def whole(value, fallback, low, high):
+        number = num(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else fallback
+        return max(low, min(high, int(number + 0.5)))
+
+    warn = whole(alerts.get("warn"), WARN_PCT, 1, 99)
+    return warn, whole(alerts.get("critical"), DANGER_PCT, warn + 1, 100)
+
+
+def _level(pct, marks=(WARN_PCT, DANGER_PCT)):
     """Colour name for a percentage, or "" below the warning threshold."""
-    if pct >= DANGER_PCT:
+    if pct >= marks[1]:
         return "red"
-    if pct >= WARN_PCT:
+    if pct >= marks[0]:
         return "yellow"
     return ""
 
@@ -93,7 +115,7 @@ def _meter(pct, unicode_ok, level):
     return frags
 
 
-def _provider_rows(p, unicode_ok):
+def _provider_rows(p, unicode_ok, marks):
     label = p.get("label") or p.get("id") or "?"
     summary = p.get("summary") or {}
     windows = p.get("quotaWindows") or []
@@ -117,7 +139,7 @@ def _provider_rows(p, unicode_ok):
             usage = _cell(("—", "dim"))
         elif w.get("showMeter"):
             pct = pct_clamp(num(w.get("pct")))
-            level = _level(pct)
+            level = _level(pct, marks)
             usage = _meter(pct, unicode_ok, level)
             usage.append((" " + _pct_text(pct).rjust(4), level))
         else:
@@ -145,9 +167,9 @@ def _provider_rows(p, unicode_ok):
     return rows
 
 
-def render_table(env, style, unicode_ok=True):
+def render_table(env, style, unicode_ok=True, marks=(WARN_PCT, DANGER_PCT)):
     """The full table: one row per quota window, grouped by provider."""
-    groups = [_provider_rows(p, unicode_ok) for p in (env.get("providers") or [])]
+    groups = [_provider_rows(p, unicode_ok, marks) for p in (env.get("providers") or [])]
     groups = [g for g in groups if g]
     if not groups:
         return "no providers selected — enable some in the settings file or pass --provider"
@@ -172,15 +194,99 @@ def render_table(env, style, unicode_ok=True):
     return "\n".join(out)
 
 
-def render_compact(env, style):
+def _headline(p, left):
+    """A provider's headline value as (text, percent used or None).
+
+    `left` turns a percentage into what remains of it; a balance or a "∞" has
+    nothing to turn. The number beside it stays what is used, which is what
+    colours and classes go by."""
+    summary = p.get("summary") or {}
+    if p.get("ok") is not True:
+        return "—", None
+    text = (summary.get("text") or "").strip() or "—"
+    plain = re.fullmatch(r"(\d+(?:\.\d+)?)\s*%", text)
+    if plain and left:
+        text = f"{max(0.0, 100 - float(plain.group(1))):.0f}%"
+    return text, pct_clamp(num(summary.get("pct")))
+
+
+def _label(p):
+    return str(p.get("label") or p.get("id") or "?")
+
+
+def render_compact(env, style, marks=(WARN_PCT, DANGER_PCT), left=False):
     """One line, headline value per provider — for status bars and prompts."""
     parts = []
     for p in env.get("providers") or []:
-        label = p.get("label") or p.get("id") or "?"
-        summary = p.get("summary") or {}
-        if p.get("ok") is not True:
-            parts.append(label + " " + style("—", "dim"))
-            continue
-        text = (summary.get("text") or "").strip() or "—"
-        parts.append(label + " " + style(text, _level(pct_clamp(num(summary.get("pct"))))))
+        text, pct = _headline(p, left)
+        parts.append(_label(p) + " " + (style(text, "dim") if pct is None else style(text, _level(pct, marks))))
     return "  ".join(parts)
+
+
+def _tmux_text(text):
+    # "#" starts a format in a status line; doubled it is the character.
+    return text.replace("#", "##")
+
+
+def render_tmux(env, marks=(WARN_PCT, DANGER_PCT), left=False):
+    """The same line in tmux's own colour codes, for status-right: a program's
+    ANSI colours are not read there."""
+    parts = []
+    for p in env.get("providers") or []:
+        text, pct = _headline(p, left)
+        colour = "dim" if pct is None else {"red": "fg=red", "yellow": "fg=yellow"}.get(_level(pct, marks), "")
+        value = _tmux_text(text)
+        reset = "nodim" if colour == "dim" else "fg=default"
+        parts.append(_tmux_text(_label(p)) + " " + (f"#[{colour}]{value}#[{reset}]" if colour else value))
+    return "  ".join(parts)
+
+
+def _markup(text):
+    # waybar reads text and tooltip as Pango markup.
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _window_lines(p, left):
+    """A provider's quota windows, one plain line each, for a tooltip."""
+    if p.get("ok") is not True:
+        return ["  " + ((p.get("error") or "").strip() or "no data")]
+    lines = []
+    for w in p.get("quotaWindows") or []:
+        if w.get("available") is False:
+            continue
+        name = (w.get("label") or w.get("key") or "").strip()
+        if w.get("showMeter"):
+            pct = pct_clamp(num(w.get("pct")))
+            value = f"{100 - pct:g}% left" if left else f"{pct:g}%"
+        else:
+            value = (w.get("detail") or "—").strip()
+        reset = num(w.get("resetAt"))
+        when = f" · resets {time.strftime('%a %H:%M', time.localtime(reset))}" if reset > 0 else ""
+        lines.append(f"  {name}: {value}{when}")
+    return lines
+
+
+def render_waybar(env, marks=(WARN_PCT, DANGER_PCT), left=False):
+    """One line of JSON for a waybar custom module with `return-type: json`.
+
+    `percentage` is the highest of the values shown, always as used, and `class`
+    what it means: ok, warning, critical, or error when no provider answered."""
+    parts, tooltip, used = [], [], []
+    for p in env.get("providers") or []:
+        text, pct = _headline(p, left)
+        if pct is not None:
+            used.append(pct)
+        parts.append(f"{_label(p)} {text}")
+        tooltip.append(_label(p) + (" (last known)" if p.get("stale") is True else ""))
+        tooltip.extend(_window_lines(p, left))
+    highest = max(used, default=0)
+    state = {"red": "critical", "yellow": "warning"}.get(_level(highest, marks), "ok") if used else "error"
+    return json.dumps(
+        {
+            "text": _markup("  ".join(parts)),
+            "tooltip": _markup("\n".join(tooltip)),
+            "class": state,
+            "percentage": int(highest + 0.5),
+        },
+        ensure_ascii=False,
+    )
