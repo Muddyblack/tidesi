@@ -2189,7 +2189,7 @@ msgstr "Pro"
 
 #: backend/tidesi/normalize/claude.py
 msgid "max"
-msgstr "最高"
+msgstr "Max"
 
 #: backend/tidesi/normalize/claude.py
 msgid "business"
