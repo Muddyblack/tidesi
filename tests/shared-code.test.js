@@ -1371,6 +1371,18 @@ test("PanelSlot delegates its threshold colour to PanelColor", () => {
     assert.doesNotMatch(source, /slot\.pct >= 90 \? slot\.dangerColor/);
 });
 
+test("panel logos look the same at every display scale (#130)", () => {
+    const slot = fs.readFileSync(path.join(__dirname, "..", "ui/PanelSlot.qml"), "utf8");
+    // Canvas applies the pixel ratio itself, and reading pixels back depends on it.
+    assert.doesNotMatch(slot, /canvasSize:|ctx\.scale\(|getImageData/);
+
+    const tone = fs.readFileSync(path.join(__dirname, "..", "ui/js/Tone.js"), "utf8");
+    const ownColorLogo = require("node:vm").runInNewContext(tone.replace(/^\.pragma library$/m, "") + "\nownColorLogo");
+    const icons = fs.readdirSync(path.join(__dirname, "..", "assets/icons"));
+    assert.deepEqual(icons.filter(name => ownColorLogo(`file:///icons/${name}`)).sort(),
+        ["cursor.svg", "kimi.svg", "mimo.svg", "mistral-color.svg", "pi.svg", "zai.svg"]);
+});
+
 test("panel works with zero, one, and multiple pins after popup changes", () => {
     // Rotation is disabled without multiple pins; the panel still chooses a
     // provider. These are the panel's provider-selection invariants.

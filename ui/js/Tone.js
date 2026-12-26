@@ -66,6 +66,13 @@ function panelLogo(source) {
     });
 }
 
+// Panel logos drawn in their own colours instead of the severity tint; the %
+// beside them still carries the severity. Listed by name: reading a pixel back
+// from the Canvas gave a different answer at each display scale.
+function ownColorLogo(source) {
+    return /\/(cursor|kimi|mimo|mistral-color|pi|zai)\.svg$/.test(String(source));
+}
+
 function paleLogo(source) {
     return /\/(cursor|cline|zed)\.svg$/.test(String(source));
 }
