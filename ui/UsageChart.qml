@@ -288,6 +288,11 @@ Rectangle {
                 cursorShape: parent.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: chart.chartTimeOffset += chart.windowSize
             }
+            KeyFocus {
+                name: chart.shell.i18n("Previous")
+                radius: 4
+                clickArea: leftNavMouse
+            }
         }
 
         Text {
@@ -320,6 +325,11 @@ Rectangle {
                 hoverEnabled: true
                 cursorShape: parent.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: chart.chartTimeOffset = Math.max(0, chart.chartTimeOffset - chart.windowSize)
+            }
+            KeyFocus {
+                name: chart.shell.i18n("Next")
+                radius: 4
+                clickArea: rightNavMouse
             }
         }
     }
@@ -359,9 +369,18 @@ Rectangle {
                     opacity: chart.chartWindow === modelData.id ? 1.0 : 0.6
                 }
                 MouseArea {
+                    id: windowMouse
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: chart.windowSelected(modelData.id)
+                }
+                KeyFocus {
+                    name: modelData.label
+                    role: Accessible.RadioButton
+                    checkable: true
+                    checked: chart.chartWindow === modelData.id
+                    radius: 4
+                    clickArea: windowMouse
                 }
             }
         }
@@ -437,11 +456,20 @@ Rectangle {
                     }
                 }
                 MouseArea {
+                    id: filterMouse
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         chart.antigravityFilterSelected(modelData.id);
                     }
+                }
+                KeyFocus {
+                    name: modelData.label
+                    role: Accessible.RadioButton
+                    checkable: true
+                    checked: chart.antigravityFilter === modelData.id
+                    radius: 4
+                    clickArea: filterMouse
                 }
             }
         }

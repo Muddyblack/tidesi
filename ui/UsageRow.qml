@@ -1,6 +1,7 @@
 import QtQuick
 import "theme" as Appearance
 import QtQuick.Layouts
+import "js/Pace.js" as Pace
 import "js/Tone.js" as Tone
 
 // A labelled usage row, ported from the Plasma PopupRow: title + "· reset" +
@@ -25,6 +26,21 @@ ColumnLayout {
     // Comparison with the period before ("+12% vs last week"), "" when there
     // is nothing to compare with.
     property string deltaText: ""
+    // Percent of the window gone by, where the pace marker stands; -1 for none.
+    property real paceMarker: -1
+    // How that compares ("26 points ahead of an even pace"), "" when even.
+    property string paceText: ""
+    // How the used percentage reads ("82%", or "18% left").
+    property var percentFormat: function (pct) {
+        return Math.round(pct) + "%";
+    }
+    // What a screen reader says for the whole row.
+    property string spokenText: label
+
+    // The bar's fill: what is used, or what is left (Settings → Display).
+    readonly property real barValue: Pace.shownPct(value, Appearance.Palette.showLeft)
+    Accessible.role: Accessible.StaticText
+    Accessible.name: row.spokenText
 
     readonly property color dangerColor: Tone.isLight(Appearance.Palette) ? "#c62828" : "#ff4d4d"
     readonly property color warningColor: Tone.isLight(Appearance.Palette) ? "#c2410c" : "#ffa64d"
@@ -92,16 +108,16 @@ ColumnLayout {
 
         Text {
             visible: row.showMeter
-            text: Math.round(row.displayValue) + "%"
+            text: row.percentFormat(row.displayValue)
             font.bold: true
             font.pixelSize: 14
-            color: row.value >= 90 ? row.dangerColor : row.value >= 70 ? row.warningColor : Tone.ink(Appearance.Palette, row.barColor)
+            color: row.value >= Appearance.Palette.criticalPct ? row.dangerColor : row.value >= Appearance.Palette.warnPct ? row.warningColor : Tone.ink(Appearance.Palette, row.barColor)
             Layout.alignment: Qt.AlignVCenter
         }
     }
 
     RowLayout {
-        visible: row.showMeter && (row.etaText !== "" || row.deltaText !== "")
+        visible: row.showMeter && (row.etaText !== "" || row.paceText !== "" || row.deltaText !== "")
         Layout.fillWidth: true
         spacing: 6
 
@@ -111,6 +127,14 @@ ColumnLayout {
             font.pixelSize: 10
             color: row.warningColor
             opacity: 0.9
+        }
+
+        // One of the two: a row that is about to fill up needs no more said.
+        Text {
+            visible: row.etaText === "" && row.paceText !== ""
+            text: row.paceText
+            font.pixelSize: 10
+            color: Tone.c(Appearance.Palette, "#94a3b8")
         }
 
         Item {
@@ -144,11 +168,11 @@ ColumnLayout {
                     readonly property real segThresh: (index + 1) * (100 / row.segmentCount)
                     readonly property real prevThresh: index * (100 / row.segmentCount)
                     readonly property real fillRatio: {
-                        if (row.value >= segThresh)
+                        if (row.barValue >= segThresh)
                             return 1.0;
-                        if (row.value <= prevThresh)
+                        if (row.barValue <= prevThresh)
                             return 0.0;
-                        return (row.value - prevThresh) / (100 / row.segmentCount);
+                        return (row.barValue - prevThresh) / (100 / row.segmentCount);
                     }
                     color: Tone.c(Appearance.Palette, Qt.rgba(1, 1, 1, 0.06))
                     border.width: 1
@@ -183,6 +207,12 @@ ColumnLayout {
                     }
                 }
             }
+        }
+
+        // Where the bar would end on an even pace.
+        PaceTick {
+            objectName: "paceTick"
+            position: row.paceMarker < 0 ? -1 : Pace.shownPct(row.paceMarker, Appearance.Palette.showLeft) / 100
         }
     }
 

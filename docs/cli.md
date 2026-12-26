@@ -29,6 +29,9 @@ hunted down by hand.
 tidesi-cli                        # every enabled provider
 tidesi-cli --provider claude,zai  # a subset, ignoring the toggles
 tidesi-cli --compact              # one line, for status bars
+tidesi-cli --format waybar        # that line as JSON for waybar
+tidesi-cli --format tmux          # that line in tmux's colour codes
+tidesi-cli --compact --left       # what is left instead of what is used
 watch -n 300 tidesi-cli           # refresh in place
 get-ai-usage --all | tidesi-cli   # render an envelope you already fetched
 ```
@@ -48,12 +51,48 @@ Copilot   —             —                  Copilot: no token configured
 ```
 
 Colour follows the same thresholds as the panel indicators (amber from 70%, red
-from 90%) and switches off automatically when the output is not a terminal, or
+from 90%, or the limits set under Settings → Alerts) and switches off automatically when the output is not a terminal, or
 when `NO_COLOR` is set. `--color always|never` overrides that, and `--ascii`
 replaces the box drawing for terminals without a UTF-8 locale. Columns that stay
 empty — a provider set with no reset times, say — are dropped rather than
 printed blank. A provider that cannot report keeps its row and shows the reason,
 so a missing key does not look like a service you never enabled.
+
+## Status bars
+
+**waybar** — a custom module that reads JSON. The tooltip lists every quota window
+with its reset; `class` is `ok`, `warning`, `critical` or `error` (no provider
+answered), and `percentage` is the highest of the values shown, always as used:
+
+```jsonc
+// ~/.config/waybar/config
+"custom/tidesi": {
+    "exec": "tidesi-cli --format waybar",
+    "return-type": "json",
+    "interval": 300
+}
+```
+
+```css
+/* ~/.config/waybar/style.css */
+#custom-tidesi.warning  { color: #f59e0b; }
+#custom-tidesi.critical { color: #ef4444; }
+```
+
+**tmux** — status lines do not read a program's ANSI colours, so this writes
+tmux's own `#[fg=…]`:
+
+```tmux
+# ~/.tmux.conf
+set -g status-interval 300
+set -g status-right-length 80
+set -g status-right '#(tidesi-cli --format tmux --provider claude,openai)'
+```
+
+Both ask the providers each time they run, so keep the interval in minutes.
+`--left` turns percentages into what is left, here and with `--compact`; the
+colour, `class` and `percentage` still go by what is used. For anything else,
+`--compact --color never` is plain text.
 
 ## Configuration
 

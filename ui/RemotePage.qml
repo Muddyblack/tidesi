@@ -131,6 +131,11 @@ ColumnLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Qt.openUrlExternally(row.modelData.url)
             }
+            KeyFocus {
+                name: row.modelData.name
+                role: Accessible.Link
+                clickArea: rowArea
+            }
         }
     }
 
@@ -157,6 +162,11 @@ ColumnLayout {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: Qt.openUrlExternally(remotePage.url)
+        }
+        KeyFocus {
+            name: (remotePage.remote && remotePage.remote.openLabel) || ""
+            role: Accessible.Link
+            clickArea: openArea
         }
     }
 

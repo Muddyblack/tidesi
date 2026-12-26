@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../theme" as Appearance
 import "Theme.js" as Theme
 import "../js/Tone.js" as Tone
@@ -11,6 +12,8 @@ Rectangle {
 
     property string value: ""
     property string placeholder: ""
+    // For screen readers, where the row's own label is not enough.
+    property string name: ""
     property bool secret: false
     property bool live: false
     property bool readOnly: false
@@ -83,6 +86,11 @@ Rectangle {
         font.family: control.mono ? "monospace" : defaultFont.font.family
         clip: true
         selectByMouse: true
+        activeFocusOnTab: true
+        Accessible.role: Accessible.EditableText
+        Accessible.name: control.name !== "" ? control.name : fieldName.rowLabel
+        Accessible.readOnly: control.readOnly
+        Accessible.passwordEdit: control.secret
         readOnly: control.readOnly
         echoMode: control.secret && !control.revealed ? TextInput.Password : TextInput.Normal
         validator: control.hex ? hexValidator : null
@@ -98,6 +106,11 @@ Rectangle {
             text = control.value;
             focus = false;
         }
+    }
+    // Only to find the label of the row the field is in.
+    KeyFocus {
+        id: fieldName
+        visible: false
     }
     // Only to read the platform's default family back.
     Text {

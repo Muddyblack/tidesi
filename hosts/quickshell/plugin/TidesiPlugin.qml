@@ -31,6 +31,7 @@ PluginComponent {
         translateDir: root.pluginDir + "/translate"
         assetsDir: root.pluginDir + "/assets"
         configPath: root.configPath
+        versionFile: root.pluginDir + "/plugin.json"
         pythonPath: appState.settings.pythonPath || ""
         systemLanguages: {
             const languages = (Quickshell.env("LANGUAGE") || "").split(":");

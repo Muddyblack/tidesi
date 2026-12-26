@@ -412,6 +412,28 @@ function hoursToFull(points, key, currentPct, nowMs, resetAtMs) {
     return hours;
 }
 
+// How long, between `from` and `to`, at least one of the series `keys` stood at
+// its limit, in milliseconds. A reading holds until the next one, but never for
+// longer than the hourly heartbeat allows: past that nobody was looking.
+function timeAtLimit(points, keys, from, to) {
+    var total = 0;
+    var list = points || [];
+    for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (!p || typeof p.t !== "number" || !isFinite(p.t) || p.t >= to)
+            continue;
+        var full = (keys || []).some(function (key) {
+            return typeof p[key] === "number" && p[key] >= 99.5;
+        });
+        if (!full)
+            continue;
+        var next = i + 1 < list.length ? list[i + 1].t : p.t;
+        var end = Math.min(to, next, p.t + HEARTBEAT_MS * 1.5);
+        total += Math.max(0, end - Math.max(from, p.t));
+    }
+    return total;
+}
+
 // ── Period comparison ────────────────────────────────────────────────────
 //
 // "+12% vs last week": how much more (or less) of a quota has been used than by
@@ -944,6 +966,7 @@ if (typeof module !== "undefined" && module.exports) {
         burnRate: burnRate,
         etaHalfLife: etaHalfLife,
         hoursToFull: hoursToFull,
+        timeAtLimit: timeAtLimit,
         periodChange: periodChange,
         monthBefore: monthBefore,
         HEARTBEAT_MS: HEARTBEAT_MS,

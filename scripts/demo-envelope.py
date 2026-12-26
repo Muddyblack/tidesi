@@ -76,7 +76,37 @@ def demo_spend():
         "subscription": {"costStatus": "exact", "providers": {"claude": entry(1290.10, 0), "openai": entry(760.98, 1)}},
         "estimated": {"costStatus": "exact", "providers": {"grok": entry(0.84, 2)}},
         "actual": {"costStatus": "exact", "providers": {"cursor": entry(18.42, 3)}},
+        "byProject": {"projects": demo_projects()},
     }
+
+
+def demo_projects():
+    """The same kind of figures by folder, for Projects and the weekly recap."""
+
+    def project(name, source, sessions, plan, metered, phase):
+        daily = []
+        for i in range(30):
+            weight = max(0.0, 0.5 + 0.5 * math.sin(i * 0.9 + phase))
+            count = round(sessions * weight)
+            if count:
+                daily.append(
+                    {
+                        "date": (date.today() - timedelta(days=29 - i)).isoformat(),
+                        "source": source,
+                        "usd": round(metered * weight, 2),
+                        "planUSD": round(plan * weight, 2),
+                        "tokens": int(900000 * count * (1 + weight)),
+                        "sessions": count,
+                    }
+                )
+        return {"name": name, "costStatus": "exact", "daily": daily}
+
+    return [
+        project("tidesi", "claude", 4, 58.0, 0.0, 0.0),
+        project("homelab", "codex", 3, 31.0, 0.0, 1.4),
+        project("website", "cursor", 2, 0.0, 1.1, 2.6),
+        project("", "codex", 1, 4.0, 0.0, 4.0),
+    ]
 
 
 def _add_remote(provider):

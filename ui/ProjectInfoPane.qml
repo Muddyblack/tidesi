@@ -3,6 +3,7 @@ import "theme" as Appearance
 import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Effects
+import "studio"
 import "js/ProjectInfo.js" as Project
 import "js/ProjectInfoRequests.js" as InfoRequests
 import "js/Tone.js" as Tone
@@ -15,9 +16,9 @@ Column {
     property var contributorList: []
     property var client: null
     property bool canRefresh: false
-    // Both read hosts/kde/metadata.json: Plasma through its package metadata,
-    // the standalone app through backend.appVersion.
-    readonly property string currentVersion: (typeof Plasmoid !== "undefined" && Plasmoid.metaData && Plasmoid.metaData.version) ? Plasmoid.metaData.version : ((typeof backend !== "undefined" && backend && backend.appVersion) ? backend.appVersion : "")
+    // All of them read hosts/kde/metadata.json or its copy: Plasma through its
+    // package metadata, the others through their backend's appVersion.
+    readonly property string currentVersion: (typeof Plasmoid !== "undefined" && Plasmoid.metaData && Plasmoid.metaData.version) ? Plasmoid.metaData.version : ((typeof backend !== "undefined" && backend && backend.appVersion) ? backend.appVersion : ((shell && shell.currentVersion) || ""))
     property string latestVersion: ""
     property string releaseCheckState: "Not checked"
     readonly property string versionStatus: latestVersion ? Project.releaseStatus(currentVersion, latestVersion) : releaseCheckState
@@ -30,6 +31,8 @@ Column {
     function applyNetworkState(state) {
         counts = state.counts;
         contributorList = state.contributors;
+        if (state.latestVersion && state.latestVersion !== latestVersion && shell && typeof shell.rememberRelease === "function")
+            shell.rememberRelease(state.latestVersion);
         latestVersion = state.latestVersion;
         releaseCheckState = state.releaseState;
         canRefresh = state.canRefresh;
@@ -196,6 +199,19 @@ Column {
         }
     }
 
+    // ── Update check ─────────────────────────────────────────────────────────
+    StudioCard {
+        visible: info.shell !== undefined && info.shell !== null && info.shell.updateChecks !== undefined
+        StudioRow {
+            label: info.shell ? info.shell.i18n("Check for updates") : ""
+            desc: info.shell ? info.shell.i18n("Asks GitHub for the latest release at most once a day, when you open the popup, and puts a dot on the settings button when there is a newer one. This page always looks.") : ""
+            StudioSwitch {
+                checked: info.shell ? info.shell.updateChecks === true : false
+                onToggled: on => info.shell.setSetting2("updateChecks", on)
+            }
+        }
+    }
+
     // ── Statistics Cards ─────────────────────────────────────────────────────
     Flow {
         width: parent.width
@@ -255,8 +271,13 @@ Column {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    Accessible.name: parent.modelData.label + ", open " + parent.modelData.href
                     onClicked: Qt.openUrlExternally(parent.modelData.href)
+                }
+                KeyFocus {
+                    name: parent.modelData.label + ", open " + parent.modelData.href
+                    role: Accessible.Link
+                    radius: 8
+                    clickArea: statArea
                 }
             }
         }
@@ -389,8 +410,13 @@ Column {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        Accessible.name: "Open " + contributorCard.modelData.login + " on GitHub"
                         onClicked: Qt.openUrlExternally(contributorCard.modelData.profile)
+                    }
+                    KeyFocus {
+                        name: "Open " + contributorCard.modelData.login + " on GitHub"
+                        role: Accessible.Link
+                        radius: 8
+                        clickArea: contributorArea
                     }
                 }
             }
@@ -455,8 +481,13 @@ Column {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        Accessible.name: "Support on " + parent.modelData.label
                         onClicked: Qt.openUrlExternally(parent.modelData.url)
+                    }
+                    KeyFocus {
+                        name: "Support on " + parent.modelData.label
+                        role: Accessible.Link
+                        radius: 8
+                        clickArea: linkArea
                     }
                 }
             }

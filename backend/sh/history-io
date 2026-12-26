@@ -8,6 +8,10 @@
 #                           the file keeps its own values and gains only the keys it lacks
 #   history-io autoload   — read the latest file for startup restore; delete it if unreadable
 #   history-io export     — copy the latest file to a timestamped snapshot, print its path
+#   history-io recall     — the frontends' own notes between starts (alerts said, …)
+#   history-io remember   — merge $WIDGET_HISTORY_JSON, an object, into those notes
+#   history-io sync       — exchange readings with other machines through the folder named in
+#                           $WIDGET_HISTORY_JSON (tidesi/machines.py); needs Python
 #   history-io import     — read the most recent file, print its JSON (delete if corrupt)
 #
 # Output is a single JSON object: {"ok":true,"path":…} | {"ok":true,"data":[…]} |

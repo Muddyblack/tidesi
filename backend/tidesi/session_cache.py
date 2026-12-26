@@ -127,6 +127,15 @@ class SessionCache:
         except (OSError, sqlite3.Error):
             return {"providers": {}}
 
+    def project_groups(self) -> dict:
+        """Usage per project folder and day, for Usage & Spend."""
+        if not self._had_cache:
+            return {"projects": []}
+        try:
+            return self._index.project_groups()
+        except (OSError, sqlite3.Error):
+            return {"projects": []}
+
     def refresh(self, collect: Collector, collect_source: SourceCollector | None = None) -> list[SessionRow] | None:
         """Reconcile the index per source, returning direct rows only when the
         index itself cannot be used.

@@ -121,9 +121,15 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: list.opened(row.modelData.id)
                 }
+                KeyFocus {
+                    name: row.modelData.label + ", " + list.shell.providerStatusText(row.modelData.id)
+                    radius: 8
+                    clickArea: rowArea
+                }
 
                 StudioReorderHandle {
                     id: grip
+                    name: list.shell.i18n("Move %1", row.modelData.label)
                     anchors.verticalCenter: parent.verticalCenter
                     index: row.index
                     count: list.rows.length
@@ -187,10 +193,12 @@ Column {
                     spacing: 6
                     StudioIconButton {
                         icon: "edit"
+                        tip: list.shell.i18n("Edit %1", row.modelData.label)
                         onClicked: list.opened(row.modelData.id)
                     }
                     StudioIconButton {
                         icon: "trash"
+                        tip: list.shell.i18n("Turn %1 off", row.modelData.label)
                         danger: true
                         onClicked: {
                             list.shell.setSetting("providers", row.modelData.id, false);
