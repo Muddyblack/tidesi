@@ -5,6 +5,7 @@
     "Name": "tideSI",
     "Description": "AI quota & usage tracker for Claude (Claude Code), OpenAI Codex/ChatGPT, GitHub Copilot, Gemini/Antigravity, Cursor, OpenRouter, DeepSeek, Kimi, Mistral, Grok & more — with cost breakdown",
     "Description[fr]": "Suivi multi-services de quotas IA avec ventilation des coûts (Claude, Antigravity, OpenAI, Grok, Kiro, OpenRouter & Mistral)",
+    "Description[zh_CN]": "多服务商 AI 额度与用量监控小组件，支持 Claude (Claude Code)、OpenAI Codex/ChatGPT、GitHub Copilot、Gemini/Antigravity、Cursor、OpenRouter、DeepSeek、Kimi、Mistral、Grok 等，附带费用明细",
     "Icon": "org.muddyblack.tidesi",
     "Category": "Utilities",
     "Version": "4.1.7",
