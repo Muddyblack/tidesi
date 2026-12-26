@@ -43,8 +43,10 @@ jobs:
   # The providers' macOS paths and Keychain reads, on a real Mac. The suites
   # themselves are the portable ones lint.yml already runs on Linux and
   # Windows; what this adds is a platform where paths.IS_MACOS is true.
+  # On the Intel image: Apple Silicon runners are short at GitHub and a job can
+  # be dropped without ever getting one. These suites do not depend on the CPU.
   backend:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
 

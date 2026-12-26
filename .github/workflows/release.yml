@@ -236,8 +236,11 @@ jobs:
       notarize: true
     secrets: inherit
 
+  # Attaches whatever was built, so one CPU's missing runner does not hold back
+  # the other's download. "Re-run failed jobs" then adds the rest.
   macos-assets:
     needs: [prepare, release, macos]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
