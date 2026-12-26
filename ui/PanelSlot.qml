@@ -58,8 +58,11 @@ RowLayout {
             id: logo
             anchors.fill: parent
             property url loadedSource
-            readonly property real rasterScale: Math.max(1, Screen.devicePixelRatio)
-            canvasSize: Qt.size(width * rasterScale, height * rasterScale)
+            // Canvas already rasterizes at the screen's pixel ratio, so all
+            // drawing is in item coordinates. Scaling it here as well showed
+            // only the top-left part of each logo on scaled screens (#130).
+            readonly property real screenRatio: Screen.devicePixelRatio
+            onScreenRatioChanged: requestPaint()
 
             function loadSource() {
                 if (loadedSource && loadedSource.toString() !== "")
@@ -86,15 +89,10 @@ RowLayout {
                 ctx.reset();
                 if (!loadedSource || !isImageLoaded(loadedSource))
                     return;
-                ctx.scale(rasterScale, rasterScale);
-                // A logo that is a solid tile (Kiro, ...) would turn into a
-                // featureless square once colorized, so it keeps its own
-                // colours; the % beside it still carries the severity.
-                ctx.drawImage(loadedSource, 2, 2, 12, 12);
-                const corner = ctx.getImageData(Math.round(3.5 * rasterScale), Math.round(3.5 * rasterScale), 1, 1).data;
-                if (corner[3] > 200)
+                if (Tone.ownColorLogo(loadedSource)) {
+                    ctx.drawImage(loadedSource, 2, 2, 12, 12);
                     return;
-                ctx.clearRect(0, 0, 16, 16);
+                }
                 ctx.globalAlpha = 0.22;
                 ctx.drawImage(loadedSource, 0, 0, 16, 16);
                 ctx.globalAlpha = 1;
