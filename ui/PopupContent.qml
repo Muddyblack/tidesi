@@ -198,6 +198,8 @@ ColumnLayout {
     ColumnLayout {
         visible: !shell.showSettings && !shell.activeIsFeature && (!shell.activeHasStats || shell.activeSubTab === "usage")
         Layout.fillWidth: true
+        // As above (UsageRows): an emptied column would keep the last tab's height.
+        Layout.preferredHeight: implicitHeight
         spacing: 12
 
         Text {
