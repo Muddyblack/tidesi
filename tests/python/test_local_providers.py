@@ -430,7 +430,13 @@ class DetectionTest(IsolatedHomeTest):
         for name in ("windsurf", "omp", "kilo", "coderabbit", "command-code", "cmd", "zed", "idea"):
             (bin_dir / name).write_text("", encoding="utf-8")
             (bin_dir / name).chmod(0o755)
-        with mock.patch.dict(os.environ, {"PATH": str(bin_dir)}):
+        # The developer's own CLIs and desktop applications must not leak in.
+        with (
+            mock.patch.dict(os.environ, {"PATH": str(bin_dir)}),
+            mock.patch.object(detect, "_SYSTEM_BIN_DIRS", ()),
+            mock.patch.object(detect, "_SYSTEM_DATA_DIRS", ()),
+            mock.patch.object(detect, "_SYSTEM_APP_DIRS", ()),
+        ):
             self.assertEqual(detect.detect_providers(), ["windsurf", "pi", "kilo", "coderabbit", "commandcode"])
         self.assertTrue({"jetbrains", "zed"}.isdisjoint(detect.AUTO_DETECT_PROVIDERS))
 
