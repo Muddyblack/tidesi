@@ -52,6 +52,8 @@ ColumnLayout {
     readonly property int rowCount: repeater.count
 
     spacing: 12
+    // Qt 6.12 leaves an emptied layout at its old height unless it is told.
+    Layout.preferredHeight: implicitHeight
 
     Repeater {
         id: repeater

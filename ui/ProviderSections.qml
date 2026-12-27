@@ -15,6 +15,8 @@ ColumnLayout {
     property color accent: "#cc785c"
 
     spacing: 10
+    // Qt 6.12 leaves an emptied layout at its old height unless it is told.
+    Layout.preferredHeight: implicitHeight
 
     readonly property color dangerColor: "#ff4d4d"
     readonly property color warningColor: "#ffa64d"
