@@ -1,12 +1,12 @@
 {
-    "version": "4.1.7",
+    "version": "4.2.0",
     "description": "AI usage and quota monitoring in the Windows system tray.",
     "homepage": "https://github.com/Muddyblack/tidesi",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Muddyblack/tidesi/releases/download/v4.1.7/tideSI-windows-4.1.7.zip",
-            "hash": "9f103f267cb1ba76b5e0a93b2a29cf706f0c0881e34346aff54dbf39a49ac83b"
+            "url": "https://github.com/Muddyblack/tidesi/releases/download/v4.2.0/tideSI-windows-4.2.0.zip",
+            "hash": "470942985a3396b3844c947f45e8519a4bbb5e3160763f1ffa737032a726d536"
         }
     },
     "extract_dir": "tideSI",
