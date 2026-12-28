@@ -21,11 +21,23 @@ ColumnLayout {
     property var shell
 
     // The active provider's Remote Control state, or null where it has none
-    // (Antigravity 2, Codex with remote devices, and Claude Code while a session is
+    // (Antigravity 2, signed-in Codex, and Claude Code while a session is
     // open); the Remote sub-tab exists with it.
     readonly property var activeRemote: {
         var p = shell.activeIsFeature ? null : shell.activeProvider();
-        return p && p.details && p.details.remote ? p.details.remote : null;
+        if (!p || !p.details)
+            return null;
+        if (p.details.remote)
+            return p.details.remote;
+        // A snapshot from an older widget has no device data. Keep the
+        // tab reachable while the first live OpenAI result replaces it.
+        if (Accounts.baseId(p.id) === "openai" && p.details.codexLoggedIn)
+            return {
+                state: "off",
+                title: shell.i18n("Remote devices"),
+                detail: shell.loading ? shell.i18n("Waiting for data") : shell.i18n("Could not load Codex devices. Refresh to try again.")
+            };
+        return null;
     }
     onActiveRemoteChanged: {
         if (activeRemote === null && shell.activeSubTab === "remote")
@@ -147,7 +159,7 @@ ColumnLayout {
                             width: 7
                             height: 7
                             radius: 3.5
-                            color: content.activeRemote !== null && content.activeRemote.state === "online" ? "#34a853" : "#ea4335"
+                            color: content.activeRemote && content.activeRemote.state === "off" ? "#94a3b8" : (content.activeRemote && content.activeRemote.state === "online" ? "#34a853" : "#ea4335")
                         }
 
                         Text {

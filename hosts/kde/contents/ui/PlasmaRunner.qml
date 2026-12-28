@@ -39,6 +39,12 @@ Item {
         return "'" + String(arg).replace(/'/g, "'\\''") + "'";
     }
 
+    function streamCommand(argv, path) {
+        // If the runtime directory is read-only, run directly and return
+        // the complete output on exit. Never retry a command after it ran.
+        return ["sh", "-c", "umask 077; f=\"$1\"; shift; (set -C; : > \"$f\") 2>/dev/null || exec \"$@\"; trap 'rm -f \"$f\"' EXIT; \"$@\" > \"$f\"; c=$?; cat \"$f\"; exit $c", "tidesi", path].concat(argv);
+    }
+
     function run(argv, callback, onLine) {
         const jobId = ++root.jobCount;
         var stream = null;
@@ -49,8 +55,7 @@ Item {
                 path: path,
                 lineCallback: onLine
             });
-            // The file goes with the command, replayed to stdout once it ends.
-            argv = ["sh", "-c", "umask 077; f=\"$1\"; shift; trap 'rm -f \"$f\"' EXIT; \"$@\" > \"$f\"; c=$?; cat \"$f\"; exit $c", "tidesi", path].concat(argv);
+            argv = streamCommand(argv, path);
         }
         var command = argv.map(root.quote).join(" ") + " # job " + jobId;
         const job = jobComponent.createObject(root, {

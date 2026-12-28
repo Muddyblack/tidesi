@@ -156,10 +156,11 @@ def openai_account(creds, plan, stats, reset_credits=None):
 
 
 def _remote(devices):
-    """The Remote tab: the devices Codex can be controlled on, or None when the
-    account has none or the list is unavailable (the tab is then not shown)."""
+    """Distinguish an empty device list from an unavailable lookup."""
+    if devices is None:
+        return None
     rows = []
-    for device in devices or []:
+    for device in devices:
         if not isinstance(device, dict) or not device.get("name"):
             continue
         online = device.get("online") is True
@@ -174,7 +175,7 @@ def _remote(devices):
         state = ("busy" if device.get("busy") is True else "online") if online else "offline"
         rows.append({"name": device["name"], "state": state, "detail": detail, "url": REMOTE_URL})
     if not rows:
-        return None
+        return remote_info("off", tr("Remote devices"), tr("No devices are set up for Codex remote control on this account."))
     online_count = sum(row["state"] != "offline" for row in rows)
     return remote_info(
         "online" if online_count else "offline",

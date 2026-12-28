@@ -16,6 +16,8 @@ cat > "$tmp/repo/scripts/build-kde-package.sh" <<'FAKE_BUILD'
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$1/contents/ui" "$1/contents/icons"
+mkdir -p "$1/contents/backend/sh"
+printf 'PY_DEFAULT="python3"\n' > "$1/contents/backend/sh/python-interp.sh"
 cp "$root/hosts/kde/metadata.json" "$1/"
 cp "$root/hosts/kde/contents/ui/main.qml" "$1/contents/ui/"
 cp "$root/assets/icons/org.muddyblack.tidesi.svg" "$1/contents/icons/"

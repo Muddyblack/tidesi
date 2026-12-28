@@ -84,8 +84,11 @@ class CodexRemoteTabTest(unittest.TestCase):
         tab = self.tab([{"name": "desk", "online": False}])
         self.assertEqual((tab["state"], tab["detail"]), ("offline", "0 online · 1 device"))
 
-    def test_no_devices_or_unavailable_means_no_tab(self):
-        self.assertIsNone(self.tab([]))
+    def test_empty_list_is_distinct_from_unavailable(self):
+        tab = self.tab([])
+        self.assertEqual(tab["state"], "off")
+        self.assertEqual(tab["instances"], [])
+        self.assertIn("No devices", tab["detail"])
         self.assertIsNone(self.tab(None))
 
 

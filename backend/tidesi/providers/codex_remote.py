@@ -1,7 +1,7 @@
 """The devices of a ChatGPT account that Codex can be remote-controlled on.
 
 Read with Codex's own sign-in from the list the ChatGPT apps use. This is a
-private API: any failure only hides the Remote tab, never the quota. Only the
+private API: a failed lookup leaves quota data available. Only the
 fields shown are kept (no environment or installation ids), and nothing is
 written to disk or enabled on any device.
 """

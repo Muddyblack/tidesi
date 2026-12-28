@@ -21,6 +21,11 @@ fi
 
 args=(-a "$root/build/kde" -f "$form")
 
+# Give the planar widget room for its full representation on first launch.
+if [ "$form" = planar ]; then
+    args+=(-s 700x800)
+fi
+
 # The system's own viewer: NixOS system packages first, then a distro package.
 for viewer in /run/current-system/sw/bin/plasmoidviewer /usr/bin/plasmoidviewer; do
     [ -x "$viewer" ] && exec "$viewer" "${args[@]}"
