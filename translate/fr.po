@@ -76,7 +76,7 @@ msgstr "Non configuré"
 msgid "Working"
 msgstr "Fonctionne"
 
-#: ui/AppState.qml ui/ProviderAccounts.qml
+#: ui/AppState.qml ui/PopupContent.qml ui/ProviderAccounts.qml
 msgid "Waiting for data"
 msgstr "En attente de données"
 
@@ -454,6 +454,14 @@ msgstr "Utilisation quotidienne des jetons"
 #: ui/OverviewPage.qml
 msgid "Enable a provider in Settings to see it here."
 msgstr "Activez un fournisseur dans les paramètres pour le voir ici."
+
+#: ui/PopupContent.qml
+msgid "Remote devices"
+msgstr "Appareils distants"
+
+#: ui/PopupContent.qml
+msgid "Could not load Codex devices. Refresh to try again."
+msgstr "Impossible de charger les appareils Codex. Actualisez pour réessayer."
 
 #: ui/PopupContent.qml
 msgid "Usage"
@@ -2614,11 +2622,11 @@ msgstr "Claude & GPT · 5 heures"
 msgid "Claude & GPT · Weekly"
 msgstr "Claude & GPT · Hebdomadaire"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Online"
 msgstr "En ligne"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Offline"
 msgstr "Hors ligne"
 
@@ -2626,11 +2634,7 @@ msgstr "Hors ligne"
 msgid "Updated %1"
 msgstr "Mis à jour %1"
 
-#: backend/tidesi/normalize/antigravity.py
-msgid "Remote devices"
-msgstr "Appareils distants"
-
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "%1 online · %2 devices"
 msgstr "%1 en ligne · %2 appareils"
 
@@ -3412,6 +3416,34 @@ msgstr "↻ %1 réinit."
 #: backend/tidesi/normalize/openai.py
 msgid "Codex / ChatGPT User"
 msgstr "Utilisateur Codex / ChatGPT"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Online · %1"
+msgstr "En ligne · %1"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Offline · last seen %1"
+msgstr "Hors ligne · vu pour la dernière fois %1"
+
+#: backend/tidesi/normalize/openai.py
+msgid "No devices are set up for Codex remote control on this account."
+msgstr ""
+"Aucun appareil n’est configuré pour le contrôle à distance de Codex sur ce "
+"compte."
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 online · 1 device"
+msgstr "%1 en ligne · 1 appareil"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Open chatgpt.com/codex ↗"
+msgstr "Ouvrir chatgpt.com/codex ↗"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Devices with Codex remote control set up on this account."
+msgstr ""
+"Appareils de ce compte sur lesquels le contrôle à distance de Codex est "
+"configuré."
 
 #: backend/tidesi/normalize/openai.py
 msgid "OpenAI: no API key or Codex login"

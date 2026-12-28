@@ -5,18 +5,10 @@ help: ## list targets
 	@awk 'BEGIN{FS=":.*##"} /^[a-z][a-zA-Z0-9_-]+:.*##/ {printf "  make %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 view: ## preview widget (planar)
-	@if command -v nix >/dev/null 2>&1 && [ -f flake.nix ]; then \
-	  nix run .#view; \
-	else \
-	  ./scripts/build-kde-package.sh && plasmoidviewer -a build/kde -f planar; \
-	fi
+	@./scripts/view.sh planar
 
 view-h: ## preview widget (horizontal)
-	@if command -v nix >/dev/null 2>&1 && [ -f flake.nix ]; then \
-	  nix run .#view -- horizontal; \
-	else \
-	  ./scripts/build-kde-package.sh && plasmoidviewer -a build/kde -f horizontal; \
-	fi
+	@./scripts/view.sh horizontal
 
 view-hyprland: ## preview widget (Hyprland / Quickshell)
 	@if command -v nix >/dev/null 2>&1 && [ -f flake.nix ]; then \

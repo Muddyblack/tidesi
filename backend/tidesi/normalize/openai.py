@@ -4,6 +4,7 @@ from ..contract import (
     chart_window,
     chip,
     effort_chip,
+    epoch_of,
     flat_window,
     jround,
     money,
@@ -11,15 +12,19 @@ from ..contract import (
     provider_base,
     provider_error,
     quota_window,
+    remote_info,
     reset_text,
     resetting,
     rolling_windows,
     short_model_name,
+    short_stamp,
     unavailable_window,
     window_value,
 )
 from ..messages import tr
 from ..stats import codex_stats
+
+REMOTE_URL = "https://chatgpt.com/codex"
 
 
 def _additional_series(name, suffix):
@@ -150,6 +155,39 @@ def openai_account(creds, plan, stats, reset_credits=None):
     )
 
 
+def _remote(devices):
+    """Distinguish an empty device list from an unavailable lookup."""
+    if devices is None:
+        return None
+    rows = []
+    for device in devices:
+        if not isinstance(device, dict) or not device.get("name"):
+            continue
+        online = device.get("online") is True
+        about = " · ".join(filter(None, (device.get("app"), device.get("os"))))
+        seen = short_stamp(epoch_of(device.get("lastSeenAt")))
+        # One whole template per case: a translated part inside another
+        # message's argument would stay in English.
+        if online:
+            detail = tr("Online · %1", about) if about else tr("Online")
+        else:
+            detail = tr("Offline · last seen %1", seen) if seen else tr("Offline")
+        state = ("busy" if device.get("busy") is True else "online") if online else "offline"
+        rows.append({"name": device["name"], "state": state, "detail": detail, "url": REMOTE_URL})
+    if not rows:
+        return remote_info("off", tr("Remote devices"), tr("No devices are set up for Codex remote control on this account."))
+    online_count = sum(row["state"] != "offline" for row in rows)
+    return remote_info(
+        "online" if online_count else "offline",
+        tr("Remote devices"),
+        tr("%1 online · %2 devices", online_count, len(rows)) if len(rows) != 1 else tr("%1 online · 1 device", online_count),
+        REMOTE_URL,
+        tr("Open chatgpt.com/codex ↗"),
+        tr("Devices with Codex remote control set up on this account."),
+        instances=rows,
+    )
+
+
 def normalize_openai(raw):
     now = raw["now"]
     inp = raw["inputs"]
@@ -189,6 +227,7 @@ def normalize_openai(raw):
         "organizationUsageAvailable": org_available,
         "organizationUsageError": org_error,
         "stats": stats,
+        "remote": _remote(inp.get("remote")),
     }
 
     if not has_key and not logged_in:

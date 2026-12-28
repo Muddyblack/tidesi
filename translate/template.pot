@@ -77,7 +77,7 @@ msgstr ""
 msgid "Working"
 msgstr ""
 
-#: ui/AppState.qml ui/ProviderAccounts.qml
+#: ui/AppState.qml ui/PopupContent.qml ui/ProviderAccounts.qml
 msgid "Waiting for data"
 msgstr ""
 
@@ -446,6 +446,14 @@ msgstr ""
 
 #: ui/OverviewPage.qml
 msgid "Enable a provider in Settings to see it here."
+msgstr ""
+
+#: ui/PopupContent.qml
+msgid "Remote devices"
+msgstr ""
+
+#: ui/PopupContent.qml
+msgid "Could not load Codex devices. Refresh to try again."
 msgstr ""
 
 #: ui/PopupContent.qml
@@ -2434,11 +2442,11 @@ msgstr ""
 msgid "Claude & GPT · Weekly"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Online"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Offline"
 msgstr ""
 
@@ -2446,11 +2454,7 @@ msgstr ""
 msgid "Updated %1"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
-msgid "Remote devices"
-msgstr ""
-
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "%1 online · %2 devices"
 msgstr ""
 
@@ -3203,6 +3207,30 @@ msgstr ""
 
 #: backend/tidesi/normalize/openai.py
 msgid "Codex / ChatGPT User"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Online · %1"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Offline · last seen %1"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "No devices are set up for Codex remote control on this account."
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 online · 1 device"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Open chatgpt.com/codex ↗"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Devices with Codex remote control set up on this account."
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py

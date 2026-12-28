@@ -16,6 +16,7 @@ class OrganizationUsageTest(IsolatedHomeTest):
             mock.patch.object(collect, "get_codex_rate_limits", side_effect=lambda *_: self.limits),
             mock.patch.object(collect, "get_codex_stats", return_value={}),
             mock.patch.object(collect, "provider_status", return_value=None),
+            mock.patch.object(collect, "get_codex_environments", return_value=None),
         ):
             patch.start()
             self.addCleanup(patch.stop)
