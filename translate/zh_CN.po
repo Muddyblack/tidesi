@@ -2471,11 +2471,11 @@ msgstr "Claude & GPT · 5 小时"
 msgid "Claude & GPT · Weekly"
 msgstr "Claude & GPT · 每周"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Online"
 msgstr "在线"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Offline"
 msgstr "离线"
 
@@ -2483,11 +2483,11 @@ msgstr "离线"
 msgid "Updated %1"
 msgstr "更新于 %1"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Remote devices"
 msgstr "远程设备"
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "%1 online · %2 devices"
 msgstr "%1 台在线 · 共 %2 台"
 
@@ -3252,6 +3252,26 @@ msgstr "↻ 重置 %1 次"
 #: backend/tidesi/normalize/openai.py
 msgid "Codex / ChatGPT User"
 msgstr "Codex / ChatGPT 用户"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Online · %1"
+msgstr "在线 · %1"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Offline · last seen %1"
+msgstr "离线 · 上次在线 %1"
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 online · 1 device"
+msgstr "%1 个在线 · 1 台设备"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Open chatgpt.com/codex ↗"
+msgstr "打开 chatgpt.com/codex ↗"
+
+#: backend/tidesi/normalize/openai.py
+msgid "Devices with Codex remote control set up on this account."
+msgstr "此账户上已设置 Codex 远程控制的设备。"
 
 #: backend/tidesi/normalize/openai.py
 msgid "OpenAI: no API key or Codex login"

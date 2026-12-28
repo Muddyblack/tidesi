@@ -21,7 +21,8 @@ ColumnLayout {
     property var shell
 
     // The active provider's Remote Control state, or null where it has none
-    // (Antigravity 2, and Claude Code while a session is open); the Remote sub-tab exists with it.
+    // (Antigravity 2, Codex with remote devices, and Claude Code while a session is
+    // open); the Remote sub-tab exists with it.
     readonly property var activeRemote: {
         var p = shell.activeIsFeature ? null : shell.activeProvider();
         return p && p.details && p.details.remote ? p.details.remote : null;

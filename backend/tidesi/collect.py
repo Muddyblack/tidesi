@@ -7,6 +7,7 @@ requests and on-disk stats/caches all live in this module and providers/.
 
 import datetime
 import os
+import threading
 import time
 
 from . import accounts, config
@@ -23,6 +24,7 @@ from .providers.cline import get_cline_sessions
 from .providers.coderabbit import get_coderabbit_usage
 from .providers.codex_rate_limits import get_codex_rate_limits
 from .providers.codex_rate_limits import remember as remember_codex_rate_limits
+from .providers.codex_remote import get_environments as get_codex_environments
 from .providers.codex_stats import get_codex_stats
 from .providers.commandcode import get_commandcode_usage
 from .providers.copilot import get_copilot_usage
@@ -174,6 +176,24 @@ def collect_claude(now):
     }
 
 
+def _codex_devices_in_background(token, account):
+    """Starts the remote-device lookup beside the slower quota read and returns
+    a function that waits for its answer (None when there is none)."""
+    # A replayed quota response means an offline run: only replay devices too.
+    offline = os.environ.get("CODEX_USAGE_RESPONSE_FILE") and not os.environ.get("CODEX_REMOTE_RESPONSE_FILE")
+    if not token or offline:
+        return lambda: None
+    box = []
+    worker = threading.Thread(target=lambda: box.append(get_codex_environments(token, account)), daemon=True)
+    worker.start()
+
+    def result():
+        worker.join()
+        return box[0] if box else None
+
+    return result
+
+
 def collect_openai(now):
     creds = get_openai_credentials()
     # As in collect_claude: ~/.codex/auth.json is not ours, so coerce rather
@@ -182,6 +202,7 @@ def collect_openai(now):
     account = str(creds.get("accountId") or "")
     api_key = str(creds.get("openaiApiKey") or "")
 
+    remote = _codex_devices_in_background(token, account)
     codex = None
     codex_error = ""
     fixture = os.environ.get("CODEX_USAGE_RESPONSE_FILE")
@@ -253,6 +274,7 @@ def collect_openai(now):
             "pricing": get_pricing("openai") if isinstance(org, dict) and org.get("data") else {},
             "stats": stats or {},
             "status": status,
+            "remote": remote(),
         },
     }
 

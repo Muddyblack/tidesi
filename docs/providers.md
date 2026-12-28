@@ -295,6 +295,17 @@ successful web fallback can recover a non-authentication timeout. An explicit
 expired-login response is not obscured by another fallback failure: sign in
 again with `codex login`. The widget never rewrites Codex credentials itself.
 
+The Remote tab lists the devices of the signed-in ChatGPT account that have
+Codex remote control set up, with whether each is online or working, its app and
+operating system, and when an offline one was last seen. It appears by itself
+once the account has such a device; no chat needs to be running, and Tidesi
+never turns remote control on or pairs anything. The list comes from the private
+`GET /backend-api/wham/remote/control/environments` endpoint, read with Codex's
+own sign-in (an API key alone is not enough). If it is unavailable or the login
+has expired, only the tab is hidden; quota and charts are unaffected. Chats are
+not listed, and every row opens `https://chatgpt.com/codex`, as there is no
+per-device link.
+
 ## OpenCode
 
 OpenCode remains one provider. The widget selects its mode from the top-level

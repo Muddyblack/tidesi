@@ -15,6 +15,7 @@ from ..contract import (
     provider_error,
     remote_info,
     sections,
+    short_stamp,
 )
 from ..messages import lines, tr
 from ..stats import antigravity_stats
@@ -27,22 +28,12 @@ def _family(m):
     return "gemini" if ("gemini" in name or "google" in name) else "external"
 
 
-def _reset_stamp(epoch):
-    """ "Oct 7, 20:31" in local time, for a tooltip."""
-    if not epoch:
-        return ""
-    import datetime
-
-    dt = datetime.datetime.fromtimestamp(epoch)
-    return f"{dt:%b} {dt.day}, {dt:%H:%M}"
-
-
 def _model_tooltip(m):
     return lines(
         m["displayName"],
         tr("%1% used", jround(m["usedPct"])),
         tr("⚠ Quota exhausted") if m["isExhausted"] else "",
-        tr("Resets: %1", _reset_stamp(m["resetAt"])) if m["resetAt"] else "",
+        tr("Resets: %1", short_stamp(m["resetAt"])) if m["resetAt"] else "",
     )
 
 
@@ -77,7 +68,7 @@ def _remote(remote):
             detail = labels.get(state, labels["unknown"])
             updated = epoch_of(device.get("updatedAt"))
             if updated:
-                detail += " · " + tr("Updated %1", _reset_stamp(updated))
+                detail += " · " + tr("Updated %1", short_stamp(updated))
             instances.append({"name": device["name"], "state": state, "detail": detail, "url": device.get("url") or REMOTE_URL})
         online = sum(row["state"] == "online" for row in instances)
         return remote_info(

@@ -521,6 +521,14 @@ def short_model_name(name):
     return out
 
 
+def short_stamp(epoch):
+    """ "Oct 7, 20:31" in local time, or "" when unknown."""
+    if not epoch:
+        return ""
+    dt = datetime.datetime.fromtimestamp(epoch)
+    return f"{dt:%b} {dt.day}, {dt:%H:%M}"
+
+
 def remote_info(state, title, detail, url="", open_label="", note="", instances=()):
     """What a provider's Remote tab shows. ``state`` is online, offline or off;
     ``instances`` are the sessions that can be opened from another device, each

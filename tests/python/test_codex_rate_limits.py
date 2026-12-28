@@ -286,6 +286,7 @@ class CodexCollectFallbackTest(IsolatedHomeTest):
             mock.patch.object(collect, "get_openai_credentials", return_value=self.creds),
             mock.patch.object(collect, "get_codex_stats", return_value={}),
             mock.patch.object(collect, "provider_status", return_value=None),
+            mock.patch.object(collect, "get_codex_environments", return_value=None),
         ]
         for patch in self.patches:
             patch.start()

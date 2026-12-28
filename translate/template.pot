@@ -2434,11 +2434,11 @@ msgstr ""
 msgid "Claude & GPT · Weekly"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Online"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Offline"
 msgstr ""
 
@@ -2446,11 +2446,11 @@ msgstr ""
 msgid "Updated %1"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "Remote devices"
 msgstr ""
 
-#: backend/tidesi/normalize/antigravity.py
+#: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/openai.py
 msgid "%1 online · %2 devices"
 msgstr ""
 
@@ -3203,6 +3203,26 @@ msgstr ""
 
 #: backend/tidesi/normalize/openai.py
 msgid "Codex / ChatGPT User"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Online · %1"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Offline · last seen %1"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "%1 online · 1 device"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Open chatgpt.com/codex ↗"
+msgstr ""
+
+#: backend/tidesi/normalize/openai.py
+msgid "Devices with Codex remote control set up on this account."
 msgstr ""
 
 #: backend/tidesi/normalize/openai.py

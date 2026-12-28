@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "js/Tone.js" as Tone
 
 // The Remote tab of a provider whose app can be driven from another device
-// (Antigravity 2's Remote Control, Claude Code's /remote-control). The
+// (Antigravity 2's Remote Control, Codex remote control, Claude Code's /remote-control). The
 // provider supplies the state, the wording and the address to open
 // (see contract.remote_info), so this page carries none of it.
 ColumnLayout {
