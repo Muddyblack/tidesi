@@ -25,6 +25,12 @@
           pkgs = nixpkgs.legacyPackages.${system};
           backendPython = pkgs.python3.withPackages (ps: [ ps.zstandard ]);
         in {
+          # scripts/view.sh's last resort, where the system has no plasmoidviewer.
+          view-tools = pkgs.symlinkJoin {
+            name = "tidesi-view-tools";
+            paths = [ pkgs.kdePackages.plasma-sdk pkgs.kdePackages.plasma-desktop ];
+          };
+
           default = pkgs.stdenvNoCC.mkDerivation {
             pname = "tidesi";
             version = metadata.KPlugin.Version;
@@ -386,15 +392,13 @@
           view = {
             type = "app";
             program = toString (pkgs.writeShellScript "view" ''
-              if [ ! -f "$PWD/hosts/kde/metadata.json" ]; then
-                echo "error: no plasmoid host at $PWD/hosts/kde" >&2
+              if [ ! -f "$PWD/scripts/view.sh" ]; then
+                echo "error: no plasmoid host here" >&2
                 echo "  'nix run .#view' previews your working copy, so run it from the repo root." >&2
                 exit 1
               fi
-              export PATH=${pkgs.lib.makeBinPath [ pkgs.kdePackages.plasma-sdk pkgs.kdePackages.plasma-desktop pkgs.gettext ]}:"$PATH"
-              "$PWD/scripts/build-kde-package.sh" "$PWD/build/kde"
-              exec plasmoidviewer \
-                -a "$PWD/build/kde" -f "''${1:-planar}"
+              export PATH=${pkgs.gettext}/bin:"$PATH"
+              exec "$PWD/scripts/view.sh" "$@"
             '');
           };
           pack = {
@@ -486,6 +490,8 @@
               # incompatible system plugins inherited through QT_PLUGIN_PATH.
               # plasma5support also supplies the executable data engine that
               # the QML command tests run real shell commands through.
+              # scripts/view.sh runs the system's viewer with the session's value.
+              export TIDESI_HOST_QT_PLUGIN_PATH="''${TIDESI_HOST_QT_PLUGIN_PATH-''${QT_PLUGIN_PATH:-}}"
               export QT_PLUGIN_PATH="${pkgs.kdePackages.libplasma}/lib/qt-6/plugins:${pkgs.kdePackages.plasma5support}/lib/qt-6/plugins''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
               # qmllint does not discover KDE's QML modules from the Qt import
               # path automatically. Keep this in the development shell so the
