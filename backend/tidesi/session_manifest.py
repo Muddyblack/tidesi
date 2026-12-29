@@ -8,7 +8,7 @@ import os
 from dataclasses import dataclass
 
 from . import accounts, config, paths, pricing
-from .providers import cursor_sessions, junie, mimo, mistral_sessions, opencode, zed_sessions  # noqa: F401
+from .providers import cursor_sessions, junie, mimo, mistral_sessions, opencode, qwen, zed_sessions  # noqa: F401
 from .providers.grok import grok_home
 from .providers.muse import sessions_root as muse_sessions_root
 from .providers.openai_credentials import codex_home
@@ -229,6 +229,7 @@ def _source_groups():
             lambda: [(path, "file", mtime_ns, size, 0) for path, mtime_ns, size in cursor_sessions.session_records()],
         ),
         ("junie", lambda: _matching_files(str(junie.sessions_root()), lambda name: name in ("index.jsonl", "summary.json", "events.jsonl"))),
+        ("qwen", lambda: _matching_files(str(qwen.projects_root()), lambda name: name.endswith(".jsonl"))),
         ("zed", _zed_records),
     )
 

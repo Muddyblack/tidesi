@@ -305,6 +305,7 @@ labels:
 | `mistral` | Mistral |
 | `cursor` | Cursor |
 | `junie` | Junie |
+| `qwen` | Qwen Code |
 | `zed` | Zed Editor |
 
 The command line accepts `--source <id[,id...]>` and
@@ -850,6 +851,16 @@ The stored `cost` lacks a currency and historical billing route, so
 `costStatus` stays `unavailable`, with no USD session cost or spend contribution.
 Session reopening uses `junie --session-id <id>` through an opaque resume key.
 See [Junie provider details](providers.md#junie-cli-untested) for paths and sources.
+
+### Qwen Code local activity
+
+`qwen` uses the same `details.stats`, activity periods and non-metered windows
+as the other local ledgers. `details.accountMode` is `local`; `historyValues`
+and `chartWindows` are empty because no account quota is read. Counts come from
+the `usageMetadata` of `assistant` records in session and subagent transcripts,
+each turn once by its `uuid`. `costStatus` stays `unavailable`. Session rows
+carry an opaque resume key for `qwen --resume <id>`, empty for archived sessions.
+See [what is counted](providers.md#qwen-code).
 
 ### Local-file and CLI providers
 

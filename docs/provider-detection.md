@@ -46,6 +46,7 @@ The backend constant `AUTO_DETECT_PROVIDERS` is the complete allowlist:
 | `opencode` | `opencode` executable |
 | `mimo` | `mimo` executable |
 | `junie` | `junie` executable |
+| `qwen` | `qwen` executable |
 | `windsurf` | `windsurf` executable, or the Windsurf desktop app |
 | `pi` | `pi` or `omp` executable |
 | `kilo` | `kilo` executable |
@@ -140,5 +141,5 @@ only its collector works.
     is introduced.
 
 Finally, run the full test suite and review the provider count in every document.
-The current backend has 26 IDs in `ALL_PROVIDERS` and 17 IDs in
+The current backend has 27 IDs in `ALL_PROVIDERS` and 18 IDs in
 `AUTO_DETECT_PROVIDERS`.

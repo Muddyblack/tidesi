@@ -36,7 +36,7 @@ from collections.abc import Sequence
 
 from . import accounts, billing, billing_mode, pricing
 from .contract import epoch_of, num
-from .providers import antigravity_sessions, antigravity_usage, cursor_sessions, junie, mimo, mistral_sessions, opencode, zed_sessions
+from .providers import antigravity_sessions, antigravity_usage, cursor_sessions, junie, mimo, mistral_sessions, opencode, qwen, zed_sessions
 from .providers.cline import get_cline_session_records
 from .providers.grok import discover_sessions, grok_home
 from .providers.muse import sessions_root as muse_sessions_root
@@ -946,6 +946,31 @@ def _junie_targets():
     return [{"provider": "junie", "id": row["id"], "cwd": row["directory"]} for row in junie.read_sessions()]
 
 
+def _qwen_entries(*, include_all=False):
+    rows = []
+    for record in qwen.read_sessions():
+        folder = qwen.workspace(record["directory"])
+        entry = _entry(
+            "qwen",
+            _clip_title(record["title"]) or folder or "Qwen Code",
+            record["lastActivity"],
+            session_name=", ".join(sorted({bucket["model"] for bucket in record["usage"]})),
+            detail=folder,
+            # `qwen --resume` does not open an archived session.
+            session_id="" if record["archived"] else record["id"],
+            project=folder,
+        )
+        if entry is not None:
+            if record["usage"]:
+                entry["tokens"] = sum(bucket[key] for bucket in record["usage"] for key in qwen.TOKEN_FIELDS)
+            rows.append(entry)
+    return rows if include_all else rows[:_MAX_SESSIONS]
+
+
+def _qwen_targets():
+    return [{"provider": "qwen", "id": row["id"], "cwd": row["directory"]} for row in qwen.read_sessions() if not row["archived"]]
+
+
 def _mimo_targets():
     return [
         {
@@ -1187,6 +1212,7 @@ _RESUME_SPECS = {
     "opencode": {"bin": "opencode", "cmd": ["--session", "{id}"]},
     "mimo": {"bin": "mimo", "cmd": ["--session", "{id}"]},
     "junie": {"bin": "junie", "cmd": ["--session-id", "{id}"]},
+    "qwen": {"bin": "qwen", "cmd": ["--resume", "{id}"]},
     "antigravity": {"bin": "agy", "cmd": ["--conversation", "{id}"]},
     "grok": {"bin": "grok", "cmd": ["--resume", "{id}"]},
     "cline": {"bin": "cline", "cmd": ["--id", "{id}"]},
@@ -1230,6 +1256,7 @@ SESSION_COLLECTORS = {
     "mistral": "_mistral_entries",
     "cursor": "_cursor_entries",
     "junie": "_junie_entries",
+    "qwen": "_qwen_entries",
     "zed": "_zed_entries",
 }
 
@@ -1376,6 +1403,7 @@ def collect_open_targets():
         _opencode_targets,
         _mimo_targets,
         _junie_targets,
+        _qwen_targets,
         _antigravity_targets,
     ):
         try:

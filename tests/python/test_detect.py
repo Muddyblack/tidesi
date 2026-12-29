@@ -93,13 +93,14 @@ class ProviderDetectionTest(IsolatedHomeTest):
         self.install("path-bin/claude")
         self.install("path-bin/mimo")
         self.install("path-bin/junie")
+        self.install("path-bin/qwen")
         with (
             mock.patch.object(builtins, "open", side_effect=AssertionError("detection read file contents")),
             mock.patch.object(socket, "create_connection", side_effect=AssertionError("detection used network")),
             mock.patch.object(subprocess, "run", side_effect=AssertionError("detection ran a subprocess")),
             mock.patch.object(sqlite3, "connect", side_effect=AssertionError("detection opened SQLite")),
         ):
-            self.assertEqual(detect.detect_providers(), ["claude", "mimo", "junie"])
+            self.assertEqual(detect.detect_providers(), ["claude", "mimo", "junie", "qwen"])
 
 
 class ProviderDefaultsTest(IsolatedHomeTest):

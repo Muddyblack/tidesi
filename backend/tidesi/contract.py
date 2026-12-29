@@ -38,6 +38,7 @@ PROVIDER_ICONS = {
     "opencode": "opencode-color.svg",
     "mimo": "mimo.svg",
     "junie": "junie.svg",
+    "qwen": "qwen-color.svg",
     "jetbrains": "jetbrains.svg",
     "windsurf": "windsurf.svg",
     "pi": "pi.svg",

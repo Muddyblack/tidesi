@@ -41,6 +41,7 @@ SOURCE_REGISTRY: Final = (
     ("mistral", "Mistral"),
     ("cursor", "Cursor"),
     ("junie", "Junie"),
+    ("qwen", "Qwen Code"),
     ("zed", "Zed Editor"),
 )
 

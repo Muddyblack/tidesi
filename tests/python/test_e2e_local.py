@@ -23,6 +23,12 @@ class SessionFileE2ETest(E2ETest):
         self.write(f".junie/sessions/{session}/events.jsonl", json.dumps(event))
         self.assertEqual(self.provider("junie")["details"]["stats"]["totalTokens"], 120)
 
+    def test_qwen_session(self):
+        usage = {"promptTokenCount": 100, "candidatesTokenCount": 20, "thoughtsTokenCount": 5, "totalTokenCount": 120}
+        turn = {"uuid": "turn", "timestamp": "2026-10-01T08:00:00Z", "type": "assistant", "model": "fixture", "usageMetadata": usage}
+        self.write(".qwen/projects/-work-demo/chats/e2e.jsonl", json.dumps(turn))
+        self.assertEqual(self.provider("qwen")["details"]["stats"]["totalTokens"], 120)
+
     def test_pi_session(self):
         header = {"type": "session", "version": 3, "id": "e2e", "cwd": "/tmp/work/demo"}
         usage = {"input": 100, "output": 20, "cacheRead": 0, "cacheWrite": 0}

@@ -474,7 +474,7 @@ Item {
             return false;
         var p = activeProvider();
         var id = p ? Accounts.baseId(p.id) : "";
-        return p && (id === "claude" || id === "antigravity" || id === "kiro" || id === "openai" || id === "copilot" || id === "muse" || id === "cursor" || id === "cline" || id === "opencode" || id === "mimo" || id === "junie" || id === "pi");
+        return p && (id === "claude" || id === "antigravity" || id === "kiro" || id === "openai" || id === "copilot" || id === "muse" || id === "cursor" || id === "cline" || id === "opencode" || id === "mimo" || id === "junie" || id === "qwen" || id === "pi");
     }
 
     function providerById(id) {

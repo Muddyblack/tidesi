@@ -36,6 +36,7 @@ _CRASH_LABELS = {
     "opencode": ("OpenCode", "#38bdf8"),
     "mimo": ("MiMo Code", "#E8E8E8"),
     "junie": ("Junie", "#48e054"),
+    "qwen": ("Qwen Code", "#8a85ff"),
     "jetbrains": ("JetBrains AI", "#e6e6e6"),
     "windsurf": ("Windsurf", "#34e8bb"),
     "pi": ("Pi", "#d4d4d8"),
