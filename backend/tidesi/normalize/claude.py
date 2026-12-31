@@ -52,6 +52,28 @@ def tier_label(raw):
     return " ".join(str(w) for w in words)
 
 
+def claude_plan(creds, profile):
+    """(plan, rate-limit tier) of the login, from the account profile where it
+    names a plan.
+
+    ``subscriptionType`` in .credentials.json dates from the last sign-in: a
+    token refresh carries it over, so after a plan change it still names the
+    old plan. Claude Code refetches the profile in .claude.json on its own.
+    A profile of another organisation says nothing about this login.
+    """
+    oauth = creds.get("claudeAiOauth") or {}
+    plan = oauth.get("subscriptionType") or ""
+    tier = oauth.get("rateLimitTier") or ""
+    org = creds.get("organizationUuid") or ""
+    prefix, _, current = (profile.get("organizationType") or "").partition("_")
+    if not oauth.get("accessToken") or prefix != "claude" or not current:
+        return plan, tier
+    if org and profile.get("organizationUuid") != org:
+        return plan, tier
+    # The login's tier belongs to the login's plan; it must not outlive it.
+    return current, profile.get("organizationRateLimitTier") or (tier if current == plan else "")
+
+
 def claude_account(base_details, plan):
     """The line under the tabs: tier (or organisation), effort, dream, plan."""
     if plan == "":
@@ -151,6 +173,7 @@ def _normalize_claude(raw):
     oauth = creds.get("claudeAiOauth") or {}
     token = oauth.get("accessToken") or ""
     has_admin = (creds.get("claudeAdminApiKey") or "") != ""
+    plan, tier = claude_plan(creds, inp.get("oauthAccount") or {})
     usage = inp.get("usage")
     # Claude Desktop's own record of the usage it fetched, when there is no
     # Claude Code login to ask with (issue #115).
@@ -167,8 +190,8 @@ def _normalize_claude(raw):
     base_details = {
         "hasOAuth": token != "",
         "hasAdminKey": has_admin,
-        "subscriptionType": oauth.get("subscriptionType") or "",
-        "rateLimitTier": oauth.get("rateLimitTier") or "",
+        "subscriptionType": plan,
+        "rateLimitTier": tier,
         # .credentials.json carries no organisation; .claude.json's account does.
         "organizationUuid": creds.get("organizationUuid") or (inp.get("oauthAccount") or {}).get("organizationUuid") or "",
         "effortLevel": (inp.get("settings") or {}).get("effortLevel") or "",
@@ -228,11 +251,11 @@ def _normalize_claude(raw):
     w_detail = tr("%1 / %2 tokens", w_tokens, w_limit) if w_limit > 0 else ""
 
     r = provider_base("claude", "Claude", "#cc785c", now)
-    r["account"] = claude_account(base_details, base_details["subscriptionType"])
+    r["account"] = claude_account(base_details, plan)
     r["summary"] = {
         "pct": w["session"]["pct"],
         "text": f"{jround(w['session']['pct'])}%",
-        "detail": oauth.get("subscriptionType") or (tr("via Claude Desktop") if desktop is not None else ""),
+        "detail": plan or (tr("via Claude Desktop") if desktop is not None else ""),
         "hasChart": True,
     }
     r["quotaWindows"] = [

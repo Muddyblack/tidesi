@@ -197,6 +197,44 @@ class ClaudeIdentityTest(unittest.TestCase):
         self.assertEqual(result["details"]["organizationUuid"], "o1")
 
 
+class ClaudePlanTest(unittest.TestCase):
+    """The login keeps the plan of the last sign-in; the account has today's."""
+
+    PRO = {"organizationType": "claude_pro", "organizationRateLimitTier": "default_claude_ai", "organizationUuid": "o1"}
+
+    def details(self, profile, **credentials):
+        login = {"accessToken": "t", "subscriptionType": "max", "rateLimitTier": "default_claude_max_5x"}
+        inputs = {
+            "credentials": {"claudeAiOauth": login, **credentials},
+            "oauthAccount": profile,
+            "usage": {"five_hour": {"utilization": 17}, "seven_day": {"utilization": 82}},
+        }
+        result = normalize_claude({"id": "claude", "now": NOW, "inputs": inputs})
+        return result["summary"]["detail"], result["details"]["subscriptionType"], result["details"]["rateLimitTier"]
+
+    def test_the_account_names_the_plan_after_a_change(self):
+        self.assertEqual(self.details(self.PRO), ("pro", "pro", "default_claude_ai"))
+        self.assertEqual(self.details(self.PRO, organizationUuid="o1"), ("pro", "pro", "default_claude_ai"))
+
+    def test_the_tier_of_the_old_plan_does_not_outlive_it(self):
+        self.assertEqual(self.details({"organizationType": "claude_pro"}), ("pro", "pro", ""))
+        self.assertEqual(self.details({"organizationType": "claude_max"}), ("max", "max", "default_claude_max_5x"))
+
+    def test_the_login_is_the_fallback(self):
+        login = ("max", "max", "default_claude_max_5x")
+        for profile in ({}, {"organizationType": "api"}, {"organizationType": "claude_"}):
+            with self.subTest(profile=profile):
+                self.assertEqual(self.details(profile), login)
+        self.assertEqual(self.details(self.PRO, organizationUuid="o2"), login)
+
+    def test_the_plan_fields_are_read_from_claude_json(self):
+        home = tempfile.mkdtemp()
+        with open(os.path.join(home, ".claude.json"), "w", encoding="utf-8") as fh:
+            json.dump({"oauthAccount": self.PRO}, fh)
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": home}):
+            self.assertEqual(claude_credentials.get_claude_account(), self.PRO)
+
+
 class OtherProvidersTest(unittest.TestCase):
     def test_codex_is_its_chatgpt_account_and_not_a_token(self):
         raw = {
