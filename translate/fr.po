@@ -2140,6 +2140,14 @@ msgstr ""
 
 #: ui/StatsSection.qml
 msgid ""
+"No Qwen Code sessions yet.\n"
+"Run the qwen CLI and its session files in ~/.qwen will appear here."
+msgstr ""
+"Aucune session Qwen Code pour le moment.\n"
+"Lancez la CLI qwen : ses fichiers de session dans ~/.qwen apparaîtront ici."
+
+#: ui/StatsSection.qml
+msgid ""
 "No Pi or OMP sessions yet.\n"
 "Run Pi or OMP and the token usage in its session files will appear here."
 msgstr ""

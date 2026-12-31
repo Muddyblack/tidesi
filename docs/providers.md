@@ -93,8 +93,8 @@ pricing the full history against that model would be misleading.
 
 ## Defaults and setup per provider
 
-There are 26 provider IDs in the backend. New shared settings are zero based.
-The one-shot initializer can enable only the 17 providers in the backend's
+There are 27 provider IDs in the backend. New shared settings are zero based.
+The one-shot initializer can enable only the 18 providers in the backend's
 `AUTO_DETECT_PROVIDERS` allowlist when local evidence exists. The other 9 are
 manual-only and need an explicit choice, key, or endpoint. Detection does not
 prove authentication or usability. Each service has its own setup requirement:
@@ -107,6 +107,7 @@ prove authentication or usability. Each service has its own setup requirement:
 | Grok | Grok CLI authenticated with `grok --oauth`; an xAI API key is optional |
 | Kiro | kiro-cli signed in (`kiro-cli login`), or the Kiro IDE signed in at least once |
 | Junie | Junie CLI sessions; authenticate inside Junie using a JetBrains account, Junie token, or BYOK. No key is needed by the widget. Integration is untested. |
+| Qwen Code | Qwen Code sessions, with any sign-in it supports. No key is needed by the widget |
 | Mistral AI | A Mistral API key; vibe CLI is optional and adds local session statistics |
 | OpenRouter | An OpenRouter API key entered in widget settings |
 | Ollama Cloud | Enable the provider, then use an Ollama API key in widget settings or `$OLLAMA_API_KEY`; when enabled, the `ollama-cloud` API-key login from OpenCode can also be read automatically |
@@ -429,7 +430,7 @@ The tab itself is off by default too: enable *Muse* in settings if you use Muse 
 ## Local sessions
 
 The optional Sessions tab (**Settings → Views**) lists recent local activity merged
-from Claude Code, Codex, Grok CLI, Cline, OpenCode, Antigravity, Muse, Mistral Vibe, Cursor, MiMo Code, Junie and Zed Editor: a redacted title
+from Claude Code, Codex, Grok CLI, Cline, OpenCode, Antigravity, Muse, Mistral Vibe, Cursor, MiMo Code, Junie, Qwen Code and Zed Editor: a redacted title
 preview, the workspace/session name, active/idle state and recency only — source paths,
 raw session IDs, and transcript contents never leave the backend
 (`get-ai-usage --sessions`). Claude's title is a clipped opening-prompt preview; raw prompt
@@ -526,6 +527,46 @@ quota are unavailable. Session reopening uses `mimo --session <id>`.
 Validated against the installed MiMo Code 0.1.15 schema and synthetic fixtures;
 live paid requests and subscription quota were not tested.
 
+
+## Qwen Code
+
+The `qwen` provider reads the session transcripts Qwen Code writes to
+`projects/<project>/chats/*.jsonl` under `$QWEN_RUNTIME_DIR`, `$QWEN_HOME` or
+`~/.qwen` (`%USERPROFILE%\.qwen` on Windows), in that order. A directory set
+only through `advanced.runtimeOutputDir` in Qwen Code's settings is not found.
+It detects the `qwen` executable, never launches it, and reads no settings or
+credentials.
+
+Every model turn is one record with its own model and token counts:
+
+- Prompt counts include the cached tokens, which are shown as cache reads.
+- Reasoning tokens are part of the output count on some APIs and reported
+  beside it on others. The recorded total decides, so they are counted once.
+- Some servers report only a total. Everything except the reasoning tokens is
+  then shown as input, because the split is not recorded.
+- Subagents write transcripts of their own under `subagents/<session>/`. They
+  count towards the session that started them.
+- `/branch` copies the earlier turns into the new session and marks the copies.
+  Each turn counts once, for the session that ran it, also when a branch is
+  branched again. If that session was deleted, the closest copy counts.
+- Archived sessions count too, but have no resume action, because
+  `qwen --resume` does not open them.
+
+Small helper requests that Qwen Code makes outside a turn are not in its
+transcripts, so totals can be slightly below its own usage statistics. With
+`general.chatRecording` off there is nothing to read.
+
+Qwen Code can use a Qwen subscription, a token or coding plan, another vendor's
+key or a local server, and the transcript does not say who billed a turn. Costs
+therefore stay unavailable. Subscription quota is not read.
+
+**Verification:** checked against transcripts written by Qwen Code 0.34.0 on
+Linux with a local OpenAI-compatible server: a resumed session, a background
+subagent and a `/branch`. A session moved to `chats/archive` was read, and
+`qwen --resume` did not find it. Other sign-ins, Windows and macOS were not
+tried. Tests use synthetic transcripts.
+The logo is from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT),
+recoloured to the provider accent.
 
 ## Junie CLI (untested)
 

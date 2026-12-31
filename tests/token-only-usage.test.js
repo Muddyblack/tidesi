@@ -17,7 +17,7 @@ function provider(id, stats) {
 }
 
 test("token-only providers stay visible without inventing dollar costs", () => {
-    for (const id of ["antigravity", "kiro", "pi", "junie", "openai", "claude", "opencode"]) {
+    for (const id of ["antigravity", "kiro", "pi", "junie", "qwen", "openai", "claude", "opencode"]) {
         const rows = FeatureTabs.spendProviderRows([provider(id, {
             totalTokens: 1234, dailySeries: [{ date: dateDaysAgo(0), total: 1234 }],
         })], {});

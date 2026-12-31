@@ -155,6 +155,7 @@ ColumnLayout {
             "deepseek": "deepseek-color.svg",
             "mistral": "mistral-color.svg",
             "openrouter": "openrouter.svg",
+            "qwen": "qwen-color.svg",
             "zai": "zai.svg"
         };
         // An extra account (claude@work) wears its provider's logo.
@@ -181,6 +182,7 @@ ColumnLayout {
             "opencode": Tone.c(Appearance.Palette, "#B7B1B1"),
             "mimo": Tone.c(Appearance.Palette, "#E8E8E8"),
             "junie": "#48e054",
+            "qwen": "#8a85ff",
             "cursor": Tone.c(Appearance.Palette, "#e6e6e6"),
             "copilot": "#8b5cf6",
             "kimi": "#1e3a8a",

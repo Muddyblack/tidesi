@@ -23,6 +23,7 @@ from .openai import normalize_openai
 from .opencode import normalize_opencode
 from .openrouter import normalize_openrouter
 from .pi import normalize_pi
+from .qwen import normalize_qwen
 from .selfhosted import normalize_selfhosted
 from .windsurf import normalize_windsurf
 from .zai import normalize_zai
@@ -48,6 +49,7 @@ _DISPATCH = {
     "opencode": normalize_opencode,
     "mimo": normalize_mimo,
     "junie": normalize_junie,
+    "qwen": normalize_qwen,
     "jetbrains": normalize_jetbrains,
     "windsurf": normalize_windsurf,
     "pi": normalize_pi,

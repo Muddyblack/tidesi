@@ -48,6 +48,7 @@ from .providers.opencode import usage_snapshot as get_opencode_usage
 from .providers.opencode_account import resolve_account
 from .providers.openrouter import get_openrouter_usage
 from .providers.pi import usage_snapshot as get_pi_usage
+from .providers.qwen import usage_snapshot as get_qwen_usage
 from .providers.windsurf import get_windsurf_usage
 from .providers.zai import get_zai_usage
 from .providers.zed import get_zed_usage
@@ -341,6 +342,7 @@ _SIMPLE = {
     "cline": get_cline_sessions,
     "mimo": get_mimo_usage,
     "junie": get_junie_usage,
+    "qwen": get_qwen_usage,
     "jetbrains": get_jetbrains_usage,
     "windsurf": get_windsurf_usage,
     "pi": get_pi_usage,
