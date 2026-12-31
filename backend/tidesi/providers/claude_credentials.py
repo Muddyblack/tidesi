@@ -39,13 +39,22 @@ def claude_global_config_path():
 
 # The fields of ``oauthAccount`` worth reading; the file holds a great deal
 # more (projects, tips, history) that has no business in an envelope.
-_ACCOUNT_FIELDS = ("accountUuid", "emailAddress", "organizationUuid", "organizationName", "displayName")
+_ACCOUNT_FIELDS = (
+    "accountUuid",
+    "emailAddress",
+    "organizationUuid",
+    "organizationName",
+    "displayName",
+    "organizationType",
+    "organizationRateLimitTier",
+)
 
 
 def get_claude_account():
     """Who the login in this config directory belongs to, from ``.claude.json``:
     ``{accountUuid, emailAddress, organizationUuid, organizationName,
-    displayName}`` (the ones present), or {} when it does not say.
+    displayName, organizationType, organizationRateLimitTier}`` (the ones
+    present), or {} when it does not say.
 
     Read, never written. Claude Code updates the file whenever it signs in,
     so it changes with the login in ``.credentials.json``."""

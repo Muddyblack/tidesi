@@ -531,7 +531,8 @@ needs in order to call the plan endpoints.
 
 ## `details` per provider
 
-**claude** — `hasOAuth`, `hasAdminKey`, `subscriptionType`, `rateLimitTier`,
+**claude** — `hasOAuth`, `hasAdminKey`, `subscriptionType`, `rateLimitTier`
+(both from the account in `.claude.json`, else from the login),
 `organizationUuid`, `effortLevel`, `autoDream`, `session`/`weekly`
 (`available`, `pct`, `resetAt`, `tokensUsed`, `tokenLimit`), `scopedWeekly`
 (one entry per `weekly_scoped` limit — a narrower week that runs alongside the
