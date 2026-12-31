@@ -7,7 +7,8 @@ reasoning tokens depends on the API, so the recorded total decides.
 
 Subagents write transcripts of their own, which the parent does not repeat.
 ``/branch`` copies the parent's records, usage included, into the new session
-under the same uuid, so a turn is counted once across all sessions.
+under the same uuid and marks each copy with ``forkedFrom``, so a turn is
+counted once, for the session that holds the unmarked record.
 """
 
 import json
@@ -17,6 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 
 TOKEN_FIELDS = ("input", "output", "cacheRead", "reasoning")
+HOOK_CONTEXT = ("<qwen:user-prompt-submit-context>", "</qwen:user-prompt-submit-context>")
 
 
 def projects_root():
@@ -45,8 +47,13 @@ def _tokens(usage):
     prompt = _count(usage.get("promptTokenCount"))
     output = _count(usage.get("candidatesTokenCount"))
     thoughts = _count(usage.get("thoughtsTokenCount"))
+    total = _count(usage.get("totalTokenCount"))
+    if not prompt and not output:
+        # Some servers report only a total, and Qwen Code then leaves both counts
+        # out. The split is unknown, so all but the reasoning goes to the prompt.
+        prompt = max(total - thoughts, 0)
     cached = min(_count(usage.get("cachedContentTokenCount")), prompt)
-    generated = _count(usage.get("totalTokenCount")) - prompt
+    generated = total - prompt
     if not output <= generated <= output + thoughts:
         # No usable total. OpenAI-compatible APIs, Qwen's own included, count
         # reasoning as output; only a larger reasoning count rules that out.
@@ -58,9 +65,16 @@ def _tokens(usage):
 
 
 def _prompt_text(record):
+    payload = record.get("systemPayload")
+    typed = _text(payload.get("displayText")) if isinstance(payload, dict) else ""
+    if typed:
+        return typed
     message = record.get("message")
     parts = message.get("parts") if isinstance(message, dict) else None
     texts = [_text(part.get("text")) for part in parts if isinstance(part, dict)] if isinstance(parts, list) else []
+    # A prompt-submit hook adds its output as a last part of its own.
+    if len(texts) > 1 and texts[-1].strip().startswith(HOOK_CONTEXT[0]) and texts[-1].strip().endswith(HOOK_CONTEXT[1]):
+        texts.pop()
     return " ".join(text for text in texts if text)
 
 
@@ -70,7 +84,6 @@ def _read_transcript(path, mtime_ns, size, ctime_ns):
     turns = []
     created = last_activity = 0
     prompt = title = directory = ""
-    forked = False
     try:
         with open(path, encoding="utf-8", errors="replace") as stream:
             for line in stream:
@@ -84,7 +97,6 @@ def _read_transcript(path, mtime_ns, size, ctime_ns):
                 created = min(created, at) if created and at else created or at
                 last_activity = max(last_activity, at)
                 directory = directory or _text(record.get("cwd"))
-                forked = forked or isinstance(record.get("forkedFrom"), dict)
                 kind = record.get("type")
                 if kind == "user" and not prompt and not record.get("subtype"):
                     prompt = _prompt_text(record)[:200]
@@ -94,7 +106,9 @@ def _read_transcript(path, mtime_ns, size, ctime_ns):
                 elif kind == "assistant" and isinstance(record.get("usageMetadata"), dict):
                     tokens = _tokens(record["usageMetadata"])
                     if tokens:
-                        turns.append((_text(record.get("uuid")), _text(record.get("model")), at, tokens))
+                        origin = record.get("forkedFrom")
+                        copied_from = _text(origin.get("sessionId")) if isinstance(origin, dict) else None
+                        turns.append((_text(record.get("uuid")), _text(record.get("model")), at, tokens, copied_from))
     except OSError:
         pass
     return {
@@ -103,7 +117,6 @@ def _read_transcript(path, mtime_ns, size, ctime_ns):
         "lastActivity": last_activity,
         "title": title or prompt,
         "directory": directory,
-        "forked": forked,
     }
 
 
@@ -125,6 +138,23 @@ def _agent_model(path):
     return _text(meta.get("model")) if isinstance(meta, dict) else ""
 
 
+def _turn_owners(found):
+    """Map each turn's uuid to the index of the one session that counts it."""
+    held = []
+    for index, (session_id, _archived, _transcript, sources) in enumerate(found):
+        for source, _model in sources:
+            held.extend((index, session_id, uuid, copied_from) for uuid, *_rest, copied_from in source["turns"])
+    holders = {(session_id, uuid) for _index, session_id, uuid, _copied_from in held}
+    owners = {}
+    for index, _session_id, uuid, copied_from in held:
+        # The unmarked record is the original. Once that is deleted, the copy
+        # whose own source is gone too is the closest one left.
+        distance = 0 if copied_from is None else 2 if (copied_from, uuid) in holders else 1
+        rank = (distance, found[index][2]["createdAt"], index)
+        owners[uuid] = min(owners.get(uuid, rank), rank)
+    return {uuid: rank[-1] for uuid, rank in owners.items()}
+
+
 def read_sessions():
     found = []
     root = projects_root()
@@ -141,15 +171,15 @@ def read_sessions():
                 sources.append((child, _agent_model(agent)))
         found.append((path.stem, archived, transcript, sources))
 
+    owners = _turn_owners(found)
     seen = set()
     sessions = []
-    # Originals first, so a copied turn stays with the session that ran it.
-    for session_id, archived, transcript, sources in sorted(found, key=lambda row: (row[2]["forked"], row[2]["createdAt"])):
-        fallback = next((model for _uuid, model, _at, _tokens in transcript["turns"] if model), "")
+    for index, (session_id, archived, transcript, sources) in enumerate(found):
+        fallback = next((model for _uuid, model, *_rest in transcript["turns"] if model), "")
         usage = []
         for source, source_model in sources:
-            for uuid, model, at, tokens in source["turns"]:
-                if uuid and uuid in seen:
+            for uuid, model, at, tokens, _copied_from in source["turns"]:
+                if uuid and (uuid in seen or owners[uuid] != index):
                     continue
                 seen.add(uuid)
                 usage.append(

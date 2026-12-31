@@ -542,10 +542,13 @@ Every model turn is one record with its own model and token counts:
 - Prompt counts include the cached tokens, which are shown as cache reads.
 - Reasoning tokens are part of the output count on some APIs and reported
   beside it on others. The recorded total decides, so they are counted once.
+- Some servers report only a total. Everything except the reasoning tokens is
+  then shown as input, because the split is not recorded.
 - Subagents write transcripts of their own under `subagents/<session>/`. They
   count towards the session that started them.
-- `/branch` copies the earlier turns into the new session. They stay with the
-  original and are not counted again.
+- `/branch` copies the earlier turns into the new session and marks the copies.
+  Each turn counts once, for the session that ran it, also when a branch is
+  branched again. If that session was deleted, the closest copy counts.
 - Archived sessions count too, but have no resume action, because
   `qwen --resume` does not open them.
 

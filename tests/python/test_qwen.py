@@ -13,6 +13,7 @@ from tidesi.providers import qwen
 NOW = 1790841600
 SID = "472b832e-d0ba-4265-8d43-a051e5d10d63"
 FORK = "9fbb4894-734f-48a7-9a43-f56d48b68a00"
+NESTED = "11111111-734f-48a7-9a43-f56d48b68a00"  # sorts before both
 PROJECT = ".qwen/projects/-work-demo"
 
 
@@ -39,6 +40,9 @@ class QwenTest(IsolatedHomeTest):
     def normalized(self):
         return normalize_qwen({"id": "qwen", "now": NOW, "inputs": {"usage": qwen.usage_snapshot()}})
 
+    def session_tokens(self):
+        return {row["id"]: sum(bucket[key] for bucket in row["usage"] for key in qwen.TOKEN_FIELDS) for row in qwen.read_sessions()}
+
     def test_turns_are_split_into_additive_buckets(self):
         self.seed(prompt(), turn(), turn("a2"))
         stats = self.normalized()["details"]["stats"]
@@ -58,6 +62,16 @@ class QwenTest(IsolatedHomeTest):
                 self.seed(prompt(), row)
                 self.assertEqual(self.normalized()["details"]["stats"]["totalTokens"], expected)
 
+    def test_turn_with_only_a_total_is_counted(self):
+        for name, thoughts, reasoning in (("no reasoning", 0, 0), ("some reasoning", 30, 30), ("more reasoning than the total", 900, 500)):
+            with self.subTest(name):
+                row = turn(thoughts=thoughts, cached=0, total=500)
+                del row["usageMetadata"]["promptTokenCount"], row["usageMetadata"]["candidatesTokenCount"]
+                self.seed(prompt(), row)
+                bucket = qwen.read_sessions()[0]["usage"][0]
+                expected = {"input": 500 - reasoning, "output": 0, "cacheRead": 0, "reasoning": reasoning}
+                self.assertEqual({key: bucket[key] for key in qwen.TOKEN_FIELDS}, expected)
+
     def test_subagent_transcripts_count_towards_their_session(self):
         self.seed(prompt(), turn())
         agent = f"{PROJECT}/subagents/{SID}/agent-Explore-x"
@@ -72,11 +86,34 @@ class QwenTest(IsolatedHomeTest):
         copied = {"forkedFrom": {"sessionId": SID, "messageUuid": "a1"}}
         fork = f"{PROJECT}/chats/{FORK}.jsonl"
         self.seed(prompt(**copied), turn(**copied), turn("b1", prompt_tokens=10, output=1, thoughts=0, cached=0), path=fork)
-        tokens = {row["id"]: sum(bucket[key] for bucket in row["usage"] for key in qwen.TOKEN_FIELDS) for row in qwen.read_sessions()}
-        self.assertEqual(tokens, {SID: 120, FORK: 11})
+        self.assertEqual(self.session_tokens(), {SID: 120, FORK: 11})
         # With the original gone, the copy is the only record of those turns.
         (self.home / PROJECT / "chats" / f"{SID}.jsonl").unlink()
         self.assertEqual(self.normalized()["details"]["stats"]["totalTokens"], 131)
+
+    def test_branch_of_a_branch_leaves_each_turn_with_its_session(self):
+        def small(uuid, tokens, **fields):
+            return turn(uuid, prompt_tokens=tokens, output=0, thoughts=0, cached=0, **fields)
+
+        def copied(source, uuid):
+            return {"forkedFrom": {"sessionId": source, "messageUuid": uuid}}
+
+        chats = f"{PROJECT}/chats"
+        self.seed(prompt(), small("a1", 100))
+        self.seed(prompt(**copied(SID, "u1")), small("a1", 100, **copied(SID, "a1")), small("b1", 7), path=f"{chats}/{FORK}.jsonl")
+        self.seed(
+            prompt(**copied(FORK, "u1")),
+            small("a1", 100, **copied(FORK, "a1")),
+            small("b1", 7, **copied(FORK, "b1")),
+            small("c1", 1),
+            path=f"{chats}/{NESTED}.jsonl",
+        )
+        self.assertEqual(self.session_tokens(), {SID: 100, FORK: 7, NESTED: 1})
+        # Without the original, its turns stay with the branch made from it.
+        (self.home / chats / f"{SID}.jsonl").unlink()
+        self.assertEqual(self.session_tokens(), {FORK: 107, NESTED: 1})
+        (self.home / chats / f"{FORK}.jsonl").unlink()
+        self.assertEqual(self.session_tokens(), {NESTED: 108})
 
     def test_malformed_lines_and_counts_keep_valid_data(self):
         bad = turn("a2", prompt_tokens=-1, output=True, thoughts=None, cached=1.5, total="x")
@@ -120,6 +157,25 @@ class QwenTest(IsolatedHomeTest):
         titles = [record("system", f"t{i}", subtype="custom_title", systemPayload={"customTitle": name}) for i, name in enumerate(("Old", "New"))]
         self.seed(prompt(), turn(), *titles)
         self.assertEqual(sessions._qwen_entries()[0]["title"], "New")
+
+    def test_hook_context_stays_out_of_the_title(self):
+        context = {"text": "<qwen:user-prompt-submit-context>\nprivate hook text\n</qwen:user-prompt-submit-context>"}
+        cases = {
+            "display text": ([{"text": "hi"}, context], {"displayText": "hi", "hookContext": "private hook text"}, "hi"),
+            "display text beside an expanded file": (
+                [{"text": "hi @a.py"}, {"text": "file body"}],
+                {"displayText": "hi @a.py", "hookContext": ""},
+                "hi @a.py",
+            ),
+            "no payload": ([{"text": "hi"}, context], None, "hi"),
+            "empty display text": ([{"text": "hi"}, context], {"displayText": "", "hookContext": "private hook text"}, "hi"),
+            "tag typed by the user": ([context], None, context["text"]),
+        }
+        for name, (parts, payload, expected) in cases.items():
+            with self.subTest(name):
+                row = record("user", "u1", message={"role": "user", "parts": parts}, **({"systemPayload": payload} if payload else {}))
+                self.seed(row, turn())
+                self.assertEqual(qwen.read_sessions()[0]["title"], expected)
 
     def test_runtime_dir_wins_over_qwen_home(self):
         self.seed(prompt(), turn(), path=f"runtime/projects/p/chats/{SID}.jsonl")
