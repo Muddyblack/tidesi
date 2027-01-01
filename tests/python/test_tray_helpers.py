@@ -3,8 +3,10 @@ after a refresh, and the single-instance name. Needs PySide6 (app.py imports
 it), but no display."""
 
 import importlib.util
+import json
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -47,6 +49,59 @@ class RestoreEnvironTest(unittest.TestCase):
         self.assertEqual(dict(os.environ), saved)
         # PATH and the rest were never taken away, not even for a moment.
         self.assertEqual(deleted, ["TIDESI_TEST_ADDED"])
+
+
+@unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")
+class CosmicPlatformTest(unittest.TestCase):
+    def pick(self, layer_shell, **env):
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(app, "_has_layer_shell_qml", return_value=layer_shell),
+        ):
+            return app._cosmic_platform()
+
+    def test_layer_shell_needs_wayland_and_the_module(self):
+        both = {"WAYLAND_DISPLAY": "wayland-1", "DISPLAY": ":0"}
+        self.assertEqual(self.pick(True, **both), "wayland")
+        self.assertEqual(self.pick(False, **both), "xcb")
+        self.assertEqual(self.pick(True, DISPLAY=":0"), "xcb")
+        self.assertIsNone(self.pick(False, WAYLAND_DISPLAY="wayland-1"))
+
+    def test_finds_the_module_on_the_import_path(self):
+        with tempfile.TemporaryDirectory() as root:
+            module = os.path.join(root, "org", "kde", "layershell")
+            os.makedirs(module)
+            env = {"QML_IMPORT_PATH": root, "QML2_IMPORT_PATH": ""}
+            with mock.patch.dict(os.environ, env), mock.patch.object(app.QLibraryInfo, "path", return_value=""):
+                self.assertFalse(app._has_layer_shell_qml())
+                with open(os.path.join(module, "qmldir"), "w", encoding="utf-8"):
+                    pass
+                self.assertTrue(app._has_layer_shell_qml())
+
+
+@unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")
+class CosmicPublishTest(unittest.TestCase):
+    def test_writes_a_group_per_provider(self):
+        state = {
+            "icon": "file:///icons/kiro.svg",
+            "slots": [{"pct": 9}],
+            "groups": [
+                {"icon": "file:///icons/kiro.svg", "slots": [{"pct": 9}]},
+                {"icon": "", "slots": [{"pct": 10}]},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            target = os.path.join(root, "pill.json")
+            with mock.patch.object(app, "COSMIC_STATE", target):
+                app.CosmicHost._publish(app.CosmicHost.__new__(app.CosmicHost), json.dumps(state))
+            with open(target, encoding="utf-8") as fh:
+                written = json.load(fh)
+        self.assertEqual(os.path.basename(written["icon"]), "kiro-symbolic.svg")
+        self.assertEqual([s["pct"] for s in written["slots"]], [9])
+        self.assertEqual(
+            [(os.path.basename(g["icon"]), g["slots"][0]["pct"]) for g in written["groups"]],
+            [("kiro-symbolic.svg", 9), (app.ICON_PATH.name, 10)],
+        )
 
 
 @unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")

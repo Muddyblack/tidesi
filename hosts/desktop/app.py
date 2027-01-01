@@ -485,6 +485,7 @@ except ImportError:
 
 from PySide6.QtCore import (  # noqa: E402
     Property,
+    QLibraryInfo,
     QLocale,
     QObject,
     QPoint,
@@ -513,7 +514,7 @@ from PySide6.QtGui import (  # noqa: E402
     QPixmap,
 )
 from PySide6.QtNetwork import QLocalServer, QLocalSocket  # noqa: E402
-from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent  # noqa: E402
 
 # Imported for its side effect as much as its name: with QtQuick loaded, the
 # engine's root comes back as a QQuickWindow (grabWindow() and all) instead of
@@ -1007,7 +1008,8 @@ class Backend(QObject):
     def publishTrayState(self, state):
         """The QML side knows which tab is active; it tells the tray what to show,
         as JSON: {"style": TRAY_STYLES key, "floatingPill": bool, "icon": logo
-        URL, "tooltip": str, "slots": [{pct, color, text, tooltip}]}."""
+        URL, "tooltip": str, "slots": [{pct, color, text, tooltip}],
+        "groups": [{icon, slots}]}, a group per provider the panel shows."""
         self.trayStateChanged.emit(state)
 
     @Slot()
@@ -1680,11 +1682,53 @@ class TrayApp:
         self.window.setY(clamp(y, area.top() + gap, area.bottom() - h - gap))
 
 
+# COSMIC centres ordinary windows and ignores the position they ask for, so the
+# popup is a layer-shell surface there: top right, below the panel.
+_LAYER_QML = b"""
+import QtQuick
+import org.kde.layershell as LayerShell
+QtObject {
+    function attach(target) {
+        const layer = target.LayerShell.Window;
+        layer.scope = "tidesi";
+        layer.layer = LayerShell.Window.LayerTop;
+        layer.anchors = LayerShell.Window.AnchorTop | LayerShell.Window.AnchorRight;
+        layer.margins.top = 8;
+        layer.margins.right = 8;
+        layer.keyboardInteractivity = LayerShell.Window.KeyboardInteractivityOnDemand;
+        // The screen in use; screenConfiguration is its name before Plasma 6.6.
+        if ("wantsToBeOnActiveScreen" in layer)
+            layer.wantsToBeOnActiveScreen = true;
+        else
+            layer.screenConfiguration = LayerShell.Window.ScreenFromCompositor;
+        return true;
+    }
+}
+"""
+
+
+def _has_layer_shell_qml():
+    """Whether Qt finds layer-shell-qt's QML module (org.kde.layershell)."""
+    roots = [QLibraryInfo.path(QLibraryInfo.LibraryPath.QmlImportsPath)]
+    for key in ("QML_IMPORT_PATH", "QML2_IMPORT_PATH"):
+        roots += os.environ.get(key, "").split(os.pathsep)
+    return any(root and os.path.isfile(os.path.join(root, "org", "kde", "layershell", "qmldir")) for root in roots)
+
+
+def _cosmic_platform():
+    """The Qt platform that lets the popup open under the pill: Wayland with
+    layer-shell-qt, else XWayland, where a window can place itself
+    (CosmicHost._place). None leaves the choice to Qt."""
+    if os.environ.get("WAYLAND_DISPLAY") and _has_layer_shell_qml():
+        return "wayland"
+    return "xcb" if os.environ.get("DISPLAY") else None
+
+
 class CosmicHost:
     """COSMIC: the panel pill is a native applet (hosts/cosmic), so there is no
     tray icon and no floating pill here. This publishes what the pill shows to
-    a small file the applet watches, and shows the popup as an ordinary window
-    when the applet (or a second `tidesi`) asks for it."""
+    a small file the applet watches, and shows the popup when the applet (or a
+    second `tidesi`) asks for it."""
 
     REOPEN_GRACE = TrayApp.REOPEN_GRACE
 
@@ -1693,10 +1737,11 @@ class CosmicHost:
         self.backend = backend
         self.window = engine.rootObjects()[0]
         self._hidden_at = 0.0
+        self._layer = self._attach_layer_shell(engine)
         backend.trayStateChanged.connect(self._publish)
         self.window.activeChanged.connect(lambda: QTimer.singleShot(150, self._hide_if_left))
-        # Under the pill, top right, like the other hosts' popups — or where the
-        # user last dragged it.
+        # Under the pill, top right, like the other hosts' popups — or, through
+        # XWayland, where the user last dragged it.
         self._syncing = False
         self._moved = self._load_position()
         self.window.widthChanged.connect(self._place)
@@ -1704,6 +1749,18 @@ class CosmicHost:
         self.window.yChanged.connect(self._on_moved)
 
     POSITION_FILE = "cosmic-popup-position.json"
+
+    def _attach_layer_shell(self, engine):
+        if not QGuiApplication.platformName().startswith("wayland"):
+            return None
+        component = QQmlComponent(engine)
+        component.setData(_LAYER_QML, QUrl())
+        helper = component.create()
+        if helper is None:
+            print(f"Tidesi: no layer-shell popup: {component.errorString()}", file=sys.stderr)
+            return None
+        helper.attach(self.window)
+        return helper
 
     def _load_position(self):
         try:
@@ -1714,7 +1771,7 @@ class CosmicHost:
             return None
 
     def _on_moved(self):
-        if self._syncing or not self.window.isVisible():
+        if self._layer or self._syncing or not self.window.isVisible():
             return
         self._moved = (self.window.x(), self.window.y())
         with contextlib.suppress(OSError):
@@ -1724,7 +1781,10 @@ class CosmicHost:
 
     def _place(self):
         if QGuiApplication.platformName() != "xcb":
-            return  # Wayland: the compositor decides
+            # Wayland: the compositor decides. Leave room for the panel.
+            screen = self.window.screen() or QGuiApplication.primaryScreen()
+            self.window.setProperty("screenAvailableHeight", screen.geometry().height() - 56)
+            return
         self._syncing = True
         try:
             # Grow up to the free height of the screen it opens on (Main.qml).
@@ -1742,33 +1802,38 @@ class CosmicHost:
         finally:
             self._syncing = False
 
+    @staticmethod
+    def _logo_file(logo):
+        """The file the applet tints for a provider's logo URL."""
+        logo = logo or ""
+        if logo.startswith("file://"):
+            logo = QUrl(logo).toLocalFile()
+        if not logo:
+            return str(ICON_PATH)
+        # The tile versions would fill the whole pill icon; the desktop tray
+        # swaps in the tile-less ones too.
+        name = os.path.basename(logo)
+        tileless = {"antigravity-color.svg": "antigravity-symbolic.svg", "kiro.svg": "kiro-symbolic.svg"}
+        return os.path.join(os.path.dirname(logo), tileless.get(name, name))
+
     def _publish(self, text):
         try:
             state = json.loads(text)
         except ValueError:
             return
         # The applet colours and sizes the numbers itself; it needs the values,
-        # the logo to tint, and the tooltip.
-        logo = state.get("icon") or ""
-        if logo.startswith("file://"):
-            logo = QUrl(logo).toLocalFile()
-        # The tile versions would fill the whole pill icon; the desktop tray
-        # swaps in the tile-less ones too.
-        logo = (
-            os.path.join(
-                os.path.dirname(logo),
-                {"antigravity-color.svg": "antigravity-symbolic.svg", "kiro.svg": "kiro-symbolic.svg"}.get(
-                    os.path.basename(logo), os.path.basename(logo)
-                ),
-            )
-            if logo
-            else logo
-        )
+        # the logos to tint, and the tooltip. `slots` and `icon` are the first
+        # provider alone, for an applet older than `groups`.
         shown = {
             "slots": [s for s in state.get("slots") or [] if isinstance(s, dict)],
+            "groups": [
+                {"icon": self._logo_file(g.get("icon")), "slots": [s for s in g.get("slots") or [] if isinstance(s, dict)]}
+                for g in state.get("groups") or []
+                if isinstance(g, dict)
+            ],
             "warnPct": _number(state.get("warnPct"), _WARN_PCT),
             "criticalPct": _number(state.get("criticalPct"), _CRITICAL_PCT),
-            "icon": logo or str(ICON_PATH),
+            "icon": self._logo_file(state.get("icon")),
             "tooltip": state.get("tooltip") or APP_NAME,
         }
         with contextlib.suppress(OSError):
@@ -2263,11 +2328,10 @@ def main(argv):
     if (selftest or screenshot) and not os.environ.get("QT_QPA_PLATFORM"):
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     cosmic = "--cosmic" in argv or "COSMIC" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
-    if cosmic and not os.environ.get("QT_QPA_PLATFORM") and os.environ.get("DISPLAY"):
-        # Wayland lets a window choose neither its place nor to stay put; the
-        # popup has to open under the pill, so it runs through XWayland, where
-        # it can (CosmicHost._place).
-        os.environ["QT_QPA_PLATFORM"] = "xcb"
+    if cosmic and not os.environ.get("QT_QPA_PLATFORM"):
+        platform = _cosmic_platform()
+        if platform:
+            os.environ["QT_QPA_PLATFORM"] = platform
     # The shared QML styles every control itself on top of Basic; the native
     # Windows style would fight it.
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")

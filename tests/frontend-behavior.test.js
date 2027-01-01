@@ -351,7 +351,7 @@ test("Zed activation and taskbar rotation request only the Zed account provider"
 
     root.refreshTab();
     assert.deepEqual(calls, ["zed"]);
-    assert.match(qmlSource("ui/AppState.qml"), /onPanelProviderIdsChanged: root\.refreshRotatedZedUsage\(\)/);
+    assert.match(qmlSource("ui/AppState.qml"), /onPanelProviderIdsChanged: \{[^}]*root\.refreshRotatedZedUsage\(\)/);
 });
 
 test("repeated Zed activation does not overlap account requests", () => {
@@ -388,7 +388,7 @@ test("rotating the taskbar provider to Zed requests only Zed", () => {
 // A replay only paints a widget that has no live answer yet: once one arrived,
 // a replay that resolves late must leave the live state (and its freshness) alone.
 const hyprlandCost = qmlFunction("ui/SessionsPage.qml", "sessionCostText");
-const windows = ["providerById", "activeProvider", "unpinnedPillProvider", "pillProvider", "publishTray", "tr", "trMessage", "slotText", "slotTooltip", "summaryText"]
+const windows = ["providerById", "activeProvider", "unpinnedPillProvider", "pillProvider", "noDataSlot", "traySlots", "publishTray", "tr", "trMessage", "slotText", "slotTooltip", "summaryText"]
     .map(name => qmlFunction("ui/AppState.qml", name)
         + "\nroot." + name + " = " + name + ";")
     .join("\n");
@@ -439,6 +439,24 @@ test("Windows tray keeps provider usage while a feature tab is active", () => {
         assert.deepEqual(publishWindowsTray({ ...state, lastProviderId: "removed" }).slots.map(s => s.pct), [25]);
         assert.deepEqual(publishWindowsTray({ ...state, providers: [] }).slots, []);
     }
+});
+
+test("the tray state carries every provider pinned on the panel", () => {
+    const providers = [
+        { id: "claude", label: "Claude", slots: [{ pct: 9 }, { pct: 97 }] },
+        { id: "openai", label: "OpenAI", slots: [{ pct: 10 }] },
+        { id: "grok", label: "Grok", slots: [] }
+    ];
+    const pins = ["openai", "claude", "grok", "removed"];
+    const published = publishWindowsTray({
+        activeId: "claude", activeIsFeature: false, providers, pinnedTabs: pins, panelProviderIds: pins,
+        providerIcon: p => p.id + ".svg"
+    });
+    assert.deepEqual(published.groups.map(g => [g.icon, g.slots.map(s => s.text || s.pct)]),
+        [["openai.svg", [10]], ["claude.svg", [9, 97]], ["grok.svg", ["—"]]]);
+    // Hosts that draw one provider keep getting the first.
+    assert.equal(published.icon, "openai.svg");
+    assert.deepEqual(published.slots.map(s => s.pct), [10]);
 });
 
 test("local spend rows merge actual and estimated costs by source", () => {

@@ -315,8 +315,10 @@
 
                 # nixpkgs' PySide6 ships no QML modules (QtQuick.Controls ...):
                 # they come from qtdeclarative, the same Qt it runs on.
+                # layer-shell-qt places the popup under COSMIC's panel.
                 makeWrapper ${python}/bin/python "$out/bin/tidesi" \
                   --add-flags "-B $root/hosts/desktop/app.py" \
+                  --prefix QML_IMPORT_PATH : ${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/qml \
                   --prefix QML_IMPORT_PATH : ${pkgs.qt6.qtdeclarative}/lib/qt-6/qml \
                   --prefix QT_PLUGIN_PATH : ${pkgs.qt6.qtsvg}/lib/qt-6/plugins
                 wrapQtApp "$out/bin/tidesi"
