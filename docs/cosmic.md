@@ -30,7 +30,9 @@ installs and adds it to the panel.
 
 ## Notes
 
-- The popup opens under the panel at the top right of the primary screen and
-  remembers where you drag it. Wayland lets no window place itself, so under COSMIC
-  the tray app runs through XWayland (`QT_QPA_PLATFORM=xcb`, unless you set it).
+- The popup opens under the panel at the top right. With
+  [layer-shell-qt](https://invent.kde.org/plasma/layer-shell-qt) on Qt's QML import
+  path (the Nix package brings it) it is a native Wayland layer-shell surface and
+  stays there. Without it the tray app runs through XWayland, where the popup
+  remembers where you drag it. Set `QT_QPA_PLATFORM` to choose yourself.
 - Only the top panel is touched, not the dock.
