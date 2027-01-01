@@ -1008,7 +1008,8 @@ class Backend(QObject):
     def publishTrayState(self, state):
         """The QML side knows which tab is active; it tells the tray what to show,
         as JSON: {"style": TRAY_STYLES key, "floatingPill": bool, "icon": logo
-        URL, "tooltip": str, "slots": [{pct, color, text, tooltip}]}."""
+        URL, "tooltip": str, "slots": [{pct, color, text, tooltip}],
+        "groups": [{icon, slots}]}, a group per provider the panel shows."""
         self.trayStateChanged.emit(state)
 
     @Slot()
@@ -1801,33 +1802,38 @@ class CosmicHost:
         finally:
             self._syncing = False
 
+    @staticmethod
+    def _logo_file(logo):
+        """The file the applet tints for a provider's logo URL."""
+        logo = logo or ""
+        if logo.startswith("file://"):
+            logo = QUrl(logo).toLocalFile()
+        if not logo:
+            return str(ICON_PATH)
+        # The tile versions would fill the whole pill icon; the desktop tray
+        # swaps in the tile-less ones too.
+        name = os.path.basename(logo)
+        tileless = {"antigravity-color.svg": "antigravity-symbolic.svg", "kiro.svg": "kiro-symbolic.svg"}
+        return os.path.join(os.path.dirname(logo), tileless.get(name, name))
+
     def _publish(self, text):
         try:
             state = json.loads(text)
         except ValueError:
             return
         # The applet colours and sizes the numbers itself; it needs the values,
-        # the logo to tint, and the tooltip.
-        logo = state.get("icon") or ""
-        if logo.startswith("file://"):
-            logo = QUrl(logo).toLocalFile()
-        # The tile versions would fill the whole pill icon; the desktop tray
-        # swaps in the tile-less ones too.
-        logo = (
-            os.path.join(
-                os.path.dirname(logo),
-                {"antigravity-color.svg": "antigravity-symbolic.svg", "kiro.svg": "kiro-symbolic.svg"}.get(
-                    os.path.basename(logo), os.path.basename(logo)
-                ),
-            )
-            if logo
-            else logo
-        )
+        # the logos to tint, and the tooltip. `slots` and `icon` are the first
+        # provider alone, for an applet older than `groups`.
         shown = {
             "slots": [s for s in state.get("slots") or [] if isinstance(s, dict)],
+            "groups": [
+                {"icon": self._logo_file(g.get("icon")), "slots": [s for s in g.get("slots") or [] if isinstance(s, dict)]}
+                for g in state.get("groups") or []
+                if isinstance(g, dict)
+            ],
             "warnPct": _number(state.get("warnPct"), _WARN_PCT),
             "criticalPct": _number(state.get("criticalPct"), _CRITICAL_PCT),
-            "icon": logo or str(ICON_PATH),
+            "icon": self._logo_file(state.get("icon")),
             "tooltip": state.get("tooltip") or APP_NAME,
         }
         with contextlib.suppress(OSError):

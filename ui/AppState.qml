@@ -550,7 +550,10 @@ Item {
             return [PanelRotation.normalizeSelection(root.pinnedTabs, root.rotationProviderId)];
         return root.pinnedTabs;
     }
-    onPanelProviderIdsChanged: root.refreshRotatedZedUsage()
+    onPanelProviderIdsChanged: {
+        root.publishTray();
+        root.refreshRotatedZedUsage();
+    }
 
     function refreshRotatedZedUsage() {
         if (root.panelRotationEnabled && !root.popupVisible && root.panelProviderIds.indexOf("zed") >= 0)
@@ -904,21 +907,7 @@ Item {
     }
 
     // ── Tray ─────────────────────────────────────────────────────────────────
-    // Hosts with a tray icon (Windows, macOS) draw it from this: the pill's
-    // slots in the chosen trayStyle, plus a tooltip listing every provider.
-    // Hosts without one ignore the call.
-    function publishTray() {
-        // The first settings can be read before the host's backend is assigned;
-        // the loaded ones publish again.
-        if (!backend)
-            return;
-        var p = root.pillProvider();
-        var lines = ["tideSI"];
-        for (var i = 0; i < root.providers.length; i++) {
-            var q = root.providers[i];
-            if (q.label && q.summary && q.summary.text)
-                lines.push(q.label + ": " + root.summaryText(q));
-        }
+    function traySlots(p) {
         var slots = [];
         var raw = p && p.slots ? p.slots : [];
         for (var j = 0; j < raw.length; j++) {
@@ -936,6 +925,37 @@ Item {
                 tooltip: s.tooltip ? root.slotTooltip(s, root.tr(s, "tooltip")) : p.label + ": " + (text || Math.round(s.pct || 0) + "%")
             });
         }
+        return slots;
+    }
+
+    // Hosts with a tray icon (Windows, macOS) draw it from this: the pill's
+    // slots in the chosen trayStyle, plus a tooltip listing every provider.
+    // Hosts without one ignore the call.
+    function publishTray() {
+        // The first settings can be read before the host's backend is assigned;
+        // the loaded ones publish again.
+        if (!backend)
+            return;
+        var p = root.pillProvider();
+        var lines = ["tideSI"];
+        for (var i = 0; i < root.providers.length; i++) {
+            var q = root.providers[i];
+            if (q.label && q.summary && q.summary.text)
+                lines.push(q.label + ": " + root.summaryText(q));
+        }
+        // Every provider the panel shows, for a host with room for more than
+        // one (the COSMIC applet); the rest draw the first, in `slots`.
+        var groups = [];
+        for (var g = 0; g < root.panelProviderIds.length; g++) {
+            var shown = root.providerById(root.panelProviderIds[g]);
+            if (!shown)
+                continue;
+            var shownSlots = root.traySlots(shown);
+            groups.push({
+                icon: root.providerIcon(shown),
+                slots: shownSlots.length > 0 ? shownSlots : [root.noDataSlot()]
+            });
+        }
         backend.publishTrayState(JSON.stringify({
             style: root.settings.trayStyle || backend.defaultTrayStyle || "icons",
             floatingPill: root.settings.floatingPill === true,
@@ -944,7 +964,8 @@ Item {
             tooltip: lines.join("\n"),
             warnPct: root.usageLimits.warn,
             criticalPct: root.usageLimits.critical,
-            slots: slots
+            slots: root.traySlots(p),
+            groups: groups
         }));
     }
 

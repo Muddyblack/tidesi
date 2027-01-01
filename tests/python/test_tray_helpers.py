@@ -3,6 +3,7 @@ after a refresh, and the single-instance name. Needs PySide6 (app.py imports
 it), but no display."""
 
 import importlib.util
+import json
 import os
 import sys
 import tempfile
@@ -76,6 +77,31 @@ class CosmicPlatformTest(unittest.TestCase):
                 with open(os.path.join(module, "qmldir"), "w", encoding="utf-8"):
                     pass
                 self.assertTrue(app._has_layer_shell_qml())
+
+
+@unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")
+class CosmicPublishTest(unittest.TestCase):
+    def test_writes_a_group_per_provider(self):
+        state = {
+            "icon": "file:///icons/kiro.svg",
+            "slots": [{"pct": 9}],
+            "groups": [
+                {"icon": "file:///icons/kiro.svg", "slots": [{"pct": 9}]},
+                {"icon": "", "slots": [{"pct": 10}]},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            target = os.path.join(root, "pill.json")
+            with mock.patch.object(app, "COSMIC_STATE", target):
+                app.CosmicHost._publish(app.CosmicHost.__new__(app.CosmicHost), json.dumps(state))
+            with open(target, encoding="utf-8") as fh:
+                written = json.load(fh)
+        self.assertEqual(os.path.basename(written["icon"]), "kiro-symbolic.svg")
+        self.assertEqual([s["pct"] for s in written["slots"]], [9])
+        self.assertEqual(
+            [(os.path.basename(g["icon"]), g["slots"][0]["pct"]) for g in written["groups"]],
+            [("kiro-symbolic.svg", 9), (app.ICON_PATH.name, 10)],
+        )
 
 
 @unittest.skipUnless(HAS_PYSIDE, "PySide6 not installed")

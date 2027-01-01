@@ -30,6 +30,8 @@ installs and adds it to the panel.
 
 ## Notes
 
+- The pill shows the active provider, or every pinned one side by side (one at a
+  time with panel rotation on).
 - The popup opens under the panel at the top right. With
   [layer-shell-qt](https://invent.kde.org/plasma/layer-shell-qt) on Qt's QML import
   path (the Nix package brings it) it is a native Wayland layer-shell surface and

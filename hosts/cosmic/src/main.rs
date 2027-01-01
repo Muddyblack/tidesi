@@ -38,8 +38,21 @@ struct Slot {
     text: String,
 }
 
+/// One provider: its logo and its numbers.
+#[derive(Debug, Clone, Default, Deserialize)]
+struct Group {
+    #[serde(default)]
+    icon: String,
+    #[serde(default)]
+    slots: Vec<Slot>,
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 struct Pill {
+    /// Every provider the panel shows: the pinned ones, or the active one.
+    #[serde(default)]
+    groups: Vec<Group>,
+    /// The first provider alone, all that a tray app older than `groups` writes.
     #[serde(default)]
     slots: Vec<Slot>,
     #[serde(default)]
@@ -131,9 +144,24 @@ impl Applet {
             .ok()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or_default();
+        if self.pill.groups.is_empty() && !self.pill.slots.is_empty() {
+            self.pill.groups = vec![Group {
+                icon: std::mem::take(&mut self.pill.icon),
+                slots: std::mem::take(&mut self.pill.slots),
+            }];
+        }
     }
 
-    fn slot_view(&self, slot: &Slot) -> cosmic::Element<'_, Msg> {
+    fn group_view(&self, group: &Group) -> cosmic::Element<'_, Msg> {
+        let slots = group.slots.iter().map(|s| self.slot_view(&group.icon, s));
+        if self.vertical() {
+            widget::column::with_children(slots).align_x(Alignment::Center).spacing(6).into()
+        } else {
+            widget::row::with_children(slots).align_y(Alignment::Center).spacing(6).into()
+        }
+    }
+
+    fn slot_view(&self, icon: &str, slot: &Slot) -> cosmic::Element<'_, Msg> {
         let brand = parse_color(&slot.color);
         let value = slot.pct.round() as i32;
         // The logo carries the provider's colour; the number stays neutral
@@ -157,7 +185,7 @@ impl Applet {
         if let Some(color) = number_color {
             label = label.class(cosmic::theme::Text::Color(color));
         }
-        let logo = widget::icon(widget::icon::from_path(PathBuf::from(&self.pill.icon)))
+        let logo = widget::icon(widget::icon::from_path(PathBuf::from(icon)))
             .width(Length::Fixed(size))
             .height(Length::Fixed(size))
             .class(match brand {
@@ -223,21 +251,21 @@ impl cosmic::Application for Applet {
         let (major, minor) = self.core.applet.suggested_padding(false);
         let (h_pad, v_pad) = if self.vertical() { (minor, major) } else { (major, minor) };
 
-        let content: cosmic::Element<'_, Msg> = if self.pill.slots.is_empty() {
+        let content: cosmic::Element<'_, Msg> = if self.pill.groups.is_empty() {
             let size = self.core.applet.suggested_size(false).0 as f32;
             widget::icon(widget::icon::from_name("org.muddyblack.tidesi").handle())
                 .width(Length::Fixed(size))
                 .height(Length::Fixed(size))
                 .into()
         } else if self.vertical() {
-            widget::column::with_children(self.pill.slots.iter().map(|s| self.slot_view(s)))
+            widget::column::with_children(self.pill.groups.iter().map(|g| self.group_view(g)))
                 .align_x(Alignment::Center)
-                .spacing(6)
+                .spacing(12)
                 .into()
         } else {
-            widget::row::with_children(self.pill.slots.iter().map(|s| self.slot_view(s)))
+            widget::row::with_children(self.pill.groups.iter().map(|g| self.group_view(g)))
                 .align_y(Alignment::Center)
-                .spacing(6)
+                .spacing(12)
                 .into()
         };
 
