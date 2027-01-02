@@ -11,6 +11,7 @@ import threading
 import time
 
 from . import accounts, config
+from .config import qwen_plan_enabled
 from .contract import STATUS_FEEDS, STATUS_PAGES
 from .http import as_json, fetch_json, http_error_text
 from .messages import tr
@@ -49,6 +50,7 @@ from .providers.opencode_account import resolve_account
 from .providers.openrouter import get_openrouter_usage
 from .providers.pi import usage_snapshot as get_pi_usage
 from .providers.qwen import usage_snapshot as get_qwen_usage
+from .providers.qwen_plan import get_qwen_plan, get_qwen_plan_usage
 from .providers.windsurf import get_windsurf_usage
 from .providers.zai import get_zai_usage
 from .providers.zed import get_zed_usage
@@ -329,6 +331,15 @@ def collect_opencode(now):
     }
 
 
+def collect_qwen(now):
+    """The local transcripts always; the Token Plan only when the user switched
+    the QwenCloud CLI on (see providers/qwen_plan.py)."""
+    inputs = {"usage": get_qwen_usage()}
+    if qwen_plan_enabled():
+        inputs.update(plan=get_qwen_plan(), planUsage=get_qwen_plan_usage(now))
+    return {"id": "qwen", "now": now, "inputs": inputs}
+
+
 _SIMPLE = {
     "antigravity": get_antigravity_usage,
     "kiro": get_kiro_usage,
@@ -342,7 +353,6 @@ _SIMPLE = {
     "cline": get_cline_sessions,
     "mimo": get_mimo_usage,
     "junie": get_junie_usage,
-    "qwen": get_qwen_usage,
     "jetbrains": get_jetbrains_usage,
     "windsurf": get_windsurf_usage,
     "pi": get_pi_usage,
@@ -370,6 +380,8 @@ def collect(id_, now, *, refresh_zed=False):
         return collect_kimi(now)
     if id_ == "opencode":
         return collect_opencode(now)
+    if id_ == "qwen":
+        return collect_qwen(now)
     if id_ == "zed":
         return {"id": id_, "now": now, "inputs": {"usage": get_zed_usage(refresh=refresh_zed)}}
     if id_ in _SIMPLE:

@@ -107,7 +107,7 @@ prove authentication or usability. Each service has its own setup requirement:
 | Grok | Grok CLI authenticated with `grok --oauth`; an xAI API key is optional |
 | Kiro | kiro-cli signed in (`kiro-cli login`), or the Kiro IDE signed in at least once |
 | Junie | Junie CLI sessions; authenticate inside Junie using a JetBrains account, Junie token, or BYOK. No key is needed by the widget. Integration is untested. |
-| Qwen Code | Qwen Code sessions, with any sign-in it supports. No key is needed by the widget |
+| Qwen Code | Qwen Code sessions, with any sign-in it supports. No key is needed by the widget; the opt-in Token Plan quota needs `qwencloud auth login` |
 | Mistral AI | A Mistral API key; vibe CLI is optional and adds local session statistics |
 | OpenRouter | An OpenRouter API key entered in widget settings |
 | Ollama Cloud | Enable the provider, then use an Ollama API key in widget settings or `$OLLAMA_API_KEY`; when enabled, the `ollama-cloud` API-key login from OpenCode can also be read automatically |
@@ -535,7 +535,7 @@ The `qwen` provider reads the session transcripts Qwen Code writes to
 `~/.qwen` (`%USERPROFILE%\.qwen` on Windows), in that order. A directory set
 only through `advanced.runtimeOutputDir` in Qwen Code's settings is not found.
 It detects the `qwen` executable, never launches it, and reads no settings or
-credentials.
+credentials of Qwen Code.
 
 Every model turn is one record with its own model and token counts:
 
@@ -558,13 +558,82 @@ transcripts, so totals can be slightly below its own usage statistics. With
 
 Qwen Code can use a Qwen subscription, a token or coding plan, another vendor's
 key or a local server, and the transcript does not say who billed a turn. Costs
-therefore stay unavailable. Subscription quota is not read.
+therefore stay unavailable.
+
+### Token Plan quota
+
+A Token Plan API key cannot read its own quota. The official
+[QwenCloud CLI](https://github.com/QwenCloud/qwencloud-cli) can, after
+`qwencloud auth login`.
+
+**Off by default.** Turn it on in settings → *Qwen Code* → *Plan quota* → *Live*
+(or `WIDGET_QWEN_PLAN=1` / `qwenPlan: true`). Until then the CLI is never
+started. Switched on, and with `qwencloud` on the `PATH`, each refresh runs
+
+```bash
+qwencloud subscription tokenplan status --edition individual --format json
+```
+
+and shows the used share and the reset of the subscription month. This makes no
+model call. The widget only reads the output; the login stays with the CLI and
+is never started from here. This and the `usage summary` below are the only two
+commands it runs.
+
+- The login expires after about 48 hours and cannot renew itself. The local
+  numbers stay, and a note asks to sign in again.
+- It is not read-only: the CLI requests `inference:read`, `usage:read` and
+  `config:write`.
+- The CLI reports a percentage, not an amount of credits, so none is shown.
+- The CLI encrypts its login with hardware data it reads through `dmidecode` on
+  Linux. Where the desktop session's `PATH` lacks `/usr/sbin` but the shell's has
+  it, the widget reports "not signed in" although the shell is.
+- Without the CLI on the `PATH`, the rows stay local and a note names the missing
+  CLI; without an active Individual plan, nothing is added. The Team edition and
+  the subscription of a chat.qwen.ai account are not read.
+
+### Token Plan day counts
+
+The same login returns the plan's usage history, one row per calendar day.
+Usage that is not in this device's Qwen Code transcripts is part of it; this was
+checked with a Claude Code session on the same plan. Where that reading holds
+today and the six days before it, **Today** and **Last 7 days** come from it
+instead of this device's transcripts.
+Each refresh then also runs
+
+```bash
+qwencloud usage summary --from <today minus six days> --to <today> --format json
+```
+
+A day counts only when the CLI reports the reading complete and the day with
+its uncached input, cached input and output tokens; the three add up to its
+total.
+
+- **Today** and **Last 7 days** show the sums of that history. Their note reads
+  `Token Plan account`, followed by the number of local sessions that ran in
+  the same time.
+- **Last 30 days** and **All time** keep the local counts, because the CLI hands
+  out 14 days at most. Their note reads `local transcripts`.
+- The days of that history are calendar days in the terminal's time zone,
+  while the local `Last 7 days` counts a rolling 168 hours. The two figures
+  therefore cover different spans even where nothing else differs.
+- The reading has no sessions and no models. `details.stats`, `details.periods`
+  and the session list always count this device's transcripts.
+- The chart under the rows draws the same local daily series. While the rows
+  come from the plan, a line above the chart says so.
+- Without a reading that holds today and every day before it, or once the login
+  has expired, all four rows stay as they are.
+- Without a local session, the two account rows follow the plan row on their own.
 
 **Verification:** checked against transcripts written by Qwen Code 0.34.0 on
 Linux with a local OpenAI-compatible server: a resumed session, a background
 subagent and a `/branch`. A session moved to `chats/archive` was read, and
 `qwen --resume` did not find it. Other sign-ins, Windows and macOS were not
-tried. Tests use synthetic transcripts.
+tried. The quota was checked with QwenCloud CLI 1.10.0 and an Essential plan
+against the web console. The day counts were checked with the same CLI: the web
+console and the CLI name the same four quantities for a day, total, uncached
+input, cached input and output, read the same evening while a session outside
+this device's transcripts was running. Tests use synthetic transcripts and CLI
+output.
 The logo is from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT),
 recoloured to the provider accent.
 

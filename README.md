@@ -188,7 +188,7 @@ Also runs [on COSMIC](docs/cosmic.md) (native panel applet), [on Hyprland](docs/
 | Cursor | Included usage for the billing cycle, the Auto/API split, on-demand spend, and plan name | Free login/stats tested; free agent quota unavailable; paid plans unverified |
 | Cline | Tokens, sessions and spend for today / 7 / 30 days, plus all-time stats per model and workspace, from the CLI's own session logs | Supported (local stats; account balance not yet shown) |
 | Junie | Local CLI tokens, cache counts, model activity, and resumable sessions | Untested; account quota and billed spend unavailable |
-| Qwen Code | Local CLI tokens, cache counts, model activity, and resumable sessions, subagents included | Local transcripts verified; account quota and billed spend unavailable |
+| Qwen Code | Local CLI tokens, cache counts, model activity, and resumable sessions, subagents included; monthly quota of a QwenCloud Token Plan (Individual) and the plan's tokens for today and the last 7 days, through the QwenCloud CLI (opt-in) | Local transcripts and an Essential plan verified; chat.qwen.ai subscriptions and billed spend unavailable |
 | MiMo Code | Local tokens, model breakdowns, session history and recorded or estimated costs | Local database verified; live subscription quota unavailable |
 | JetBrains AI | Monthly AI credits, top-up credits and refill date, read from the IDE's own quota file — no key, no network | Reads the format the IDE writes; not yet verified on every IDE |
 | Windsurf | Daily and weekly quota (or message / flow-action counters on older plans) from the editor's local cache — no key, no network | Reads the cache the editor writes; only as fresh as the last Windsurf run |
@@ -238,8 +238,16 @@ for BYOK. See [setup and verification details](docs/providers.md#junie-cli-untes
 Enable **Qwen Code** to show local token activity and resumable sessions from
 the `qwen` CLI, whichever account, API key or local server it talks to. The
 reader uses `~/.qwen/projects` (`QWEN_RUNTIME_DIR` or `QWEN_HOME` overrides the
-home) without starting the CLI. Account quota and billed spend are unavailable.
-See [what is counted](docs/providers.md#qwen-code).
+home) without starting the CLI. Billed spend is unavailable.
+
+With a QwenCloud Token Plan (Individual), install the
+[QwenCloud CLI](https://docs.qwencloud.com/api-reference/preparation/cli), run
+`qwencloud auth login` and set **Plan quota** to **Live** in the Qwen Code
+settings (off by default) to see the monthly quota as well, and **Today** and
+**Last 7 days** as the plan's usage history holds them, so use from outside
+this device's Qwen Code transcripts shows as well. That login expires after about two days. **Last 30 days** and
+**All time** stay local, because the CLI hands out 14 days at most.
+See [what is read](docs/providers.md#qwen-code).
 
 ## Requirements
 

@@ -29,6 +29,96 @@ class SessionFileE2ETest(E2ETest):
         self.write(".qwen/projects/-work-demo/chats/e2e.jsonl", json.dumps(turn))
         self.assertEqual(self.provider("qwen")["details"]["stats"]["totalTokens"], 120)
 
+    def qwencloud(self, **answers):
+        """A stand-in for the QwenCloud CLI that logs every call's arguments and
+        answers each by its first word. Returns the log's path."""
+        log = self.home / "qwencloud-calls"
+        self.fake_cli(
+            "qwencloud",
+            "import json, pathlib, sys\n"
+            f"with pathlib.Path({str(log)!r}).open('a') as calls:\n"
+            "    calls.write(json.dumps(sys.argv[1:]) + chr(10))\n"
+            f"print(json.dumps({answers!r}[sys.argv[1]]))\n",
+        )
+        return log
+
+    def calls(self, log):
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    def test_qwen_token_plan_is_off_by_default(self):
+        log = self.qwencloud(subscription={}, usage={})
+        self.test_qwen_session()
+        for config in ({"qwenPlan": False}, {"qwenPlan": "true"}):
+            self.assertEqual(self.provider("qwen", config=config)["historyValues"], {})
+        self.assertFalse(log.exists(), "the QwenCloud CLI was started without being asked for")
+        self.provider("qwen", WIDGET_QWEN_PLAN="1")
+        self.assertEqual(len(self.calls(log)), 2)
+
+    def test_qwen_token_plan_falls_back_to_the_transcripts(self):
+        self.test_qwen_session()
+        on = {"config": {"qwenPlan": True}}
+        # No CLI at all, then one whose login has expired.
+        no_cli = self.provider("qwen", **on)
+        self.assertEqual((no_cli["details"]["stats"]["totalTokens"], no_cli["details"]["planError"]), (120, "missing"))
+        self.assertIn("qwencloud", no_cli["sections"][0]["text"].lower())
+        log = self.home / "qwencloud-calls"
+        self.fake_cli(
+            "qwencloud",
+            "import pathlib, sys\n"
+            f"with pathlib.Path({str(log)!r}).open('a') as calls:\n"
+            "    calls.write(' '.join(sys.argv[1:3]) + chr(10))\n"
+            "sys.exit(2)\n",
+        )
+        provider = self.provider("qwen", **on)
+        self.assertEqual((provider["details"]["stats"]["totalTokens"], provider["details"]["planError"]), (120, "login"))
+        self.assertEqual(log.read_text().splitlines(), ["subscription tokenplan", "usage summary"])
+
+    def test_qwen_token_plan(self):
+        window = {"tier": "essential", "windowType": "monthly", "usedPct": 12.5, "resetAt": "2099-01-01T00:00:00.000Z"}
+        plan = {"individual": {"status": "active", "name": "Essential", "tiers": [window]}}
+        log = self.qwencloud(subscription=plan, usage={"token_plan_usage": {"rows": []}})
+        provider = self.provider("qwen", config={"qwenPlan": True})
+        self.assertEqual((provider["ok"], provider["summary"]["pct"]), (True, 12.5))
+        self.assertEqual([call[:2] for call in self.calls(log)], [["subscription", "tokenplan"], ["usage", "summary"]])
+        self.assertEqual([row["key"] for row in provider["quotaWindows"]], ["qwen_plan"])
+
+    def test_qwen_token_plan_days(self):
+        window = {"tier": "essential", "windowType": "monthly", "usedPct": 12.5, "resetAt": "2099-01-01T00:00:00.000Z"}
+        plan = {"individual": {"status": "active", "name": "Essential", "tiers": [window]}}
+        log = self.home / "qwencloud-calls"
+        self.fake_cli(
+            "qwencloud",
+            "import datetime, json, pathlib, sys\n"
+            f"with pathlib.Path({str(log)!r}).open('a') as calls:\n"
+            "    calls.write(json.dumps(sys.argv[1:]) + chr(10))\n"
+            "if sys.argv[1] != 'usage':\n"
+            f"    print({json.dumps(plan)!r})\n"
+            "else:\n"
+            "    midnight = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)\n"
+            "    utc = datetime.timezone.utc\n"
+            "    counts = {'uncached_input_tokens': 100000, 'cached_tokens': 800000, 'output_tokens': 100000}\n"
+            "    rows = []\n"
+            "    for back in range(6, -1, -1):\n"
+            "        start = midnight - datetime.timedelta(days=back)\n"
+            "        end = start + datetime.timedelta(days=1)\n"
+            "        period = {'from': start.astimezone(utc).isoformat(), 'to': end.astimezone(utc).isoformat()}\n"
+            "        rows.append({'period': period, 'usage': [{'metric': k, 'unit': 'tokens', 'value': v} for k, v in counts.items()]})\n"
+            "    print(json.dumps({'token_plan_usage': {'data_status': 'complete', 'collection_status': 'complete', 'rows': rows}}))\n",
+        )
+        # No local session here: the plan's rows stand on their own.
+        provider = self.provider("qwen", config={"qwenPlan": True})
+        self.assertEqual(
+            [(row["key"], row["detail"], row.get("note", "")) for row in provider["quotaWindows"]],
+            [
+                ("qwen_plan", "13% used", ""),
+                ("today", "1M tokens", "Token Plan account"),
+                ("7d", "7M tokens", "Token Plan account"),
+            ],
+        )
+        self.assertEqual(len(provider["details"]["planDays"]), 7)
+        args = self.calls(log)[-1]
+        self.assertEqual((args[:2], args[-1], args[args.index("--to") + 1]), (["usage", "summary"], "json", datetime.now().date().isoformat()))
+
     def test_pi_session(self):
         header = {"type": "session", "version": 3, "id": "e2e", "cwd": "/tmp/work/demo"}
         usage = {"input": 100, "output": 20, "cacheRead": 0, "cacheWrite": 0}

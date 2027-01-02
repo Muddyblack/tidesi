@@ -538,6 +538,10 @@ msgstr ""
 "Aucune fenêtre de plan sur ce compte — le paiement à l'usage n'en a pas."
 
 #: ui/PopupContent.qml
+msgid "The chart below counts the local transcripts."
+msgstr "Le graphique ci-dessous compte les transcriptions locales."
+
+#: ui/PopupContent.qml
 msgid "last known %1 · refreshing…"
 msgstr "dernière valeur connue %1 · actualisation…"
 
@@ -846,6 +850,26 @@ msgstr "Local"
 #: ui/ProviderOptions.qml
 msgid "Live"
 msgstr "En direct"
+
+#: ui/ProviderOptions.qml
+msgid "Token Plan"
+msgstr "Token Plan"
+
+#: ui/ProviderOptions.qml
+msgid ""
+"Live: quota and day counts come from the QwenCloud CLI, which must be "
+"installed and signed in."
+msgstr ""
+"En direct : le quota et les totaux par jour proviennent de la CLI QwenCloud, "
+"qui doit être installée et connectée."
+
+#: ui/ProviderOptions.qml
+msgid ""
+"Local: read from Qwen Code's own transcripts. The QwenCloud CLI is not "
+"started."
+msgstr ""
+"Local : lecture depuis les transcriptions de Qwen Code. La CLI QwenCloud "
+"n'est pas lancée."
 
 #: ui/ProviderOptions.qml
 msgid "Quota"
@@ -2605,8 +2629,8 @@ msgstr "Autres connexions vues ici"
 
 #: backend/tidesi/normalize/antigravity.py backend/tidesi/normalize/cursor.py
 #: backend/tidesi/normalize/muse.py backend/tidesi/normalize/ollama.py
-#: backend/tidesi/normalize/opencode.py backend/tidesi/normalize/selfhosted.py
-#: backend/tidesi/normalize/windsurf.py
+#: backend/tidesi/normalize/opencode.py backend/tidesi/normalize/qwen.py
+#: backend/tidesi/normalize/selfhosted.py backend/tidesi/normalize/windsurf.py
 msgid "%1% used"
 msgstr "%1% utilisé"
 
@@ -2942,6 +2966,7 @@ msgstr "Hebdomadaire"
 
 #: backend/tidesi/normalize/commandcode.py
 #: backend/tidesi/normalize/jetbrains.py backend/tidesi/normalize/kiro.py
+#: backend/tidesi/normalize/qwen.py
 msgid "Monthly credits"
 msgstr "Crédits mensuels"
 
@@ -3570,7 +3595,8 @@ msgstr "OpenRouter : aucune clé API configurée"
 msgid "Balance"
 msgstr "Solde"
 
-#: backend/tidesi/normalize/openrouter.py backend/tidesi/normalize/zai.py
+#: backend/tidesi/normalize/openrouter.py backend/tidesi/normalize/qwen.py
+#: backend/tidesi/normalize/zai.py
 msgid "Today"
 msgstr "Aujourd'hui"
 
@@ -3590,6 +3616,54 @@ msgstr "Dépenses de la clé"
 msgid "Pi: no recorded token usage yet. Run a Pi or OMP session."
 msgstr ""
 "Pi : aucune utilisation de jetons enregistrée. Lancez une session Pi ou OMP."
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Token Plan quota: not signed in. Run qwencloud auth login."
+msgstr "Quota du Token Plan : non connecté. Lancez qwencloud auth login."
+
+#: backend/tidesi/normalize/qwen.py
+msgid ""
+"Token Plan quota: the QwenCloud CLI was not found. Install it, or keep Plan "
+"quota on Local."
+msgstr ""
+"Quota du Token Plan : la CLI QwenCloud est introuvable. Installez-la, ou "
+"laissez le quota du forfait sur Local."
+
+#: backend/tidesi/normalize/qwen.py
+msgid ""
+"Token Plan quota: the QwenCloud CLI did not answer. The local numbers are "
+"unaffected."
+msgstr ""
+"Quota du Token Plan : la CLI QwenCloud n’a pas répondu. Les données locales "
+"ne sont pas affectées."
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Token Plan, this month"
+msgstr "Token Plan, ce mois-ci"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Qwen Code Token Plan: %1% used"
+msgstr "Token Plan Qwen Code : %1% utilisé"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Token Plan account"
+msgstr "Compte du Token Plan"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Token Plan account · %1 local session"
+msgstr "Compte du Token Plan · %1 session locale"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "Token Plan account · %1 local sessions"
+msgstr "Compte du Token Plan · %1 sessions locales"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "local transcripts · %1 session"
+msgstr "transcriptions locales · %1 session"
+
+#: backend/tidesi/normalize/qwen.py
+msgid "local transcripts · %1 sessions"
+msgstr "transcriptions locales · %1 sessions"
 
 #: backend/tidesi/normalize/selfhosted.py
 msgid "All local model servers offline"

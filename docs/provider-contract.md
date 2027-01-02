@@ -477,6 +477,7 @@ after wake-up (`UsageHistory.withResets`).
 | `km` | Kimi / Moonshot balance (absolute) |
 | `kc` / `kcw` | Kimi Code 5-hour / weekly plan pct |
 | `cu` | Cursor included usage |
+| `qw` | QwenCloud Token Plan monthly pct — only with an active Individual plan and the opt-in switched on |
 | `mu` | Muse tokens (absolute) |
 | `mc` / `mw` | Muse Current / Weekly plan pct — only present when the opt-in quota is switched on |
 
@@ -856,12 +857,22 @@ See [Junie provider details](providers.md#junie-cli-untested) for paths and sour
 ### Qwen Code local activity
 
 `qwen` uses the same `details.stats`, activity periods and non-metered windows
-as the other local ledgers. `details.accountMode` is `local`; `historyValues`
-and `chartWindows` are empty because no account quota is read. Counts come from
+as the other local ledgers. `details.accountMode` is `local`. Counts come from
 the `usageMetadata` of `assistant` records in session and subagent transcripts,
 each turn once by its `uuid`. `costStatus` stays `unavailable`. Session rows
 carry an opaque resume key for `qwen --resume <id>`, empty for archived sessions.
-See [what is counted](providers.md#qwen-code).
+
+The Token Plan is read only when `WIDGET_QWEN_PLAN` (setting `qwenPlan`) is on;
+`config.qwen_plan_enabled()` defaults to off. An active plan then puts a metered `qwen_plan` row first, with the
+history series `qw`, and sets `summary`, `slots` and the plan chip. Without one,
+`historyValues` and `chartWindows` are empty. `details.planError` is `missing`,
+`login`, `timeout`, `unavailable` or empty; an error never hides the local rows.
+
+With `details.planDays`, the `today` and `7d` rows show the plan's usage history
+for those calendar days: `detail` is its `%1 tokens` and `note` names the source
+and the local sessions. `30d` and `all` keep the local counts, with a note
+that says so. `details.stats` and `details.periods` are never replaced.
+See [what is read](providers.md#qwen-code).
 
 ### Local-file and CLI providers
 
