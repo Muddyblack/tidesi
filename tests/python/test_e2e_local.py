@@ -58,7 +58,9 @@ class SessionFileE2ETest(E2ETest):
         self.test_qwen_session()
         on = {"config": {"qwenPlan": True}}
         # No CLI at all, then one whose login has expired.
-        self.assertEqual(self.provider("qwen", **on)["details"]["stats"]["totalTokens"], 120)
+        no_cli = self.provider("qwen", **on)
+        self.assertEqual((no_cli["details"]["stats"]["totalTokens"], no_cli["details"]["planError"]), (120, "missing"))
+        self.assertIn("qwencloud", no_cli["sections"][0]["text"].lower())
         log = self.home / "qwencloud-calls"
         self.fake_cli(
             "qwencloud",

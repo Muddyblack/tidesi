@@ -36,6 +36,8 @@ LOCAL_ROWS = ("30d", "all")
 def _plan_note(error):
     if error == "login":
         return tr("Token Plan quota: not signed in. Run qwencloud auth login.")
+    if error == "missing":
+        return tr("Token Plan quota: the QwenCloud CLI was not found. Install it, or keep Plan quota on Local.")
     if error:
         return tr("Token Plan quota: the QwenCloud CLI did not answer. The local numbers are unaffected.")
     return ""
@@ -43,9 +45,9 @@ def _plan_note(error):
 
 def _add_plan(r, plan):
     pct = pct_clamp(round(plan["usedPct"], 2))
-    reset_at = plan["resetAt"]
+    reset_at = plan.get("resetAt", 0)
     used = tr("%1% used", jround(pct))
-    r["account"] = account("", [plan_chip(plan["name"])])
+    r["account"] = account("", [plan_chip(plan.get("name", ""))])
     r["summary"] = {"pct": pct, "text": f"{jround(pct)}%", "detail": tr("Token Plan, this month"), "hasChart": True}
     r["quotaWindows"].insert(0, flat_window("qwen_plan", tr("Monthly credits"), pct, reset_at, used, True, history=PLAN_KEY, period=MONTH))
     r["slots"] = [{"pct": pct, "color": ACCENT, "text": f"{jround(pct)}%", "tooltip": tr("Qwen Code Token Plan: %1% used", jround(pct))}]

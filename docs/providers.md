@@ -587,8 +587,9 @@ commands it runs.
 - The CLI encrypts its login with hardware data it reads through `dmidecode` on
   Linux. Where the desktop session's `PATH` lacks `/usr/sbin` but the shell's has
   it, the widget reports "not signed in" although the shell is.
-- Without the CLI, or without an active Individual plan, nothing is added. The
-  Team edition and the subscription of a chat.qwen.ai account are not read.
+- Without the CLI on the `PATH`, the rows stay local and a note names the missing
+  CLI; without an active Individual plan, nothing is added. The Team edition and
+  the subscription of a chat.qwen.ai account are not read.
 
 ### Token Plan day counts
 

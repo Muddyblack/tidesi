@@ -3451,6 +3451,12 @@ msgstr ""
 
 #: backend/tidesi/normalize/qwen.py
 msgid ""
+"Token Plan quota: the QwenCloud CLI was not found. Install it, or keep Plan "
+"quota on Local."
+msgstr ""
+
+#: backend/tidesi/normalize/qwen.py
+msgid ""
 "Token Plan quota: the QwenCloud CLI did not answer. The local numbers are "
 "unaffected."
 msgstr ""

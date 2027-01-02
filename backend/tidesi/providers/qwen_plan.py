@@ -38,7 +38,7 @@ def _call(args):
     """(exit code, stdout) of one CLI call, or the result of one that could not answer."""
     binary = _binary()
     if not binary:
-        return {}
+        return {"error": "missing"}
     try:
         done = subprocess.run(
             [binary, *args],
@@ -52,7 +52,9 @@ def _call(args):
         )
     except subprocess.TimeoutExpired:
         return {"error": "timeout"}
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
+        return {"error": "missing"}
+    except subprocess.SubprocessError:
         return {}
     return done.returncode, done.stdout
 
@@ -113,7 +115,7 @@ def parse_days(text):
         return None
     if not isinstance(plan, dict) or not isinstance(rows, list) or not rows:
         return None
-    if any(plan.get(field, "complete") != "complete" for field in ("data_status", "collection_status")):
+    if any(plan.get(field) != "complete" for field in ("data_status", "collection_status")):
         return None
     days = []
     for row in rows:

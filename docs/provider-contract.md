@@ -865,8 +865,8 @@ carry an opaque resume key for `qwen --resume <id>`, empty for archived sessions
 The Token Plan is read only when `WIDGET_QWEN_PLAN` (setting `qwenPlan`) is on;
 `config.qwen_plan_enabled()` defaults to off. An active plan then puts a metered `qwen_plan` row first, with the
 history series `qw`, and sets `summary`, `slots` and the plan chip. Without one,
-`historyValues` and `chartWindows` are empty. `details.planError` is `login`,
-`timeout`, `unavailable` or empty; an error never hides the local rows.
+`historyValues` and `chartWindows` are empty. `details.planError` is `missing`,
+`login`, `timeout`, `unavailable` or empty; an error never hides the local rows.
 
 With `details.planDays`, the `today` and `7d` rows show the plan's usage history
 for those calendar days: `detail` is its `%1 tokens` and `note` names the source

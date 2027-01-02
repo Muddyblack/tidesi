@@ -3623,6 +3623,14 @@ msgstr "Quota du Token Plan : non connecté. Lancez qwencloud auth login."
 
 #: backend/tidesi/normalize/qwen.py
 msgid ""
+"Token Plan quota: the QwenCloud CLI was not found. Install it, or keep Plan "
+"quota on Local."
+msgstr ""
+"Quota du Token Plan : la CLI QwenCloud est introuvable. Installez-la, ou "
+"laissez le quota du forfait sur Local."
+
+#: backend/tidesi/normalize/qwen.py
+msgid ""
 "Token Plan quota: the QwenCloud CLI did not answer. The local numbers are "
 "unaffected."
 msgstr ""

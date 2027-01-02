@@ -91,10 +91,15 @@ class QwenPlanTest(unittest.TestCase):
         self.assertEqual(called.call_args.args[0], ["/bin/qwencloud", *qwen_plan.ARGS])
         self.assertEqual(called.call_args.kwargs["stdin"], subprocess.DEVNULL)
 
-    def test_no_cli_and_no_subscription_add_nothing(self):
+    def test_a_missing_cli_is_named_and_no_subscription_adds_nothing(self):
         with mock.patch.object(qwen_plan, "_binary", return_value=""):
-            self.assertEqual(qwen_plan.get_qwen_plan(), {})
+            self.assertEqual(qwen_plan.get_qwen_plan(), {"error": "missing"})
         self.assertEqual(run(status("not_subscribed"))[0], {})
+
+    def test_a_plan_row_without_a_reset_or_a_name_still_shows(self):
+        for plan in ({"usedPct": 12.4}, {"usedPct": 12.4, "resetAt": 0, "name": ""}):
+            with self.subTest(plan):
+                self.assertEqual(rows(normalized(plan, None))[:1], [("qwen_plan", "12% used", "")])
 
     def test_unusable_output_is_never_a_percentage(self):
         cases = ["", "[]", "null", '{"individual": null}', '{"individual": {"status": "active", "tiers": 3}}']
@@ -107,7 +112,7 @@ class QwenPlanTest(unittest.TestCase):
         self.assertEqual(run("{}", code=2)[0], {"error": "login"})
         self.assertEqual(run("{}", code=3)[0], {"error": "unavailable"})
         self.assertEqual(run(side_effect=subprocess.TimeoutExpired("qwencloud", 20))[0], {"error": "timeout"})
-        self.assertEqual(run(side_effect=OSError())[0], {})
+        self.assertEqual(run(side_effect=OSError())[0], {"error": "missing"})
 
     def test_plan_leads_and_local_rows_stay(self):
         r = fixture("qwen-plan")
@@ -170,6 +175,10 @@ class QwenPlanDaysTest(unittest.TestCase):
         # No rows, or rows that are not one complete day each.
         broken += [with_rows(), with_rows("a day"), with_rows({"usage": []}), with_rows({"period": "soon", "usage": []})]
         broken += [with_rows(million(NOW), {"usage": []}), with_rows({**million(NOW), "usage": million(NOW)["usage"][:2]})]
+        # A reading that does not report itself complete is not taken for one.
+        broken += [
+            json.dumps({"token_plan_usage": {k: v for k, v in complete.items() if k != field}}) for field in ("data_status", "collection_status")
+        ]
         # A count that is no count, in the oldest day.
         needle = '"uncached_input_tokens", "unit": "tokens", "value": 100000'
         broken += [usage().replace(needle, needle.replace("100000", json.dumps(value)), 1) for value in (None, True, -1, 1.5, "1000")]
@@ -190,9 +199,9 @@ class QwenPlanDaysTest(unittest.TestCase):
         # Exit 4 is what the CLI answers a span of more than 14 days.
         self.assertEqual(run("{}", code=4, function="get_qwen_plan_usage")[0], {"error": "unavailable"})
         self.assertEqual(run(side_effect=subprocess.TimeoutExpired("qwencloud", 20), function="get_qwen_plan_usage")[0], {"error": "timeout"})
-        self.assertEqual(run(side_effect=OSError(), function="get_qwen_plan_usage")[0], {})
+        self.assertEqual(run(side_effect=OSError(), function="get_qwen_plan_usage")[0], {"error": "missing"})
         with mock.patch.object(qwen_plan, "_binary", return_value=""):
-            self.assertEqual(qwen_plan.get_qwen_plan_usage(NOW), {})
+            self.assertEqual(qwen_plan.get_qwen_plan_usage(NOW), {"error": "missing"})
 
     def test_the_week_needs_today_and_every_day_before_it(self):
         full = self.reading()
