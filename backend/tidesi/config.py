@@ -183,6 +183,9 @@ def apply_widget_env(cfg):
     if not os.environ.get("WIDGET_MUSE_QUOTA"):
         os.environ["WIDGET_MUSE_QUOTA"] = "1" if cfg.get("museQuota", False) is True else "0"
 
+    if not os.environ.get("WIDGET_QWEN_PLAN"):
+        os.environ["WIDGET_QWEN_PLAN"] = "1" if cfg.get("qwenPlan", False) is True else "0"
+
     for var, key in (("WIDGET_SELFHOSTED_ENDPOINT", "selfhostedEndpoint"), ("WIDGET_SELFHOSTED_ENGINE", "selfhostedEngine")):
         if not os.environ.get(var) and cfg.get(key):
             os.environ[var] = str(cfg[key])
@@ -268,6 +271,12 @@ def muse_quota_enabled():
     cut short. Opt-in is the only default that honours the contract: out of the
     box the Muse tab reads local files and spends nothing."""
     return os.environ.get("WIDGET_MUSE_QUOTA", "0").strip().lower() not in ("0", "false", "no", "off")
+
+
+def qwen_plan_enabled():
+    """Reading a QwenCloud Token Plan starts the QwenCloud CLI, whose login can
+    also write the account's configuration, so it is OFF until the user asks."""
+    return os.environ.get("WIDGET_QWEN_PLAN", "0").strip().lower() not in ("0", "false", "no", "off")
 
 
 def _legacy_enabled(value, provider_id):

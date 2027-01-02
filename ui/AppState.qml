@@ -186,6 +186,7 @@ Item {
             pollSec: 300,
             showChart: true,
             museQuota: false,
+            qwenPlan: false,
             overviewEnabled: false,
             spendEnabled: false,
             sessionsEnabled: true,
@@ -245,6 +246,7 @@ Item {
         s.pollSec = d.pollSec || 300;
         s.showChart = d.showChart !== false;
         s.museQuota = d.museQuota === true;
+        s.qwenPlan = d.qwenPlan === true;
         s.overviewEnabled = d.overviewEnabled === true;
         s.spendEnabled = d.spendEnabled === true;
         s.sessionsEnabled = d.sessionsEnabled !== false;

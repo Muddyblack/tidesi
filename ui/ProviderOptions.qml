@@ -17,8 +17,9 @@ Column {
     readonly property string keySetting: provider && provider.keySetting ? provider.keySetting : ""
     // Muse is the one provider whose plan quota cannot be read for free.
     readonly property bool hasMuseQuota: providerId === "muse"
+    readonly property bool hasQwenPlan: providerId === "qwen"
     readonly property bool hasCopilotQuota: providerId === "copilot"
-    readonly property bool any: keySetting !== "" || hasMuseQuota || hasCopilotQuota
+    readonly property bool any: keySetting !== "" || hasMuseQuota || hasQwenPlan || hasCopilotQuota
 
     visible: any
     width: parent ? parent.width : implicitWidth
@@ -64,6 +65,25 @@ Column {
                 value: options.shell.settings.museQuota === true ? "live" : "local"
                 onChosen: id => {
                     options.shell.setSetting2("museQuota", id === "live");
+                    options.shell.refresh();
+                }
+            }
+        }
+    }
+
+    // Free to read, but through a CLI whose login can also change the account.
+    StudioCard {
+        title: options.shell.i18n("Plan quota")
+        visible: options.hasQwenPlan
+
+        StudioRow {
+            label: options.shell.i18n("Token Plan")
+            desc: options.shell.settings.qwenPlan === true ? options.shell.i18n("Live: quota and day counts come from the QwenCloud CLI, which must be installed and signed in.") : options.shell.i18n("Local: read from Qwen Code's own transcripts. The QwenCloud CLI is not started.")
+            StudioSeg {
+                options: [["local", options.shell.i18n("Local")], ["live", options.shell.i18n("Live")]]
+                value: options.shell.settings.qwenPlan === true ? "live" : "local"
+                onChosen: id => {
+                    options.shell.setSetting2("qwenPlan", id === "live");
                     options.shell.refresh();
                 }
             }

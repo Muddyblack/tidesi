@@ -326,9 +326,21 @@ ColumnLayout {
             wrapMode: Text.WordWrap
         }
 
+        Text {
+            Layout.fillWidth: true
+            // Qwen's Today and Last 7 days rows show the plan's usage history; the chart keeps counting this device's own transcripts.
+            visible: ledgerChart.visible && shell.activeId === "qwen" && (((shell.activeProvider() || {}).details || {}).planDays || []).length > 0
+            text: shell.i18n("The chart below counts the local transcripts.")
+            font.pixelSize: 9
+            color: Tone.c(Appearance.Palette, "#94a3b8")
+            opacity: 0.8
+            wrapMode: Text.WordWrap
+        }
+
         // Local ledgers use the same navigable chart, with a token scale.
         OpenCodeUsageChart {
             visible: (shell.activeId === "opencode" || shell.activeId === "mimo" || shell.activeId === "junie" || shell.activeId === "qwen" || shell.activeId === "pi") && shell.settings.showChart && shell.activeProvider() !== null && ((shell.activeProvider().details || {}).stats || {}).available === true
+            id: ledgerChart
             shell: content.shell
             stats: shell.activeProvider() ? ((shell.activeProvider().details || {}).stats || ({})) : ({})
             accent: shell.activeAccent

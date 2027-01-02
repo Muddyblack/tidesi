@@ -1,0 +1,45 @@
+{
+  "id": "qwen",
+  "now": 1790884800,
+  "inputs": {
+    "usage": {
+      "sessions": [
+        {
+          "id": "session-fixture",
+          "createdAt": 1790884800,
+          "lastActivity": 1790884800,
+          "directory": "demo",
+          "usage": [
+            {
+              "provider": "qwen",
+              "model": "qwen3.5-9b",
+              "input": 100,
+              "output": 20,
+              "cacheRead": 40,
+              "cacheWrite": 10,
+              "timestamp": 1790884800,
+              "tokensComplete": true,
+              "costStatus": "unavailable"
+            }
+          ]
+        }
+      ]
+    },
+    "plan": {
+      "name": "Essential",
+      "usedPct": 12.4,
+      "resetAt": 1792569600
+    },
+    "planUsage": {
+      "days": [
+        {"from": 1790366400, "to": 1790452800, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790452800, "to": 1790539200, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790539200, "to": 1790625600, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790625600, "to": 1790712000, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790712000, "to": 1790798400, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790798400, "to": 1790884800, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000},
+        {"from": 1790884800, "to": 1790971200, "input": 100000, "cacheRead": 800000, "output": 100000, "total": 1000000}
+      ]
+    }
+  }
+}
